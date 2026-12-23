@@ -45,4 +45,4 @@ export const WEAPONS: Record<WeaponId, Weapon> = {
 };
 
 /** MOEDAS: quanto cada coisa rende */
-export const PAY = { boar: 8, imp: 5, oni: 10, brute: 60, hired: 60 };
+export const PAY = { boar: 8, imp: 5, oni: 10, overlord: 60, hired: 60 };

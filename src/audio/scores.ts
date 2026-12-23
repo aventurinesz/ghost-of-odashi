@@ -277,6 +277,50 @@ function siegeTurn(K: Instruments, turn: number): void {
   K.flute(20 * beat, 5 * beat, 80, 0.03);
 }
 
+/* ---------- o Yurai-chefe em chamas: tambores mais cerrados, e o tema do ataque subindo ---------- */
+function overlordTurn(K: Instruments, turn: number): void {
+  const beat = 0.25,
+    drums = [3, 1, 2, 1, 3, 1, 2, 2, 3, 1, 2, 1, 3, 2, 3, 2],
+    up = turn % 4 > 1 ? 1 : 0;
+  for (let i = 0; i < 32; i++) {
+    const v = drums[i % 16]!,
+      a = i * beat;
+    if (v > 1 || i % 4 === 1) K.thud(a, 0.1 * v, v === 3 ? 42 : 58);
+    if (v > 1) K.pat(a, 0.1 * v, 1100);
+    /* koto grave, que corre sem parar */
+    K.koto(a, [50, 50, 62, 57, 50, 63, 62, 56][i % 8]! + up, i % 4 ? 0.1 : 0.18);
+  }
+  [38, 41, 36, 37].forEach((m, i) =>
+    K.pad(
+      i * 8 * beat,
+      (i * 8 + 8.6) * beat,
+      [m, m + 7, m + 12, m + 15].map((n) => n + up),
+      0.02,
+      'sawtooth',
+    ),
+  );
+  /* a melodia: teimosa e triste, porque ele também é uma peça */
+  (turn % 2
+    ? [
+        [0, 5, 86],
+        [6, 2, 84],
+        [8, 6, 81],
+        [16, 5, 82],
+        [22, 2, 81],
+        [24, 7, 77],
+      ]
+    : [
+        [0, 3, 74],
+        [4, 3, 77],
+        [8, 7, 81],
+        [16, 3, 80],
+        [20, 3, 77],
+        [24, 7, 74],
+      ]
+  ).forEach(([a, d, m]) => K.flute(a! * beat, d! * beat, m! + up, 0.036));
+  K.bell(0, 62 + up, 0.03);
+}
+
 /* ---------- depois do golpe: só o coração e um zumbido ---------- */
 function numbTurn(K: Instruments): void {
   for (const a of [0, 1.25, 2.6]) {
@@ -663,7 +707,8 @@ export type LoopName =
   | 'forge'
   | 'hunt'
   | 'city'
-  | 'portal';
+  | 'portal'
+  | 'overlord';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -678,4 +723,5 @@ export const LOOPS: Record<LoopName, Loop> = {
   hunt: { length: 16, wait: 1, intro: (K) => K.wind([[2, 380]], [[4, 0.02]]), turn: huntTurn },
   city: { length: 16, wait: 0.8, intro: () => {}, turn: cityTurn },
   portal: { length: 4, wait: 3.2, intro: portalIntro, turn: portalTurn },
+  overlord: { length: 8, wait: 0.2, intro: () => {}, turn: overlordTurn },
 };

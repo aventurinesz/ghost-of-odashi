@@ -34,6 +34,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/art/hermitScript.ts` | A casinha ao pé da montanha: todas as falas com a velha senhora |
 | `src/game/siege.ts` | O ataque, passo a passo: a luta, o golpe e o resgate |
 | `src/game/horde.ts` | As criaturas vermelhas: vida, velocidade e dano de cada uma |
+| `src/game/overlord.ts` | A luta com o Yurai-chefe: vida, força e golpes de cada fase |
 | `src/game/stage.ts` | Cenas dirigidas: esperar, falar e passar adiante |
 | `src/game/scenes/GroveScene.ts` | O bosque: a despedida da mãe, a fuga e o encontro com Matsumai |
 | `src/game/scenes/FootScene.ts` | O pé da montanha: a chegada, a refeição e a conversa sobre o braço |
@@ -56,6 +57,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/pixel/cityfolk.ts` | Retratos dos moradores da cidade |
 | `src/pixel/portal.ts`, `wisp.ts` | O portal azul e o túnel de luz; a luz que guia |
 | `src/pixel/beasts.ts` | Desenho das criaturas |
+| `src/pixel/overlord.ts`, `overlordFace.ts` | Desenho do Yurai-chefe e os dois retratos dele |
 | `src/pixel/ruin.ts`, `wrecks.ts` | Fogo, fumaça e o que o ataque destrói |
 | `src/pixel/grove.ts` | Desenho do bosque |
 | `src/pixel/foothill.ts` | Desenho do pé da montanha e da casinha |

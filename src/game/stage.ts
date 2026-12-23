@@ -1,4 +1,4 @@
-import { CITY_FOLK, type CityId } from '../art/cityScript';
+import { CITY_FOLK, OVERLORD_NAME, type CityId } from '../art/cityScript';
 import { HERMIT_NAME } from '../art/hermitScript';
 import { HEROES, MOTHER_NAME } from '../art/homeScript';
 import { FOLK, type FolkId } from '../art/smithScript';
@@ -42,7 +42,7 @@ export function* stroll(w: Walker, x: number, y: number, speed: number): Script 
 /** Uma conversa entre quem joga e outra pessoa, ou a deusa, dentro de uma cena dirigida. */
 export class Voices {
   /** quem está falando, enquanto a boca se mexe */
-  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | NamedId | undefined;
+  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | 'overlord' | 'overlordTorn' | NamedId | undefined;
   private left = 0;
 
   /** quake: o que fazer nas falas em que a terra treme */
@@ -71,6 +71,8 @@ export class Voices {
                 deusa: 'matsumai',
                 voz: 'matsumai',
                 senhora: 'crone',
+                chefe: 'overlord',
+                chefeFerido: 'overlordTorn',
               } as const
             )[quem as Exclude<typeof quem, NamedId>]);
       this.left = text.length * PER_LETTER;
@@ -82,6 +84,8 @@ export class Voices {
             deusa: SPIRIT_NAME,
             voz: UNKNOWN,
             senhora: HERMIT_NAME,
+            chefe: OVERLORD_NAME,
+            chefeFerido: OVERLORD_NAME,
             ...NAMED,
           }[quem],
           face: speaker === 'hero' ? hero : speaker,

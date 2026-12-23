@@ -52,6 +52,10 @@ export const armed = (q: Quest): boolean => since(q, 'blade');
 /** o arroz já foi entregue? */
 export const delivered = (q: Quest): boolean => since(q, 'elder');
 
+/** nome guardado no jogo salvo quando o Yurai-chefe dá o fogo dele ao braço de luz */
+export const EMBER = 'overlord';
+/** o braço de luz já ficou mais forte? */
+export const empowered = (): boolean => game.get().met.includes(EMBER);
 /** de onde dá para abrir um portal: os destinos e a montanha dos caçadores */
 export type Origin = Port | 'peak';
 /** já sabe abrir portais com o braço de luz? */

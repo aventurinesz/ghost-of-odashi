@@ -33,10 +33,11 @@ import {
 } from './easel';
 import { CITY_SITTERS } from './cityfolk';
 import { HIGH_SITTERS } from './highfolk';
+import { OVERLORD_SITTERS } from './overlordFace';
 import type { Who } from './people';
 
 /** quem tem retrato: as pessoas e a deusa */
-export type Face = Who | 'matsumai';
+export type Face = Who | 'matsumai' | 'overlord' | 'overlordTorn';
 
 /*
  * RETRATOS de quem conversa. Cada um é pintado bem grande, com fios de cabelo, dobras e estampas,
@@ -864,6 +865,7 @@ function* matsumai(x: Ctx, m: Mood): Generator<void> {
 const SITTERS: Partial<Record<Face, Sitter>> = {
   ...HIGH_SITTERS,
   ...CITY_SITTERS,
+  ...OVERLORD_SITTERS,
   crone: { back: ['#3a221c', '#b0774a'], paint: crone },
   matsumai: { back: ['#101c44', '#6fb8e6'], paint: matsumai },
   odashi: { back: ['#1d2a3c', '#5b7590'], paint: odashi },

@@ -3,6 +3,7 @@ import { sakuraTree } from '../pixel/draw';
 import { PROPS, houseMap } from '../pixel/house';
 import { sittings } from '../pixel/portrait';
 import { breed } from '../pixel/beasts';
+import { forgeOverlord } from '../pixel/overlord';
 import { litter } from '../pixel/boar';
 import { CITY_PROPS, stepCity } from '../pixel/city';
 import { DEN_PROPS, stepDen } from '../pixel/den';
@@ -78,6 +79,7 @@ const PLACES: Record<Place, () => Generator<void>> = {
     yield* until(stepCity);
     yield* each(CITY_PROPS);
     yield* breed();
+    yield* forgeOverlord();
     yield* kindle();
   },
 };

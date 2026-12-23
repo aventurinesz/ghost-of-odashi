@@ -16,6 +16,7 @@ import {
   VOLCANO,
   WHIRL,
 } from '../pixel/moves';
+import { empowered } from '../state/game';
 import { worth } from '../state/stats';
 
 export interface Blow {
@@ -36,6 +37,8 @@ export interface Blow {
   stop: number;
   /** tremor da tela */
   shake: number;
+  /** golpe do braço de luz: fica mais forte com o poder do Yurai-chefe */
+  light?: true;
 }
 /** os ataques fortes começam nesta posição da lista; os três primeiros são os socos da sequência */
 export const STRONG = 3;
@@ -187,6 +190,7 @@ export const BLOWS: readonly Blow[] = [
     lift: 140,
     stop: 0.07,
     shake: 2.5,
+    light: true,
   },
   /* a onda do salto duplo: empurra todos em volta */
   {
@@ -200,6 +204,7 @@ export const BLOWS: readonly Blow[] = [
     lift: 120,
     stop: 0,
     shake: 0,
+    light: true,
   },
   /* Lua Azul, da katana: o corte de perto; a lua que voa está em MOON_HIT */
   {
@@ -213,6 +218,7 @@ export const BLOWS: readonly Blow[] = [
     lift: 110,
     stop: 0.08,
     shake: 3,
+    light: true,
   },
   /* naginata: estocada longa e reta, varrida larga e corte por cima */
   {
@@ -327,6 +333,7 @@ export const MOON_HIT: Blow = {
   lift: 100,
   stop: 0.02,
   shake: 0,
+  light: true,
 };
 /** cada rachadura em fogo; ninguém é queimado duas vezes pelo mesmo golpe */
 export const FIRE_HIT: Blow = {
@@ -344,6 +351,8 @@ export const FIRE_HIT: Blow = {
 
 /** BÔNUS: golpe no ar, golpe saindo do rolamento e ataque forte logo depois de acertar o terceiro soco */
 export const BOOST = { air: 1.25, rush: 1.3, finish: 1.25 };
+/** quanto os golpes do braço de luz crescem com o poder do Yurai-chefe */
+export const EMBER_BOOST = 1.25;
 /** cada golpe varia um pouco, para mais ou para menos */
 const VARY = 0.08;
 
@@ -363,7 +372,13 @@ export interface Swing {
 export type Spot = { x: number; y: number };
 
 export const damageOf = ({ blow, boost }: Swing): number =>
-  Math.round(blow.damage * boost * (1 + worth('strength') / 100) * (1 + (Math.random() * 2 - 1) * VARY));
+  Math.round(
+    blow.damage *
+      boost *
+      (blow.light && empowered() ? EMBER_BOOST : 1) *
+      (1 + worth('strength') / 100) *
+      (1 + (Math.random() * 2 - 1) * VARY),
+  );
 
 /** experiência de um golpe no treino: quanto mais difícil o golpe, mais ele ensina */
 export const lessonOf = ({ blow, boost }: Swing): number =>

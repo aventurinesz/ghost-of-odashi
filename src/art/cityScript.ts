@@ -15,6 +15,11 @@ export const CITY_FOLK = {
 } as const;
 export type CityId = keyof typeof CITY_FOLK;
 
+/** O CHEFE do bairro queimado, e o que o poder dele faz */
+export const OVERLORD_NAME = 'Yurai-chefe';
+export const EMBER_WON = 'O seu braço ficou mais forte! Golpes de luz: +25% de dano';
+export const EMBER_TEXT = 'Fogo do Yurai-chefe: golpes de luz com +25% de dano';
+
 export const CITY_NAME = 'Cidade do Grande Shogunato';
 
 /** AS CAÇADAS, na ordem em que o comandante as entrega; a última se repete */
@@ -43,8 +48,8 @@ export const CITY_TASKS: Record<
     coins: 90,
   },
   giant: {
-    name: 'O Yurai gigante',
-    todo: 'Derrote o gigante no bairro queimado, a sudeste',
+    name: 'O Yurai-chefe',
+    todo: 'Derrote o Yurai-chefe no bairro queimado, a sudeste',
     back: 'Volte ao comandante, no quartel',
     total: 1,
     xp: 200,
@@ -132,21 +137,29 @@ export const CITY_TALK = {
   ],
   giant: [
     { quem: 'captain', fala: 'No bairro queimado, a sudeste, mora o que começou o incêndio.' },
-    { quem: 'captain', fala: 'É um gigante. Perdi bons soldados para ele.' },
-    { quem: 'heroi', fala: 'Eu já vi um desses. Foi na noite em que perdi o meu braço.' },
+    { quem: 'captain', fala: 'Usa armadura e espada, e os outros obedecem a ele. Perdi bons soldados ali.' },
+    { quem: 'heroi', fala: 'O chefe dos Yurais... Foi um deles que levou o meu braço.' },
     { quem: 'captain', fala: '...Ninguém vai pensar menos de você se disser não.' },
     { quem: 'heroi', fala: 'Naquela noite eu não consegui. Agora eu consigo.' },
   ],
   giantEspera: [
-    { quem: 'captain', fala: 'Ele bate forte, mas demora para armar o golpe. Role na hora certa.' },
+    {
+      quem: 'captain',
+      fala: 'Ele bate forte, mas demora para armar o golpe. E se o chão brilhar, saia de cima!',
+    },
   ],
   giantFim: [
     {
       quem: 'captain',
       fala: 'A cidade inteira ouviu ele cair. Depois, silêncio. Faz meses que eu não ouvia isso.',
     },
-    { quem: 'heroi', fala: 'Ainda há Yurais soltos pelo mundo.' },
-    { quem: 'captain', fala: 'Eu sei. Mas esta noite, as crianças desta cidade vão dormir.' },
+    { quem: 'heroi', fala: 'Ele falou comigo. Disse que era só uma peça no jogo de uma entidade.' },
+    { quem: 'captain', fala: 'Uma entidade? Que nome ela tem?' },
+    { quem: 'heroi', fala: 'Nem ele sabia.' },
+    {
+      quem: 'captain',
+      fala: 'Isso é maior do que esta cidade... Mas esta noite, as crianças desta cidade vão dormir.',
+    },
     {
       quem: 'captain',
       fala: 'O quartel é seu também, caçador{a} de Yurais. As portas estarão sempre abertas.',
@@ -248,11 +261,37 @@ export const CITY_TALK = {
 
   /** quando os Yurais surgem, e quando acabam */
   surgem: [{ quem: 'heroi', fala: 'O chão está tremendo... Yurais!' }],
-  gigante: [{ quem: 'heroi', fala: 'Você... Desta vez, eu não vou cair.' }],
+  /** o Yurai-chefe: ao surgir, e nas outras vezes em que se volta a enfrentá-lo */
+  chefeSurge: [
+    { quem: 'chefe', fala: 'Luz azul... Então é você que anda apagando os meus.' },
+    { quem: 'heroi', fala: 'Você... fala?' },
+    { quem: 'chefe', fala: 'Os pequenos só têm fome. Eu penso. E me lembro de todos que enfrentei.' },
+    { quem: 'heroi', fala: 'Então vai se lembrar de mim. Desta vez, eu não vou cair.' },
+  ],
+  chefeVolta: [{ quem: 'chefe', fala: 'De pé outra vez? Que bom. Eu detesto lutas curtas.' }],
+  /** quando a armadura se parte, e já em chamas */
+  chefeParte: [{ quem: 'chefe', fala: 'A minha armadura... Ninguém nunca chegou tão longe.' }],
+  chefeFogo: [{ quem: 'chefeFerido', fala: 'Então chega de me segurar. Veja o que arde aqui dentro!' }],
+  /** derrotado */
+  chefeCai: [
+    { quem: 'chefeFerido', fala: 'Acabou... Que estranho. Pela primeira vez, está tudo em silêncio.' },
+    { quem: 'heroi', fala: 'Por que vocês atacam as vilas? Por que atacaram a minha?' },
+    { quem: 'chefeFerido', fala: 'Você acha que eu escolhi? Eu só faço parte de um grande jogo.' },
+    { quem: 'heroi', fala: 'Um jogo? De quem?' },
+    { quem: 'chefeFerido', fala: 'De uma entidade. Ela nos move como peças. Eu ouço as ordens, e obedeço.' },
+    { quem: 'heroi', fala: 'Qual é o nome dela?' },
+    { quem: 'chefeFerido', fala: 'Nem eu sei. Eu, que comandei todos os outros... nunca soube.' },
+    { quem: 'chefeFerido', fala: 'Mas hoje você derrubou uma peça importante. Ela vai notar você.' },
+    { quem: 'heroi', fala: 'Que note. Eu não vou parar.' },
+    { quem: 'chefeFerido', fala: 'Ha... Então leve o meu fogo. Nas minhas mãos, ele só serviu a ela.' },
+  ],
+  /** enquanto ele se desfaz */
+  chefeAdeus: [{ quem: 'chefeFerido', fala: 'Nas suas... talvez ele vença o jogo.' }],
   acabou: [{ quem: 'heroi', fala: 'Todos aprisionados. O comandante precisa saber.' }],
   giganteFim: [
-    { quem: 'heroi', fala: '...' },
+    { quem: 'heroi', fala: 'O meu braço... O fogo dele está aqui, dentro da luz!' },
     { quem: 'heroi', fala: 'Eu consegui. Mãe... eu consegui.' },
+    { quem: 'heroi', fala: 'Um grande jogo... O comandante precisa saber disso.' },
   ],
   saida: [{ quem: 'heroi', fala: 'A estrada para fora da cidade... Ainda tenho trabalho por aqui.' }],
 } satisfies Record<string, SceneSpeech[]>;

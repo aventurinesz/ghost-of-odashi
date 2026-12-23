@@ -210,7 +210,7 @@ function drawn(kind: Kind, mode: Mode, f: number): Drawn {
   if (!d) cache.set(key, (d = { c: build(kind, mode, f), melt: [] }));
   return d;
 }
-function copy(c: HTMLCanvasElement, change: (x: Ctx) => void): HTMLCanvasElement {
+export function copy(c: HTMLCanvasElement, change: (x: Ctx) => void): HTMLCanvasElement {
   const out = sheet(c.width, c.height),
     x = ctxOf(out);
   x.drawImage(c, 0, 0);

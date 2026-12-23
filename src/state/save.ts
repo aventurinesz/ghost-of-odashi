@@ -1,5 +1,5 @@
 import type { WeaponId } from '../art/arsenal';
-import { QUESTS, game, type Hero, type Quest } from './game';
+import { EMBER, QUESTS, game, type Hero, type Quest } from './game';
 import { readPurse } from './purse';
 import { improved, readStats, stats, type Stats } from './stats';
 import { readTasks, type Tasks } from './tasks';
@@ -49,7 +49,14 @@ export function readSave(): Save | undefined {
     )
       return undefined;
     const saved = readStats(s.stats),
-      tasks = readTasks(s.tasks);
+      tasks = readTasks(s.tasks),
+      purse = readPurse(s, s.quest, tasks),
+      met = Array.isArray(s.met) ? s.met.filter((m) => typeof m === 'string') : [];
+    /* venceu o gigante de antes: o comandante pede a caçada de novo, agora contra o Yurai-chefe */
+    if (tasks.giant && !met.includes(EMBER)) {
+      delete tasks.giant;
+      delete tasks.patrol;
+    }
     /* quem já tinha melhorado um atributo já cumpriu a missão do treino */
     if (s.quest === 'train' && improved(saved)) s.quest = 'free';
     /* a história já tinha sido contada e se saiu de casa: o ataque começa na vila */
@@ -61,9 +68,9 @@ export function readSave(): Save | undefined {
       lesson: s.lesson === 1 || s.lesson === 2 ? s.lesson : 0,
       count: Number.isInteger(s.count) ? Math.max(0, Math.min(3, s.count!)) : 0,
       tasks,
-      ...readPurse(s, s.quest, tasks),
+      ...purse,
       stats: saved,
-      met: Array.isArray(s.met) ? s.met.filter((m) => typeof m === 'string') : [],
+      met,
       place: s.place,
       x: s.x!,
       y: s.y!,

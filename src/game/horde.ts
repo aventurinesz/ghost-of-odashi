@@ -6,12 +6,13 @@ import type { Prop } from '../pixel/house';
 import type { Light } from '../pixel/night';
 import { digits } from '../pixel/training';
 import { caught, damageOf, type Spot, type Swing } from './blows';
+import { empowered } from '../state/game';
 import type { IsFree } from './walker';
 
 /*
  * A HORDA: as criaturas que saem do chão e atacam. Mude aqui a força delas.
  */
-export type Kind = 'imp' | 'oni' | 'brute';
+export type Kind = 'imp' | 'oni';
 const KINDS: Record<
   Kind,
   { hp: number; speed: number; damage: number; reach: number; wind: number; weight: number }
@@ -20,8 +21,6 @@ const KINDS: Record<
   imp: { hp: 26, speed: 78, damage: 7, reach: 27, wind: 0.42, weight: 1 },
   /* alta: lenta, aguenta mais e bate mais forte */
   oni: { hp: 54, speed: 58, damage: 12, reach: 37, wind: 0.62, weight: 0.55 },
-  /* gigante: não se abala, e avisa bem antes de bater */
-  brute: { hp: 420, speed: 46, damage: 22, reach: 74, wind: 0.95, weight: 0.04 },
 };
 /** tempos, em segundos: sair do chão, bater, descansar entre dois golpes e se desfazer */
 const RISE = 0.9;
@@ -69,6 +68,8 @@ interface Tag {
   n: number;
   strong: boolean;
   boosted: boolean;
+  /** golpe do braço de luz fortalecido */
+  light: boolean;
   side: number;
   t: number;
 }
@@ -83,8 +84,6 @@ export class Horde {
   private tags: Tag[] = [];
   private count = 0;
   private t = 0;
-  /** onde está quem joga, para o gigante não o esconder */
-  private target: Spot = { x: 0, y: 0 };
 
   /** onFell: chamada quando uma cai */
   constructor(
@@ -120,10 +119,7 @@ export class Horde {
       hit: false,
       prey,
     });
-    if (!prey) {
-      if (kind === 'brute') audio.roar(1);
-      else audio.growl(kind === 'oni');
-    }
+    if (!prey) audio.growl(kind === 'oni');
   }
 
   /** um golpe passou por elas; devolve onde pegou */
@@ -145,16 +141,16 @@ export class Horde {
       if (f.hp <= 0) this.fell(f);
       else if (f.kind === 'imp' || (f.kind === 'oni' && (s.strong || s.boost > 1))) this.turn(f, 'stun');
       this.burst(f.x, f.y - tall, s.strong ? 12 : 7, 110);
-      this.tags.push({
-        x: f.x,
-        y: f.y - tall * 1.9,
-        n,
-        strong: s.strong,
-        boosted: s.boost > 1,
-        side: [0, 15, -15][this.count++ % 3]!,
-        t: 0,
-      });
+      this.tag(f.x, f.y - tall * 1.9, n, s);
       return { x: f.x, y: f.y - tall };
+    });
+  }
+  /** o número do dano, que sobe e some */
+  tag(x: number, y: number, n: number, s: Swing): void {
+    this.tags.push({
+      ...{ x, y, n, strong: s.strong, boosted: s.boost > 1, light: !!s.blow.light && empowered() },
+      side: [0, 15, -15][this.count++ % 3]!,
+      t: 0,
     });
   }
 
@@ -202,7 +198,6 @@ export class Horde {
   /** target: quem elas atacam; safe: golpes não pegam agora; wound recebe o dano e de onde ele veio */
   update(dt: number, target: Spot, safe: boolean, wound: (n: number, from: Foe) => void): void {
     this.t += dt;
-    this.target = target;
     this.tags = this.tags.filter((h) => (h.t += dt) < 0.9);
     this.bits = this.bits.filter((b) => (b.t += dt) < 0.8);
     for (const b of this.bits) {
@@ -320,10 +315,7 @@ export class Horde {
     return this.foes.map((f) => ({
       base: f.y,
       draw: (x) => {
-        const idle = Math.hypot(f.vx, f.vy) < 8,
-          { x: X, y: Y } = this.target,
-          hides = f.kind === 'brute' && Y < f.y && Y > f.y - 110 && Math.abs(X - f.x) < 56;
-        x.globalAlpha = hides ? 0.62 : 1;
+        const idle = Math.hypot(f.vx, f.vy) < 8;
         beast(x, f.kind, f.x, f.y, {
           s: f.s,
           mode:
@@ -342,7 +334,6 @@ export class Horde {
           out: f.state === 'rise' ? cl((f.t - 0.15) / (RISE * 0.7)) : 1,
           melt: f.state === 'melt' ? f.t / MELT : 0,
         });
-        x.globalAlpha = 1;
         if (f.state === 'claw' && f.t < 0.2) this.slash(x, f);
       },
     }));
@@ -378,15 +369,6 @@ export class Horde {
   over(x: Ctx): void {
     for (const f of this.foes)
       if (f.state === 'hunt') eyes(x, f.kind, f.x, f.y - f.z, f.s, this.t + hash(f.hp, 1));
-    for (const f of this.foes) {
-      if (f.kind !== 'brute' || f.state === 'melt') continue;
-      const w = 86,
-        Y = f.y - 122;
-      R(x, '#1a0d14', f.x - w / 2 - 1, Y - 1, w + 2, 6);
-      R(x, '#4a1218', f.x - w / 2, Y, w, 4);
-      R(x, '#e0452c', f.x - w / 2, Y, Math.max(1, (w * f.hp) / KINDS.brute.hp), 4);
-      R(x, '#ff9a6c', f.x - w / 2, Y, Math.max(1, (w * f.hp) / KINDS.brute.hp), 1);
-    }
     for (const b of this.bits) R(x, b.c, b.x, b.y, b.t < 0.4 ? 2 : 1, b.t < 0.4 ? 2 : 1);
     for (const h of this.tags) {
       const up = 1 - (1 - Math.min(1, h.t / 0.35)) ** 3;
@@ -396,7 +378,7 @@ export class Horde {
         h.n,
         h.x + h.side * up,
         Math.round(h.y - up * 14),
-        h.boosted ? '#ff7048' : h.strong ? '#ffb43c' : '#fff4d6',
+        h.light ? '#8fdcff' : h.boosted ? '#ff7048' : h.strong ? '#ffb43c' : '#fff4d6',
       );
     }
     x.globalAlpha = 1;

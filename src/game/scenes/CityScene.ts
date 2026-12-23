@@ -1,6 +1,7 @@
 import { PAY } from '../../art/arsenal';
 import { TO_BE_CONTINUED } from '../../art/attackScript';
 import {
+  EMBER_WON,
   CITY_FOLK,
   CITY_NAME,
   CITY_TALK,
@@ -9,7 +10,7 @@ import {
   type CityId,
   type HuntId,
 } from '../../art/cityScript';
-import { cl, sin, type Ctx } from '../../art/util';
+import { cl, sin, ss, type Ctx } from '../../art/util';
 import { audio } from '../../audio/AudioDirector';
 import {
   CARPET,
@@ -30,15 +31,18 @@ import {
 } from '../../pixel/city';
 import { smallBowl, songSheet, soul, soulLamp, thorns, thornsAir } from '../../pixel/cityBits';
 import { R, glow } from '../../pixel/draw';
+import { burst } from '../../pixel/matsumai';
+import { bequest } from '../../pixel/overlord';
 import type { Prop } from '../../pixel/house';
 import type { Light } from '../../pixel/night';
 import { person, type Facing, type Who } from '../../pixel/people';
-import { game, type Origin } from '../../state/game';
+import { EMBER, game, type Origin } from '../../state/game';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
 import { caught, damageOf, type Spot, type Swing } from '../blows';
 import { Coins } from '../coins';
 import { Horde, type Foe } from '../horde';
+import { Overlord } from '../overlord';
 import { wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
@@ -67,8 +71,8 @@ const WHERE: Record<HuntId, readonly Haunt[]> = {
   giant: ['burnt'],
   patrol: ['graves', 'docks', 'burnt'],
 };
-/** com quanta vida o gigante chama ajuda */
-const CALLS = [300, 150];
+/** o chefe já caiu, mas a conversa com ele ainda não acabou: nome guardado no jogo salvo */
+const FALLEN = 'overlord-fallen';
 /** força das raízes vermelhas */
 const ROOT = 60;
 /** segundos que um espírito leva para entrar no braço de luz */
@@ -137,6 +141,10 @@ const crowd = (): Citizen[] => [
   citizen('kid', 584, 1672, 'left'),
 ];
 
+/** chão livre para os Yurais */
+const open = (x: number, y: number): boolean =>
+  footing(CITY_LAND, x, y).kind === 'land' && !bumps(CITY_SOLID, x, y);
+
 /** A cidade do grande shogunato: o comandante e as caçadas aos Yurais, o monge, o cozinheiro, a musicista e a jardineira. */
 export class CityScene extends HighScene {
   protected readonly place = 'city';
@@ -144,6 +152,10 @@ export class CityScene extends HighScene {
   /** com quem se conversa agora */
   private partner: Citizen | undefined;
   private horde!: Horde;
+  private boss: Overlord | undefined;
+  /** o fogo dele a caminho do braço: força, e o clarão de quando chega */
+  private gift = 0;
+  private flare: (Spot & { t: number }) | undefined;
   private coins = new Coins();
   private gloom = DAY;
   /** onde os Yurais estão atacando, quantos já surgiram ali e quanto falta para o próximo */
@@ -161,10 +173,7 @@ export class CityScene extends HighScene {
   init({ at, warp }: { at?: Spot; warp?: Origin } = {}): void {
     this.folk = crowd();
     this.partner = undefined;
-    this.horde = new Horde(
-      (x, y) => footing(CITY_LAND, x, y).kind === 'land' && !bumps(CITY_SOLID, x, y),
-      (f) => this.fell(f),
-    );
+    this.horde = new Horde(open, (f) => this.fell(f));
     this.coins = new Coins();
     this.souls = [];
     this.calmDown();
@@ -174,8 +183,12 @@ export class CityScene extends HighScene {
     this.gloom = this.hunt ? NIGHT : DAY;
     const spot = at && !warp ? at : landing('city');
     this.enter(spot.x, spot.y, 'down');
-    this.player.swat = (s) => [...this.horde.struck(s), ...this.uproot(s)];
-    this.player.targets = () => [...this.horde.standing, ...(tasks.open('thorns') ? this.roots : [])];
+    this.player.swat = (s) => [...this.horde.struck(s), ...(this.boss?.struck(s) ?? []), ...this.uproot(s)];
+    this.player.targets = () => [
+      ...this.horde.standing,
+      ...(this.boss?.standing ?? []),
+      ...(tasks.open('thorns') ? this.roots : []),
+    ];
     this.tune('city', warp);
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }
@@ -339,6 +352,8 @@ export class CityScene extends HighScene {
   }
   private calmDown(): void {
     this.horde.foes = [];
+    this.boss = undefined;
+    this.gift = 0;
     this.haunt = undefined;
     this.risen = 0;
     this.gap = 0;
@@ -351,12 +366,21 @@ export class CityScene extends HighScene {
     this.aim = { x: (x + h.x) / 2, y: (y + h.y) / 2 };
     if (id === 'giant') {
       yield* wait(0.5);
-      /* do lado de lá, para não cobrir quem chega */
-      this.horde.spawn('brute', x, y + (h.y < y ? 26 : -26));
-      this.risen = 1;
+      /* ao lado de quem chega, para não o cobrir */
+      const near = h.x < x ? 78 : -78,
+        spot = [near, -near].map((d) => ({ x: h.x + d, y: h.y + 12 })).find((p) => open(p.x, p.y)) ?? {
+          x,
+          y: y + (h.y < y ? 26 : -26),
+        };
+      const boss = (this.boss = new Overlord(spot.x, spot.y, this.horde, open, (power, time) =>
+        this.player.jolt(power, time),
+      ));
+      /* o jogo foi fechado no meio da última conversa: ela recomeça */
+      if (this.met(FALLEN)) return yield* this.legacy(boss);
       audio.mood('siege');
-      yield* wait(1.4);
-      yield* this.voices.say(CITY_TALK.gigante);
+      yield* wait(1.9);
+      yield* this.voices.say(this.met('overlord-met') ? CITY_TALK.chefeVolta : CITY_TALK.chefeSurge);
+      this.meet('overlord-met');
     } else {
       yield* this.voices.say(CITY_TALK.surgem);
       audio.mood('siege');
@@ -368,21 +392,88 @@ export class CityScene extends HighScene {
     const id = this.hunt;
     this.coins.drop(f, PAY[f.kind]);
     this.souls.push({ x: f.x, y: f.y - 20, t: 0 });
-    if (!id || (id === 'giant' && f.kind !== 'brute')) return;
+    if (!id || id === 'giant') return;
     tasks.advance(id);
     this.store();
   }
-  private *won(id: HuntId): Script {
-    /* os que sobraram somem com o último */
+  /** os que sobraram somem com o último */
+  private scattered(): void {
     for (const f of this.horde.hunters) this.horde.burst(f.x, f.y - 16, 14, 90);
     this.horde.foes = this.horde.foes.filter((f) => f.state === 'melt');
-    if (id === 'giant') this.player.jolt(6, 0.9);
+  }
+  private *won(): Script {
+    this.scattered();
     yield* wait(1.8);
     this.calmDown();
     audio.mood('city');
-    yield* this.voices.say(id === 'giant' ? CITY_TALK.giganteFim : CITY_TALK.acabou);
+    yield* this.voices.say(CITY_TALK.acabou);
     audio.success();
     this.store();
+  }
+  private watch(boss: Overlord): void {
+    const h = this.player.body;
+    this.aim = { x: (boss.x + h.x) / 2, y: (boss.y + h.y) / 2 - 34 };
+    this.face(boss.x, boss.y);
+  }
+  /** a primeira fase acabou: a armadura se parte, e o fogo toma conta dele */
+  private *enraged(boss: Overlord): Script {
+    const first = !this.met('overlord-torn');
+    this.watch(boss);
+    this.player.jolt(4, 0.7);
+    audio.boom(0.7);
+    yield* wait(0.9);
+    if (first) yield* this.voices.say(CITY_TALK.chefeParte);
+    boss.roaring = true;
+    audio.roar(1);
+    this.player.jolt(7, 1.6);
+    yield* wait(0.5);
+    boss.rage();
+    audio.crash();
+    audio.mood('overlord');
+    yield* wait(1.2);
+    boss.roaring = false;
+    if (first) yield* this.voices.say(CITY_TALK.chefeFogo);
+    this.meet('overlord-torn');
+  }
+  /** derrotado: ele conta o que sabe, e o fogo dele passa para o braço de luz */
+  private *legacy(boss: Overlord): Script {
+    const { player } = this,
+      h = player.body;
+    this.scattered();
+    this.watch(boss);
+    player.jolt(6, 0.9);
+    this.meet(FALLEN);
+    this.store();
+    yield* wait(1);
+    boss.kneel();
+    audio.mood('grove');
+    yield* wait(1.6);
+    yield* this.voices.say(CITY_TALK.chefeCai);
+    audio.mend();
+    yield* wait(1.4, (u) => {
+      player.casting = ss(0, 0.6, u);
+      this.gift = u;
+    });
+    yield* this.voices.say(CITY_TALK.chefeAdeus);
+    audio.dissolve();
+    yield* wait(2.6, (u) => (boss.melt = 0.001 + 0.998 * u));
+    this.boss = undefined;
+    yield* wait(0.5, (u) => (this.gift = 1 - u));
+    this.flare = { x: h.x, y: h.y - 24, t: 0 };
+    this.coins.drop(boss, PAY.overlord);
+    this.meet(EMBER);
+    tasks.advance('giant');
+    this.store();
+    audio.awaken();
+    player.jolt(5, 0.8);
+    this.tell(EMBER_WON, 5.5);
+    yield* wait(1.4, (u) => (player.casting = 1 - ss(0.6, 1, u)));
+    player.casting = undefined;
+    this.calmDown();
+    yield* wait(1);
+    yield* this.voices.say(CITY_TALK.giganteFim);
+    audio.mood('city');
+    audio.success();
   }
   /** novos saem do chão sempre que há lugar, até se completar a conta */
   private rifts(dt: number, id: HuntId, haunt: Haunt): void {
@@ -392,9 +483,7 @@ export class CityScene extends HighScene {
     this.gap -= dt;
     if (this.gap > 0) return;
     if (id === 'giant') {
-      const boss = up.find((f) => f.kind === 'brute'),
-        call = CALLS[this.risen - 1];
-      if (!boss || call === undefined || boss.hp > call) return;
+      if (!this.boss?.calls()) return;
     } else if (CITY_TASKS[id].total - (game.get().tasks[id] ?? 0) <= up.length || up.length >= once) return;
     const { x, y } = this.player.body,
       { x: X, y: Y } = HAUNTS[haunt];
@@ -404,7 +493,7 @@ export class CityScene extends HighScene {
         p = { x: X + Math.cos(a) * r, y: Y + Math.sin(a) * r * 0.75 };
       /* longe o bastante para dar tempo de reagir */
       if (Math.hypot(p.x - x, p.y - y) < 46) continue;
-      if (footing(CITY_LAND, p.x, p.y).kind !== 'land' || bumps(CITY_SOLID, p.x, p.y)) continue;
+      if (!open(p.x, p.y)) continue;
       horde.spawn(this.risen % big === big - 1 ? 'oni' : 'imp', p.x, p.y);
       this.risen++;
       this.gap = 0.8;
@@ -491,14 +580,15 @@ export class CityScene extends HighScene {
   }
 
   protected play(): void {
-    const { player, hunt, haunt } = this,
+    const { player, hunt, haunt, boss } = this,
       h = player.body,
       /* perto do castelo, a câmera sobe para mostrá-lo */
       up = cl((560 - h.y) / 110) * cl((190 - Math.abs(h.x - CASTLE.x)) / 60);
     this.aim = up > 0 ? { x: h.x, y: h.y - 20 - up * 74 } : undefined;
     if (player.busy) return;
     if (haunt) {
-      if (hunt && tasks.ready(hunt)) return this.act(this.won(hunt));
+      if (hunt && tasks.ready(hunt)) return this.act(this.won());
+      if (boss?.spent) return this.act(boss.phase === 1 ? this.enraged(boss) : this.legacy(boss));
       const { x, y } = HAUNTS[haunt];
       /* fugiu: eles voltam para baixo do chão */
       if (Math.hypot(h.x - x, h.y - y) > FLEE) {
@@ -557,7 +647,10 @@ export class CityScene extends HighScene {
     /* durante um roteiro ninguém ataca; mas eles terminam de sair do chão ou de se desfazer */
     horde.awed = this.staged;
     if (haunt && hunt && !this.staged && !tasks.ready(hunt)) this.rifts(dt, hunt, haunt);
-    horde.update(dt, player.body, safe, (n, from) => this.wound(n, from));
+    const wound = (n: number, from: Spot) => this.wound(n, from);
+    horde.update(dt, player.body, safe, wound);
+    this.boss?.update(dt, player.body, safe, this.staged, wound);
+    if (this.flare && (this.flare.t += dt / 1.3) >= 1) this.flare = undefined;
   }
 
   /* ---------- o desenho ---------- */
@@ -626,14 +719,14 @@ export class CityScene extends HighScene {
   }
 
   protected draw(): void {
-    const { t, player, horde, coins, gloom, roots } = this,
+    const { t, player, horde, boss, coins, gloom, roots } = this,
       h = player.body,
       { cam } = player,
       seen = (X: number, Y: number, r: number) =>
         Math.abs(X - cam.x) < 400 + r && Math.abs(Y - cam.y) < 280 + r,
       lit = SOUL_LAMPS.map((_, i) => this.met(`lamp-${i}`)),
-      lights: Light[] = [...CITY_LIGHTS, ...horde.lights()],
-      more: Prop[] = [...horde.props(), ...coins.props()];
+      lights: Light[] = [...CITY_LIGHTS, ...horde.lights(), ...(boss?.lights() ?? [])],
+      more: Prop[] = [...horde.props(), ...(boss?.props() ?? []), ...coins.props()];
     SOUL_LAMPS.forEach(([X, Y], i) => {
       if (lit[i]) lights.push([X, Y - 28, 84, 0.85]);
       if (seen(X, Y, 40)) more.push({ base: Y, draw: (x) => soulLamp(x, X, Y, t, lit[i]!) });
@@ -659,6 +752,7 @@ export class CityScene extends HighScene {
         ground: (x) => {
           cityFloor(x, t, seen);
           horde.ground(x);
+          boss?.ground(x);
         },
         air: (x) => {
           cityAir(x, t, cl(gloom / NIGHT), seen);
@@ -667,7 +761,12 @@ export class CityScene extends HighScene {
             if (lit[i] && seen(X, Y, 50))
               glow(x, X, Y - 31, 44, '90,180,255', 0.4 + gloom * 0.4 + 0.05 * sin(t * 4 + i));
           });
+          boss?.over(x);
           horde.over(x);
+          const hand = { x: h.x - (h.facing === 'left' ? 20 : -20), y: h.y - 28 };
+          if (this.gift)
+            bequest(x, boss ? { x: boss.x + boss.s * 12, y: boss.y - 46 } : hand, hand, this.gift, t);
+          if (this.flare) burst(x, this.flare.x, this.flare.y, this.flare.t);
           coins.over(x);
           if (seen(CARPET.x, CARPET.y, 80)) this.notes(x);
           for (const s of this.souls) {

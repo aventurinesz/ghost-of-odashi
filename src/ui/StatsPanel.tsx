@@ -1,5 +1,6 @@
 import { STAT_TEXT } from '../art/trainingScript';
-import { game } from '../state/game';
+import { EMBER_TEXT } from '../art/cityScript';
+import { empowered, game } from '../state/game';
 import { saveNow } from '../state/save';
 import { STATS, TOP, costOf, stats, worth, type Stat } from '../state/stats';
 import { raise } from '../state/vitals';
@@ -75,6 +76,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
             <Row key={k} stat={k} />
           ))}
         </ul>
+        {empowered() && <p className="stats-ember">{EMBER_TEXT}</p>}
         <p className="pause-note">Treine nos troncos para ganhar experiência.</p>
         <nav>
           <button ref={close} onClick={onClose}>

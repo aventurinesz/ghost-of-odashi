@@ -1,3 +1,4 @@
+import { OVERLORD_NAME } from '../art/cityScript';
 import { settings } from '../state/settings';
 import { Instruments } from './Instruments';
 import { LOOPS, filmScore, type LoopName } from './scores';
@@ -477,6 +478,12 @@ class AudioDirector {
   voice(who: string): void {
     if (!this.ctx || !this.track) return;
     this.track.base = this.ctx.currentTime;
+    if (who === OVERLORD_NAME) {
+      /* voz funda e rouca */
+      this.track.blip(0, 38 + Math.floor(Math.random() * 3), 0.09);
+      this.track.snarl(0, 0.09, 58, 0.035);
+      return;
+    }
     const tone = [...who].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 12;
     this.track.blip(0, 58 + tone + Math.floor(Math.random() * 3), 0.05);
   }

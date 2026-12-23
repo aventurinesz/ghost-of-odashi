@@ -1269,6 +1269,11 @@ button:hover > .glyph.level {
   padding: 0;
   list-style: none;
 }
+.stats-ember {
+  text-align: center;
+  color: #8fdcff;
+  font-size: 20px;
+}
 .stats-xp b {
   margin-left: 4px;
   color: #8fd4ff;
