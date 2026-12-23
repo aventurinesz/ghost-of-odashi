@@ -172,7 +172,7 @@ export const VILLAGE_SOLID: Box[] = [
 /* ---------- árvores de fundo ---------- */
 const cedars = new Map<number, HTMLCanvasElement>();
 /** cedro: camadas de galhos, largas embaixo e estreitas no alto; o pé fica em (36, 126) */
-function cedar(kind: number): HTMLCanvasElement {
+export function cedar(kind: number): HTMLCanvasElement {
   let c = cedars.get(kind);
   if (c) return c;
   c = sheet(72, 130);
@@ -739,7 +739,7 @@ function barrels(x: Ctx): void {
   }
 }
 
-function bush(x: Ctx, cx: number, b: number, kind: number): void {
+export function bush(x: Ctx, cx: number, b: number, kind: number): void {
   shadow(x, cx + 2, b, 17, 5);
   form(
     x,
@@ -833,6 +833,7 @@ const home = (h: House, more?: (x: Ctx) => void): VillageProp =>
     more?.(x);
   });
 
+/** a ordem importa: siege.ts escolhe por ela o que pega fogo no ataque */
 export const VILLAGE_PROPS: VillageProp[] = [
   home({ X: 128, base: 283, w: 180, thatch: true, door: 90 }, (x) => {
     chochin(x, 190, 245);

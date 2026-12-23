@@ -2,6 +2,10 @@ import { ctxOf, mk } from '../art/util';
 import { sakuraTree } from '../pixel/draw';
 import { PROPS, houseMap } from '../pixel/house';
 import { sittings } from '../pixel/portrait';
+import { breed } from '../pixel/beasts';
+import { GROVE_PROPS, stepGrove } from '../pixel/grove';
+import { kindle } from '../pixel/ruin';
+import { ashes } from '../pixel/wrecks';
 import { VILLAGE_PROPS, stepMap } from '../pixel/village';
 
 /*
@@ -26,6 +30,14 @@ function* everything(): Generator<void> {
     yield;
   }
   yield* sittings();
+  yield* breed();
+  yield* kindle();
+  yield* ashes();
+  while (!stepGrove()) yield;
+  for (const p of GROVE_PROPS.slice(-60)) {
+    p.draw(x, 0);
+    yield;
+  }
 }
 
 const job = everything();

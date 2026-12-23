@@ -24,7 +24,7 @@ export interface Npc {
   wait: number;
   met: boolean;
 }
-const npc = (who: Who, x: number, y: number, rest: Facing, more: Partial<Npc> = {}): Npc => ({
+export const npc = (who: Who, x: number, y: number, rest: Facing, more: Partial<Npc> = {}): Npc => ({
   who,
   body: walker(x, y, rest),
   voice: undefined,

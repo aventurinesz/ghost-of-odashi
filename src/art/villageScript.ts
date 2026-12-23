@@ -7,6 +7,8 @@ import type { Who } from '../pixel/people';
 export interface Speech {
   quem: 'morador' | 'heroi';
   fala: string;
+  /** a terra treme quando esta fala aparece */
+  estrondo?: boolean;
 }
 export interface Villager {
   name: string;

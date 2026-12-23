@@ -1,0 +1,53 @@
+import { HEROES, MOTHER_NAME } from '../art/homeScript';
+import type { Speech } from '../art/villageScript';
+import { game } from '../state/game';
+import { walk } from './walk';
+
+/*
+ * CENAS DIRIGIDAS: um roteiro que anda sozinho. Cada `yield` espera o próximo quadro e recebe quantos
+ * segundos se passaram.
+ */
+export type Script = Generator<void, void, number>;
+
+/** quanto tempo a boca mexe por letra da fala */
+const PER_LETTER = 0.03;
+
+/** espera um tempo, em segundos; during recebe quanto dele já passou, de 0 a 1 */
+export function* wait(seconds: number, during?: (u: number) => void): Script {
+  for (let t = 0; t < seconds;) {
+    t += yield;
+    during?.(Math.min(1, t / seconds));
+  }
+}
+
+/** Uma conversa entre a mãe e quem joga, dentro de uma cena dirigida. */
+export class Voices {
+  /** quem está falando, enquanto a boca se mexe */
+  speaker: 'mother' | 'hero' | undefined;
+  private left = 0;
+
+  /** quake: o que fazer nas falas em que a terra treme */
+  constructor(private readonly quake: () => void) {}
+
+  *say(lines: Speech[]): Script {
+    walk.clear();
+    for (const { quem, fala, estrondo } of lines) {
+      const { hero } = game.get(),
+        { name } = HEROES[hero],
+        text = fala
+          .replace('{nome}', name)
+          .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA'),
+        mother = quem === 'morador';
+      if (estrondo) this.quake();
+      this.speaker = mother ? 'mother' : 'hero';
+      this.left = text.length * PER_LETTER;
+      game.set({ talk: { who: mother ? MOTHER_NAME : name, face: mother ? 'mother' : hero, text } });
+      while (game.get().talk) {
+        this.left -= yield;
+        if (this.left <= 0) this.speaker = undefined;
+      }
+    }
+    this.speaker = undefined;
+    walk.clear();
+  }
+}

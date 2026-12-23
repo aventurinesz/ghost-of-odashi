@@ -143,6 +143,44 @@ export class Instruments {
     src.start(this.at(a));
   }
 
+  /** estrondo que se apaga: chiado grave, até a frequência f */
+  rumble(a: number, d: number, v: number, f: number): void {
+    const { ctx } = this,
+      src = ctx.createBufferSource(),
+      low = ctx.createBiquadFilter(),
+      g = ctx.createGain();
+    src.buffer = dust(ctx);
+    src.loop = true;
+    low.type = 'lowpass';
+    low.frequency.setValueAtTime(f, this.at(a));
+    low.frequency.exponentialRampToValueAtTime(max(40, f * 0.25), this.at(a + d));
+    this.strike(g.gain, a, v, 0.03, d);
+    src.connect(low).connect(g);
+    this.out(g);
+    src.start(this.at(a));
+    src.stop(this.at(a + d + 0.05));
+  }
+
+  /** voz de criatura: som áspero que treme e desce; f é a altura */
+  snarl(a: number, d: number, f: number, v: number): void {
+    const o = this.osc('sawtooth', f),
+      shake = this.osc('square', 27),
+      deep = this.ctx.createGain(),
+      low = this.ctx.createBiquadFilter(),
+      g = this.ctx.createGain();
+    o.frequency.setValueAtTime(f * 0.8, this.at(a));
+    o.frequency.linearRampToValueAtTime(f * 1.25, this.at(a + d * 0.25));
+    o.frequency.exponentialRampToValueAtTime(f * 0.6, this.at(a + d));
+    deep.gain.value = f * 0.35;
+    shake.connect(deep).connect(o.frequency);
+    low.type = 'lowpass';
+    low.frequency.value = f * 9;
+    this.strike(g.gain, a, v, 0.08, d);
+    o.connect(low).connect(g);
+    this.out(g);
+    for (const n of [o, shake]) this.play(n, a, a + d + 0.05);
+  }
+
   /** batidinha seca e curta: passo no chão ou golpe na madeira */
   pat(a: number, v: number, f: number): void {
     const { ctx } = this,

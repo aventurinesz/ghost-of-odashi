@@ -3,7 +3,7 @@ import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
 import { R, type View } from '../pixel/draw';
 import { HEAVY, person, type Facing } from '../pixel/people';
-import { game } from '../state/game';
+import { game, maimed } from '../state/game';
 import { breathe, spend, type COST } from '../state/vitals';
 import { BLOWS, BOOST, STRONG, type Spot, type Swing } from './blows';
 import { walk, type Act } from './walk';
@@ -102,6 +102,16 @@ export class Player {
   private side = 1;
   /** último golpe que acertou algo duro */
   private knock = { x: 0, y: 0, at: -9, strong: false };
+  /** sem o braço esquerdo */
+  maimed = maimed(game.get().quest);
+  /** de joelhos */
+  low = false;
+  /** quanto da velocidade normal: 1 é o passo inteiro */
+  slow = 1;
+  /** segundos ainda sentindo o último golpe que levou; enquanto isso, nada mais o acerta */
+  pain = 0;
+  /** tremor de terra: força, duração e quanto já passou */
+  private tremor = { power: 0, time: 1, t: 1 };
   /** qual pé tocou o chão por último */
   private foot = 0;
   /** último ataque forte sorteado */
@@ -129,6 +139,20 @@ export class Player {
     return !!this.dodge && this.dodge.t < DODGE_TIME;
   }
 
+  /** a terra treme: força, em pontos, e duração, em segundos */
+  jolt(power: number, time: number): void {
+    this.tremor = { power, time, t: 0 };
+  }
+
+  /** leva um golpe vindo de um lado e é empurrado para o outro */
+  hit(dx: number, dy: number): void {
+    this.pain = 0.75;
+    this.body.vx += dx * 190;
+    this.body.vy += dy * 150;
+    this.jolt(4, 0.22);
+    audio.wound();
+  }
+
   /** desmaia: larga o que estava fazendo */
   faint(): void {
     this.air = -1;
@@ -152,6 +176,8 @@ export class Player {
   /** control: false quando os comandos não valem, como durante uma conversa */
   update(dt: number, control: boolean): void {
     breathe(dt);
+    this.pain = Math.max(0, this.pain - dt);
+    this.tremor.t += dt;
     /* no impacto, quem bate quase congela por um instante: é o peso do golpe */
     if (this.stop > 0) {
       this.stop -= dt;
@@ -176,7 +202,7 @@ export class Player {
     const { x: dx, y: dy } = walk,
       n = Math.hypot(dx, dy) || 1,
       busy = this.hitting,
-      speed = HERO_SPEED * (busy && this.air < 0 ? this.stride : 1),
+      speed = HERO_SPEED * this.slow * (busy && this.air < 0 ? this.stride : 1),
       { facing } = h;
     go((dx / n) * speed, (dy / n) * speed);
     this.treading();
@@ -233,9 +259,15 @@ export class Player {
       /* arredonda junto com a pessoa, para ela não tremer na tela */
       snap = (c: number, a: number) => q(a) - q(a - c),
       /* tremor curto no impacto do ataque forte */
-      quake = since > 0 && since < 0.22 ? BLOWS[this.blow.n]!.shake * (1 - since / 0.22) : 0;
-    const ox = axis(snap(this.cam.x, h.x) + quake * Math.sin(since * 95), v.w, map.w),
-      oy = axis(snap(this.cam.y, h.y) + quake * 0.6 * Math.cos(since * 80), v.h, map.h);
+      quake = since > 0 && since < 0.22 ? BLOWS[this.blow.n]!.shake * (1 - since / 0.22) : 0,
+      { power, time, t } = this.tremor,
+      shake = t < time ? power * (1 - t / time) ** 1.5 : 0;
+    /* o tremor vem depois do limite do mapa, para se sentir também nos cantos */
+    const ox =
+        axis(snap(this.cam.x, h.x) + quake * Math.sin(since * 95), v.w, map.w) + q(shake * Math.sin(t * 71)),
+      oy =
+        axis(snap(this.cam.y, h.y) + quake * 0.6 * Math.cos(since * 80), v.h, map.h) +
+        q(shake * 0.7 * Math.cos(t * 59));
     this.shown = { ox, oy, scale: v.scale };
     return { ox, oy };
   }
@@ -488,6 +520,7 @@ export class Player {
       t,
       asleep: shut,
       ghost: true,
+      maimed: this.maimed,
       sack: game.get().quest === 'carry',
     });
     x.restore();
@@ -516,7 +549,7 @@ export class Player {
     this.trail = this.trail.filter((e) => t - e.at < TRAIL);
     for (const e of this.trail) {
       x.globalAlpha = 0.32 * (1 - (t - e.at) / TRAIL);
-      person(x, who, e.x, e.y, { facing: e.facing, roll: e.roll, t, ghost: true });
+      person(x, who, e.x, e.y, { facing: e.facing, roll: e.roll, t, ghost: true, maimed: this.maimed });
     }
     x.globalAlpha = 1;
     /* poeira levantada no impulso */
@@ -570,10 +603,14 @@ export class Player {
           2,
         );
       }
+    /* pisca enquanto sente o golpe */
+    if (this.pain > 0 && Math.floor(this.pain * 18) % 2) x.globalAlpha = 0.4;
     person(x, who, h.x, h.y, {
       ...look(h),
       talking,
       t,
+      maimed: this.maimed,
+      low: this.low,
       sack: game.get().quest === 'carry',
       roll,
       z,
@@ -581,6 +618,7 @@ export class Player {
       land: Math.max(0, 1 - this.landed / 0.14),
       punch: this.hitting ? { n, k: spent / BLOWS[n]!.time, tilt } : undefined,
     });
+    x.globalAlpha = 1;
     /* clarão do impacto: uma estrela que se abre e some depressa */
     this.sparks = this.sparks.filter((s) => t - s.at < 0.16);
     for (const s of this.sparks) {

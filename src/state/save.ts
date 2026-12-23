@@ -12,7 +12,7 @@ export interface Save {
   stats: Stats;
   /** com quem já se conversou */
   met: string[];
-  place: 'home' | 'village';
+  place: 'home' | 'village' | 'grove';
   x: number;
   y: number;
 }
@@ -27,6 +27,9 @@ const QUESTS: unknown[] = [
   'free',
   'return',
   'told',
+  'attack',
+  'lost',
+  'flee',
 ] satisfies Quest[];
 /** de quanto em quanto tempo se salva, em segundos */
 const EVERY = 1;
@@ -40,7 +43,7 @@ export function readSave(): Save | undefined {
       !s ||
       (s.hero !== 'odashi' && s.hero !== 'atsu') ||
       !QUESTS.includes(s.quest) ||
-      (s.place !== 'home' && s.place !== 'village') ||
+      (s.place !== 'home' && s.place !== 'village' && s.place !== 'grove') ||
       !Number.isFinite(s.x) ||
       !Number.isFinite(s.y)
     )
@@ -48,6 +51,8 @@ export function readSave(): Save | undefined {
     const saved = readStats(s.stats);
     /* quem já tinha melhorado um atributo já cumpriu a missão do treino */
     if (s.quest === 'train' && improved(saved)) s.quest = 'free';
+    /* a história já tinha sido contada e se saiu de casa: o ataque começa na vila */
+    if (s.quest === 'told' && s.place === 'village') s.quest = 'attack';
     return {
       hero: s.hero,
       quest: s.quest!,
@@ -82,11 +87,15 @@ export function saveNow(): void {
   }
 }
 
-/** chamado a cada quadro em que quem joga está solto pelo cenário */
-export function autosave(dt: number, place: Save['place'], at: { x: number; y: number }): void {
-  since += dt;
-  if (since < EVERY) return;
+/** guarda a história num lugar escolhido */
+export function saveAt(place: Save['place'], at: { x: number; y: number }): void {
   since = 0;
   last = { place, x: Math.round(at.x), y: Math.round(at.y) };
   saveNow();
+}
+
+/** chamado a cada quadro em que quem joga está solto pelo cenário */
+export function autosave(dt: number, place: Save['place'], at: { x: number; y: number }): void {
+  since += dt;
+  if (since >= EVERY) saveAt(place, at);
 }

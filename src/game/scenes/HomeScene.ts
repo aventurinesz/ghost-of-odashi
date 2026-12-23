@@ -1,11 +1,12 @@
 import { HEROES, MOTHER_NAME, WAKE_NARRATION, WAKE_TALK } from '../../art/homeScript';
+import { ATTACK_TALK } from '../../art/attackScript';
 import { GODDESS_TALK } from '../../art/goddessScript';
 import { MOTHER_TALK } from '../../art/riceScript';
-import { ss } from '../../art/util';
+import { hash, ss, type Ctx } from '../../art/util';
 import type { Speech } from '../../art/villageScript';
 import { audio } from '../../audio/AudioDirector';
 import { fade } from '../../art/frame';
-import { mood, openView, shadow, showView } from '../../pixel/draw';
+import { R, glow, mood, openView, shadow, showView } from '../../pixel/draw';
 import { eyelids } from '../../pixel/dream';
 import {
   FUTON,
@@ -85,6 +86,12 @@ export class HomeScene extends StageScene {
   private idle = 0;
   private player!: Player;
   private mother!: Walker;
+  /** segundos até o primeiro estrondo do ataque e depois dele; undefined quando nada vai acontecer */
+  private doom: number | undefined;
+  /** a vila já está sendo atacada? */
+  private siege = false;
+  /** quando a casa tremeu pela última vez */
+  private shaken = -9;
 
   constructor() {
     super('home');
@@ -107,6 +114,10 @@ export class HomeScene extends StageScene {
     this.mouth = 0;
     this.leg = back ? ROUTE.length : 0;
     this.entered = 0;
+    /* a história já foi contada: o ataque começa logo */
+    this.doom = back && game.get().quest === 'told' ? -1.4 : undefined;
+    this.siege = back && game.get().quest === 'attack';
+    if (this.siege) audio.mood('siege');
     walk.clear();
     const free = (x: number, y: number) => this.isFree(x, y);
     this.player = back
@@ -136,9 +147,35 @@ export class HomeScene extends StageScene {
     }
     if (this.after >= STAND) this.player.follow(dt);
     this.entered += dt;
+    this.menace(dt);
     this.door(dt);
     if (game.get().free && !this.lines && this.leaving < 0) autosave(dt, 'home', this.player.body);
     this.draw();
+  }
+
+  /** a terra treme e, passado o susto, os dois falam */
+  private menace(dt: number): void {
+    if (this.doom === undefined || this.leaving >= 0) return;
+    const before = this.doom,
+      now = (this.doom = before + dt);
+    if (before < 0 && now >= 0) {
+      this.quake(10, 1.4);
+      this.siege = true;
+      audio.mood('siege');
+      this.player.body.facing = this.mother.facing = 'up';
+    }
+    if (now < 1.5) return;
+    this.doom = undefined;
+    this.begin(ATTACK_TALK.estrondo, () => {
+      game.set({ quest: 'attack', near: undefined });
+      saveNow();
+    });
+  }
+
+  private quake(power: number, time: number): void {
+    this.player.jolt(power, time);
+    this.shaken = this.t;
+    audio.boom();
   }
 
   /** abre um pouco, pisca e abre de vez; pisca de novo quando a criança se senta */
@@ -168,6 +205,7 @@ export class HomeScene extends StageScene {
       this.over();
       return;
     }
+    if (next.estrondo) this.quake(6, 0.9);
     const { name } = HEROES[s.hero],
       text = next.fala.replace('{nome}', name);
     this.mouth = t + text.length * PER_LETTER;
@@ -180,6 +218,10 @@ export class HomeScene extends StageScene {
       goal = ROUTE[this.leg],
       go = (x: number, y: number) => steer(m, x, y, dt, MOTHER_SPEED, MOTHER_PACE);
     if (this.after < MOTHER_GOES + RISE) return;
+    if (this.doom !== undefined && this.doom > 0) {
+      go(0, 0);
+      return;
+    }
     if (this.lines) {
       /* para onde estiver e olha para a criança */
       const h = this.player.body,
@@ -232,7 +274,7 @@ export class HomeScene extends StageScene {
       this.begin(MOTHER_TALK.pedido, () => game.set({ free: true, quest: 'go' }));
       return;
     }
-    this.player.update(dt, this.leaving < 0 && !this.lines);
+    this.player.update(dt, this.leaving < 0 && !this.lines && this.doom === undefined);
   }
 
   private atDoor(): boolean {
@@ -266,9 +308,9 @@ export class HomeScene extends StageScene {
       this.begin(GODDESS_TALK.historia, () => {
         game.set({ quest: 'told', near: undefined });
         saveNow();
-        audio.success();
+        this.doom = -0.9;
       });
-    else if (quest === 'told') this.begin(GODDESS_TALK.depois, () => {});
+    else if (quest === 'attack') this.begin(ATTACK_TALK.cuidado, () => {});
     else
       this.begin(
         quest === 'elder' ? MOTHER_TALK.depois : delivered(quest) ? MOTHER_TALK.treino : MOTHER_TALK.lembrete,
@@ -285,8 +327,9 @@ export class HomeScene extends StageScene {
       if (this.leaving > FADE) this.scene.start('village', {});
       return;
     }
-    const at = !this.lines && this.atDoor(),
-      mother = !this.lines && this.nearMother(),
+    const calm = !this.lines && this.doom === undefined,
+      at = calm && this.atDoor(),
+      mother = calm && this.nearMother(),
       near = at
         ? 'Sair para a vila'
         : mother
@@ -316,6 +359,25 @@ export class HomeScene extends StageScene {
     );
   }
 
+  /** poeira e lascas que caem do teto quando a casa treme */
+  private crumbs(x: Ctx): void {
+    const u = (this.t - this.shaken) / 1.8;
+    if (u > 1) return;
+    for (let i = 0; i < 70; i++) {
+      const late = hash(i, 3) * 0.35,
+        k = (u - late) / 0.65;
+      if (k < 0 || k > 1) continue;
+      R(
+        x,
+        `rgba(${i % 3 ? '214,190,158' : '120,92,70'},${(0.8 * (1 - k)).toFixed(2)})`,
+        hash(i, 1) * MAP.w,
+        hash(i, 2) * MAP.h - 40 + k * k * 70,
+        1 + (i % 3),
+        i % 4 ? 1 : 3,
+      );
+    }
+  }
+
   private draw(): void {
     const { t, mother: m, after } = this,
       h = this.player.body,
@@ -334,10 +396,13 @@ export class HomeScene extends StageScene {
       /* o jardim visto da porta também anoiteceu */
       x.save();
       x.globalCompositeOperation = 'multiply';
-      x.fillStyle = '#4a5490';
+      x.fillStyle = this.siege ? '#a8402c' : '#4a5490';
       x.fillRect(176, 18, 96, 64);
       x.restore();
     }
+    if (this.siege)
+      /* o clarão do incêndio entra pela porta */
+      glow(x, EXIT.x, 70, 150, '255,84,36', 0.34 + 0.06 * Math.sin(t * 7) + 0.04 * Math.sin(t * 17));
     floorLight(x, t);
     embers(x, t);
 
@@ -404,9 +469,10 @@ export class HomeScene extends StageScene {
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     steam(x, t);
     airLight(x, t);
+    this.crumbs(x);
     x.restore();
     /* de noite, a luz que entra é a da lua */
-    mood(v, '8,5,14', 0.55, game.get().night ? '#7478b4' : '#ffffff');
+    mood(v, '8,5,14', 0.55, this.siege ? '#c88c94' : game.get().night ? '#7478b4' : '#ffffff');
     eyelids(this.lids(), v.w, v.h, x);
     showView(v.scale, true);
     /* clareia ao voltar da vila e escurece ao sair */

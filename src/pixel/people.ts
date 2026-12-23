@@ -300,6 +300,8 @@ export interface Pose {
   cooking?: boolean;
   /** sacola de arroz nas costas */
   sack?: boolean;
+  /** sem o braço esquerdo */
+  maimed?: boolean;
 }
 
 const CW = 56,
@@ -311,7 +313,7 @@ export const STEPS = 24;
 const cache = new Map<string, Sprite>();
 
 /** deixa só cores da paleta, sem bordas borradas, e acrescenta o contorno */
-function crisp(c: HTMLCanvasElement, colors: Record<string, string>): void {
+export function crisp(c: HTMLCanvasElement, colors: Record<string, string>): void {
   const x = ctxOf(c),
     d = x.getImageData(0, 0, c.width, c.height),
     p = d.data,
@@ -361,7 +363,15 @@ interface Frame {
   tilt: number;
   /** braço do golpe, de 0 (recolhido) a 1 (esticado); no ataque forte, até -1 (puxado para trás) */
   reach: number;
+  gone: Gone;
 }
+
+/**
+ * Qual braço do desenho falta: 0 nenhum, 1 o de trás (de frente, o da direita da tela), -1 o da frente
+ * (de costas, o da esquerda da tela). É sempre o braço esquerdo da pessoa.
+ */
+type Gone = -1 | 0 | 1;
+const goneAt = (facing: Facing): Gone => (facing === 'down' || facing === 'right' ? 1 : -1);
 
 interface Sprite {
   legs: HTMLCanvasElement;
@@ -369,8 +379,8 @@ interface Sprite {
 }
 
 /** pincéis: elipse, polígono, retângulo e membro (braço, perna, mecha), sempre com uma cor da paleta */
-function brush(at: () => Ctx, C: Record<Key, string>) {
-  const P = (k: Key, ...pts: [number, number][]) => {
+export function brush<K extends string>(at: () => Ctx, C: Record<K, string>) {
+  const P = (k: K, ...pts: [number, number][]) => {
     const x = at();
     x.fillStyle = C[k];
     x.beginPath();
@@ -379,20 +389,20 @@ function brush(at: () => Ctx, C: Record<Key, string>) {
   };
   return {
     P,
-    E: (k: Key, a: number, b: number, rx: number, ry: number) => {
+    E: (k: K, a: number, b: number, rx: number, ry: number) => {
       const x = at();
       x.fillStyle = C[k];
       x.beginPath();
       x.ellipse(a, b, rx, ry, 0, 0, TAU);
       x.fill();
     },
-    D: (k: Key, a: number, b: number, w = 1, h = 1) => {
+    D: (k: K, a: number, b: number, w = 1, h = 1) => {
       const x = at();
       x.fillStyle = C[k];
       x.fillRect(floor(a), floor(b), w, h);
     },
     /** pedaço de um ponto a outro, com a largura em cada ponta */
-    limb: (k: Key, a: number, b: number, wa: number, c: number, d: number, wd: number) => {
+    limb: (k: K, a: number, b: number, wa: number, c: number, d: number, wd: number) => {
       const n = Math.hypot(c - a, d - b) || 1,
         u = -(d - b) / n,
         v = (c - a) / n;
@@ -520,8 +530,8 @@ function tumbleAt(u: number): Tumble {
 
 const rolls = new Map<string, HTMLCanvasElement>();
 /** um quadro do rolamento, com os pés de quem rola em (CX, FOOT) */
-function tumble(who: Who, side: Side, f: number): HTMLCanvasElement {
-  const key = `${who}${side}${f}`,
+function tumble(who: Who, side: Side, f: number, gone: Gone): HTMLCanvasElement {
+  const key = `${who}${side}${f}/${gone}`,
     known = rolls.get(key);
   if (known) return known;
   const C = LOOKS[who].colors,
@@ -567,7 +577,7 @@ function tumble(who: Who, side: Side, f: number): HTMLCanvasElement {
         seg(near ? 'r' : 'R', s, 2.6, e, 2.8);
         if (near) limb('q', s[0] - 1, s[1] - 1, 0.7, e[0] - 1, e[1] - 1.4, 0.7);
       };
-    arm(false, 2.4);
+    if (gone !== 1) arm(false, 2.4);
     leg(false, 2.6);
     /* tronco, com as costas arredondadas */
     const h = at(hip),
@@ -622,7 +632,7 @@ function tumble(who: Who, side: Side, f: number): HTMLCanvasElement {
     if (boy) limb('x', -3.4, -7.6, 1, -1.6, -5.6, 1);
     else limb('x', -6, 1.4, 1, -4, 4, 1);
     x.restore();
-    arm(true, 0);
+    if (gone !== -1) arm(true, 0);
   } else {
     /* de frente e de costas: o que está à frente aparece mais embaixo (ou mais em cima) na tela */
     const dir = side === 'down' ? 1 : -1,
@@ -648,18 +658,19 @@ function tumble(who: Who, side: Side, f: number): HTMLCanvasElement {
           if (lit) limb('m', -5, y(hip), 0.6, -6, y(knee), 0.6);
         },
       ]);
-      parts.push([
-        near([(chest[0] + hand[0]) / 2, (chest[1] + hand[1]) / 2]),
-        () => {
-          const ex = s * 8.6,
-            ey = (y(chest) + y(hand)) / 2 + 1;
-          E('s', s * 7.6, y(hand), 1.8, 1.8);
-          limb(lit ? 'w' : 'W', ex, ey, 2, s * 7.6, y(hand) - 0.6, 1.6);
-          limb(lit ? 'r' : 'R', s * 5.6, y(chest), 2.8, ex, ey + 0.6, 2.9);
-          E(lit ? 'r' : 'R', ex, ey, 2.9, 2.4);
-          E(lit ? 'r' : 'R', s * 5.4, y(chest), 2.9, 2.9);
-        },
-      ]);
+      if (gone !== s)
+        parts.push([
+          near([(chest[0] + hand[0]) / 2, (chest[1] + hand[1]) / 2]),
+          () => {
+            const ex = s * 8.6,
+              ey = (y(chest) + y(hand)) / 2 + 1;
+            E('s', s * 7.6, y(hand), 1.8, 1.8);
+            limb(lit ? 'w' : 'W', ex, ey, 2, s * 7.6, y(hand) - 0.6, 1.6);
+            limb(lit ? 'r' : 'R', s * 5.6, y(chest), 2.8, ex, ey + 0.6, 2.9);
+            E(lit ? 'r' : 'R', ex, ey, 2.9, 2.4);
+            E(lit ? 'r' : 'R', s * 5.4, y(chest), 2.9, 2.9);
+          },
+        ]);
     }
     parts.push([
       near([(chest[0] + hip[0]) / 2, (chest[1] + hip[1]) / 2]),
@@ -939,6 +950,17 @@ function build(who: Who, o: Frame): Sprite {
   }
 
   const arm = (ax: number, ay: number, ex: number, ey: number, hx: number, hy: number, lit: boolean) => {
+    if (o.gone && lit === o.gone < 0) {
+      /* a manga amarrada com um pano claro, de ponta solta */
+      const bx = side === 'side' ? ax - 0.8 : ax * 1.3,
+        by = ay + 5.4;
+      limb(lit ? 'r' : 'R', ax, ay, 2.4, bx, by, 3);
+      if (lit) limb('q', ax - 1, ay, 0.7, bx - 1.4, by - 1, 0.7);
+      limb('t', bx - 2.8, by + 0.4, 1.3, bx + 2.8, by + 0.8, 1.3);
+      limb('T', bx - 2.6, by + 1.8, 0.5, bx + 2.6, by + 2.2, 0.5);
+      limb('t', bx, by + 1.6, 0.8, bx - 1 + drift * 0.7, by + 7, 0.6);
+      return;
+    }
     E('s', hx, hy + 0.6, 1.7, 1.8);
     if (mom) {
       limb(lit ? 'r' : 'R', ax, ay, 2.3, hx, hy - 0.6, 3);
@@ -985,7 +1007,7 @@ function build(who: Who, o: Frame): Sprite {
     return [ex, ey + y0, gx, gy + y0];
   };
   /* o braço de trás aparece quando balança ou bate */
-  if (side === 'side' && o.blow >= 0) arm(1, sh + 2.6, ...swing(o.blow === 1), false);
+  if (side === 'side' && o.blow >= 0) arm(1, sh + 2.6, ...swing(o.gone < 0 || o.blow === 1), false);
   else if (side === 'side' && o.air)
     arm(0.6, sh + 2.6, 4.4, sh + 5.4, 8.6, sh + (o.air === 1 ? 2.4 : -0.6), false);
   else if (side === 'side' && walk)
@@ -1051,7 +1073,7 @@ function build(who: Who, o: Frame): Sprite {
   }
 
   if (o.blow >= 0) {
-    if (side === 'side') arm(-0.4, sh + 2.4, ...swing(o.blow !== 1), true);
+    if (side === 'side') arm(-0.4, sh + 2.4, ...swing(o.gone > 0 || o.blow !== 1), true);
     else
       for (const s of [1, -1]) {
         /* de frente o punho cresce na direção de quem olha; de costas, some para a frente */
@@ -1076,7 +1098,7 @@ function build(who: Who, o: Frame): Sprite {
           continue;
         }
         /* de costas, bate o braço do lado do alvo, para o corpo não o esconder */
-        const right = side === 'up' && o.tilt ? o.tilt > 0 : o.blow === 1,
+        const right = o.gone ? o.gone < 0 : side === 'up' && o.tilt ? o.tilt > 0 : o.blow === 1,
           hits = !kicks && s > 0 === right,
           e = hits ? o.reach : 0,
           up = o.blow === 2;
@@ -1545,7 +1567,7 @@ function force(x: Ctx, side: Side, sh: number, k: number, n: number, tilt: numbe
 }
 
 function sprite(who: Who, o: Frame): Sprite {
-  const key = `${who}${o.side}${o.f}/${o.amp}${o.shut}${o.low}${o.talk}${o.cook}/${o.air}${o.blow}${o.reach}/${o.tilt}`;
+  const key = `${who}${o.side}${o.f}/${o.amp}${o.shut}${o.low}${o.talk}${o.cook}/${o.air}${o.blow}${o.reach}/${o.tilt}/${o.gone}`;
   let c = cache.get(key);
   if (!c) cache.set(key, (c = build(who, o)));
   return c;
@@ -1567,6 +1589,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     } = o,
     facing = punch?.n === 5 ? spun(ahead, punch.k) : ahead,
     side = facing === 'left' || facing === 'right' ? 'side' : facing,
+    gone = o.maimed ? goneAt(facing) : 0,
     /* girando, o corpo ainda não aponta para o alvo */
     tilt = (facing === ahead && punch?.tilt) || 0,
     /* o mesmo ângulo, no sentido em que a tela gira */
@@ -1606,6 +1629,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       low,
       talk: !!o.talking,
       cook: o.cooking ? floor(t * 14) % 12 : -1,
+      gone,
     }),
     /* menor passo possível na tela: um pixel de verdade */
     fine = x.getTransform().a || 1,
@@ -1627,7 +1651,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
   x.translate(0, q(-z - hop));
   if (facing === 'left') x.scale(-1, 1);
   if (roll !== undefined) {
-    x.drawImage(tumble(who, side, Math.min(TURNS - 1, floor(roll * TURNS))), -CX, -FOOT);
+    x.drawImage(tumble(who, side, Math.min(TURNS - 1, floor(roll * TURNS)), gone), -CX, -FOOT);
     x.restore();
     return;
   }
@@ -1679,7 +1703,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       ] as const)
         for (let i = 0; i < long; i++) dot(from + i, sh + Y);
     } else {
-      const right = side === 'up' && tilt ? tilt > 0 : punch.n === 1,
+      const right = gone ? gone < 0 : side === 'up' && tilt ? tilt > 0 : punch.n === 1,
         hx = (right ? 1 : -1) * (side === 'down' ? 3 : 9),
         hy = side === 'down' ? sh + 19 : sh - 22;
       for (const a of [-5, 0, 5])
@@ -1707,6 +1731,7 @@ export function sleeper(x: Ctx, who: Who, X: number, Y: number, asleep: boolean)
       blow: -1,
       tilt: 0,
       reach: 0,
+      gone: 0,
     }).top,
     face = FOOT - 26;
   x.drawImage(c, 0, 0, CW, face + 16, floor(X) - CX, floor(Y) - face, CW, face + 16);

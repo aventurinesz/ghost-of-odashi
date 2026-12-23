@@ -29,6 +29,14 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/hens.ts` | As galinhas da vila, a paciência delas e o ataque |
 | `src/ui/Goal.tsx` | O objetivo na tela; os textos ficam em `src/art/goals.ts` |
 | `src/art/goddessScript.ts` | A história de Matsumai, contada pela mãe à noite |
+| `src/art/attackScript.ts` | O ataque à vila e a despedida no bosque: todas as falas |
+| `src/game/siege.ts` | O ataque, passo a passo: a luta, o golpe e o resgate |
+| `src/game/horde.ts` | As criaturas vermelhas: vida, velocidade e dano de cada uma |
+| `src/game/stage.ts` | Cenas dirigidas: esperar, falar e passar adiante |
+| `src/game/scenes/GroveScene.ts` | O bosque: a despedida da mãe e a fuga |
+| `src/pixel/beasts.ts` | Desenho das criaturas |
+| `src/pixel/ruin.ts`, `wrecks.ts` | Fogo, fumaça e o que o ataque destrói |
+| `src/pixel/grove.ts` | Desenho do bosque |
 | `src/art/trainingScript.ts` | Treino com o Ancião: falas, partes da aula e nomes dos atributos |
 | `src/state/stats.ts` | Atributos: experiência, preço e ganho de cada nível |
 | `src/ui/StatsPanel.tsx` | Tela de atributos |
@@ -49,7 +57,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/art/goddess.ts`, `orb.ts` | Desenho da divindade e da esfera |
 | `src/art/world.ts`, `forest.ts`, `ground.ts` | Céu, montanhas, sakuras e chão |
 | `src/game/` | Phaser: cenas, pétalas, poeira de luz e brilho |
-| `src/audio/` | Instrumentos sintetizados e as duas músicas |
+| `src/audio/` | Instrumentos sintetizados, músicas e efeitos |
 | `src/ui/` | React: menu, opções, legendas e controles |
 | `src/state/` | Estado que o Phaser e o React compartilham |
 

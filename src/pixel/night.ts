@@ -47,8 +47,16 @@ function air(k: number): string {
 }
 
 let dark: HTMLCanvasElement | undefined;
-/** escurece tudo, menos em volta das luzes; (ox, oy) é o canto do mapa que aparece na tela */
-export function night(v: View, ox: number, oy: number, t: number, k: number, more: Light[]): void {
+/** escurece tudo, menos em volta das luzes; (ox, oy) é o canto do mapa que aparece na tela, e fixed, as luzes do lugar */
+export function night(
+  v: View,
+  ox: number,
+  oy: number,
+  t: number,
+  k: number,
+  more: Light[],
+  fixed: Light[] = LIGHTS,
+): void {
   const w = v.w + 2,
     h = v.h + 2,
     { x } = v;
@@ -59,7 +67,7 @@ export function night(v: View, ox: number, oy: number, t: number, k: number, mor
   d.fillStyle = air(k);
   d.fillRect(0, 0, w, h);
   d.globalCompositeOperation = 'lighter';
-  for (const [X, Y, r, a] of [...LIGHTS, ...more]) {
+  for (const [X, Y, r, a] of [...fixed, ...more]) {
     if (X + r < ox || X - r > ox + w || Y + r < oy || Y - r > oy + h) continue;
     d.globalAlpha = cl(a * k * (1 + 0.05 * sin(t * 7 + X)));
     d.drawImage(round(), X - ox - r, Y - oy - r * 0.86, r * 2, r * 1.72);

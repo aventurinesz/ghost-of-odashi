@@ -251,6 +251,79 @@ function homeTurn(K: Instruments, turn: number): void {
   }
 }
 
+/* ---------- o ataque: tambores e acordes apertados, em ré menor ---------- */
+function siegeTurn(K: Instruments, turn: number): void {
+  const beat = 0.29,
+    pattern =
+      turn % 2
+        ? [3, 0, 1, 2, 0, 2, 1, 1, 3, 0, 1, 2, 2, 1, 2, 2]
+        : [3, 0, 1, 2, 0, 2, 1, 0, 3, 0, 1, 2, 0, 2, 3, 1];
+  for (let bar = 0; bar < 2; bar++)
+    pattern.forEach((v, i) => {
+      const a = (bar * 16 + i) * beat;
+      if (v) K.thud(a, 0.12 * v, v === 3 ? 44 : 62);
+      if (v > 1) K.pat(a, 0.12 * v, 900);
+    });
+  const roots = [38, 38, 39, 37];
+  roots.forEach((m, i) => K.pad(i * 8 * beat, (i * 8 + 9) * beat, [m, m + 7, m + 12], 0.024, 'sawtooth'));
+  /* cordas que insistem no mesmo desenho */
+  for (let i = 0; i < 32; i++)
+    K.koto(
+      i * beat,
+      [62, 65, 62, 63, 62, 68, 65, 63][i % 8]! + (i >= 16 && turn % 2 ? 1 : 0),
+      i % 4 ? 0.1 : 0.17,
+    );
+  if (turn % 2) K.flute(4 * beat, 6 * beat, 81, 0.035);
+  K.flute(20 * beat, 5 * beat, 80, 0.03);
+}
+
+/* ---------- depois do golpe: só o coração e um zumbido ---------- */
+function numbTurn(K: Instruments): void {
+  for (const a of [0, 1.25, 2.6]) {
+    K.thud(a, 0.5, 40);
+    K.thud(a + 0.26, 0.3, 36);
+  }
+  K.pad(-0.2, 4.4, [98], 0.004, 'sine');
+  K.pad(-0.2, 4.4, [38, 45], 0.014);
+}
+
+/* ---------- o bosque: flauta sozinha sobre acordes menores ---------- */
+const PARTING: Note[][] = [
+  [
+    [1, 74],
+    [2.6, 77],
+    [3.8, 76],
+    [5.4, 74],
+    [8.6, 72],
+    [10, 74],
+    [12, 69],
+  ],
+  [
+    [1, 81],
+    [2.8, 79],
+    [4.2, 77],
+    [6, 76],
+    [8.6, 77],
+    [10.2, 76],
+    [12, 74],
+  ],
+];
+function groveTurn(K: Instruments, turn: number): void {
+  [
+    [50, 57, 65],
+    [46, 53, 62],
+    [43, 50, 58],
+    [45, 52, 57],
+  ].forEach((c, i) => {
+    K.pad(i * 4 - (i ? 0.4 : 0), i * 4 + 5.2, c, 0.017);
+    c.forEach((m, j) => K.koto(i * 4 + j * 0.62 + 0.1, m + 12, 0.11));
+  });
+  PARTING[turn % 2]!.forEach(([a, m], i, all) =>
+    K.flute(a, Math.max(1.1, (all[i + 1]?.[0] ?? 15) - a - 0.3), m, 0.04),
+  );
+  if (turn % 2 === 0) K.bell(14.4, 74, 0.02);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -259,9 +332,12 @@ interface Loop {
   intro: (K: Instruments) => void;
   turn: (K: Instruments, turn: number) => void;
 }
-export type LoopName = 'title' | 'dream' | 'home';
+export type LoopName = 'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
   home: { length: 16, wait: 3, intro: (K) => K.wind([[2, 500]], [[4, 0.008]]), turn: homeTurn },
+  siege: { length: 9.28, wait: 0.2, intro: () => {}, turn: siegeTurn },
+  numb: { length: 4, wait: 0.6, intro: () => {}, turn: numbTurn },
+  grove: { length: 16, wait: 1.5, intro: (K) => K.wind([[3, 380]], [[4, 0.02]]), turn: groveTurn },
 };

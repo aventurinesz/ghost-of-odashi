@@ -33,7 +33,7 @@ import {
   villageMap,
 } from '../../pixel/village';
 import { delivered, game, trained } from '../../state/game';
-import { autosave, saveNow } from '../../state/save';
+import { autosave, saveAt, saveNow } from '../../state/save';
 import { PRACTICE, improved, learn, stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
@@ -41,8 +41,10 @@ import { BLOWS, BOOST, lessonOf, type Swing } from '../blows';
 import { DOJO, WAY_BACK, people, type Npc } from '../crowd';
 import { Flock } from '../hens';
 import { Posts } from '../posts';
+import { Siege } from '../siege';
 import { walk } from '../walk';
 import { blocks, look, steer, touches } from '../walker';
+import { BED } from './GroveScene';
 import { StageScene } from './StageScene';
 
 /** quanto tempo a boca mexe por letra da fala */
@@ -79,6 +81,8 @@ export class VillageScene extends StageScene {
   private npcs: Npc[] = [];
   private flock!: Flock;
   private posts!: Posts;
+  /** o ataque das criaturas, quando chega a hora dele */
+  private siege: Siege | undefined;
   /** segundos desde que as galinhas venceram; -1 enquanto não */
   private ko = -1;
   /** segundos até o Ancião comentar o golpe certo; 0 quando não há o que comentar */
@@ -135,17 +139,48 @@ export class VillageScene extends StageScene {
     this.ko = -1;
     this.flock = new Flock((x, y) => !this.solid(x, y));
     this.posts = new Posts((s) => this.practice(s));
+    this.siege = undefined;
     this.player.swat = (s) => [...this.flock.struck(s), ...this.posts.struck(s)];
     this.player.targets = () => [...this.flock.hens, ...this.posts.all];
-    if (at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
+    if (quest === 'told') game.set({ quest: 'attack' });
+    if (game.get().quest === 'attack') this.besiege();
+    if (!this.siege && at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
       this.player.place(at.x, at.y);
     this.npcs.forEach((n) => (n.met = met.includes(this.known(n))));
-    game.set({ free: true, talk: undefined, near: undefined, captionOn: false });
+    game.set({ free: !this.siege, talk: undefined, near: undefined, captionOn: false });
+  }
+
+  /** o ataque: a vila em chamas, moradores correndo e criaturas no lugar das galinhas */
+  private besiege(): void {
+    const siege = (this.siege = new Siege(
+      this.player,
+      (x, y) => !this.solid(x, y),
+      () => {
+        game.set({ quest: 'lost' });
+        saveAt('grove', BED);
+        this.scene.start('grove', {});
+      },
+    ));
+    this.npcs = siege.people;
+    this.player.swat = (s) => [...siege.horde.struck(s), ...this.posts.struck(s)];
+    this.player.targets = () => siege.horde.standing;
+    refill();
+    audio.mood('siege');
+    saveAt('village', this.player.body);
   }
 
   protected paint(dt: number): void {
     this.t += dt;
     audio.feed();
+    if (this.siege) {
+      this.siege.update(dt);
+      this.npcs.forEach((n) => this.live(n, dt));
+      this.player.update(dt, this.siege.control);
+      this.posts.update(dt);
+      this.player.follow(dt, this.siege.aim);
+      this.draw();
+      return;
+    }
     /* com as galinhas furiosas, nada de conversa nem de porta */
     const trouble = this.flock.raging || this.ko >= 0,
       near = this.field || this.veil || trouble ? undefined : this.nearest();
@@ -333,6 +368,7 @@ export class VillageScene extends StageScene {
   /** um golpe pegou num tronco: devolve a experiência, que só vem depois que o Ancião começa a ensinar */
   private practice(s: Swing): number {
     const { quest, lesson } = game.get();
+    if (this.siege) return 0;
     if (trained(quest)) return learn(lessonOf(s) * PRACTICE);
     if (quest !== 'lesson' && quest !== 'train') return 0;
     if (quest === 'lesson' && !this.praise && PASSED[lesson]!(s)) this.praise = PRAISE;
@@ -627,7 +663,7 @@ export class VillageScene extends StageScene {
   }
 
   private draw(): void {
-    const { t, player } = this,
+    const { t, player, siege } = this,
       v = openView(180, 228, true),
       { x } = v,
       q = (n: number) => Math.round(n * v.scale) / v.scale,
@@ -642,7 +678,8 @@ export class VillageScene extends StageScene {
     x.translate(-ox, -oy);
     x.drawImage(villageMap(), 0, 0);
     villageFlow(x, t, oy, v.h);
-    const things: Prop[] = VILLAGE_PROPS.filter((p) => seen(...p.area));
+    siege?.ground(x, seen);
+    const things: Prop[] = siege ? siege.props(seen) : VILLAGE_PROPS.filter((p) => seen(...p.area));
     PADDIES.forEach((p, n) => {
       if (!seen(p.x - 10, p.y - 30, p.w + 20, p.h + 40)) return;
       paintCut(x, n, this.cut[n]!);
@@ -651,31 +688,39 @@ export class VillageScene extends StageScene {
     for (const n of this.npcs)
       if (seen(n.body.x - 40, n.body.y - 80, 80, 90))
         things.push(this.drawNpc(n, !!speaker && speaker !== hero && this.chat?.with === n));
-    things.push(...this.flock.props(), ...this.posts.props());
+    if (!siege) things.push(...this.flock.props());
+    things.push(...this.posts.props());
     things.push({
       base: player.body.y,
-      draw: () => player.draw(x, Math.floor(t * 7) % 2 === 0 && speaker === hero),
+      draw: () => player.draw(x, siege ? siege.heroTalks : Math.floor(t * 7) % 2 === 0 && speaker === hero),
     });
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     const chip = (t - this.chop.at) / 0.5;
     if (chip < 1) chaff(x, this.chop.x, this.chop.y, chip);
-    villageAir(x, t);
+    if (!siege) villageAir(x, t);
     if (this.dusk) {
       const h = player.body,
         lights: Light[] = [[h.x, h.y - 18, 84, 0.7]];
       if (this.flock.raging) for (const c of this.flock.hens) lights.push([c.x, c.y - 8 - c.z, 26, 0.5]);
+      if (siege) lights.push(...siege.lights());
       /* a noite cobre a tela toda; números e balões vêm por cima dela */
       x.restore();
       night(v, ox, oy, t, this.dusk, lights);
       x.save();
       x.translate(-ox, -oy);
     }
-    this.flock.over(x);
+    if (siege) siege.above(x, seen);
+    else this.flock.over(x);
     this.posts.over(x);
     this.npcs.forEach((n) => this.balloon(x, n, t, q));
     x.restore();
-    pixelPetals(x, v.w, v.h, t, 22);
-    mood(v, '20,10,24', 0.42, '#fff2dc');
+    if (siege) {
+      mood(v, '34,4,8', 0.6, '#ffc2a8');
+      siege.screen(v, ox, oy);
+    } else {
+      pixelPetals(x, v.w, v.h, t, 22);
+      mood(v, '20,10,24', 0.42, '#fff2dc');
+    }
     showView(v.scale, true);
     const dark = Math.max(
       1 - ss(0.05, 0.5, t),

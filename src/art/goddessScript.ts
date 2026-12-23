@@ -18,6 +18,4 @@ export const GODDESS_TALK = {
     { quem: 'heroi', fala: 'E onde fica esse campo?' },
     { quem: 'morador', fala: 'Isso, {nome}, ninguém sabe.' },
   ],
-  /** quando se volta a falar com ela depois da história */
-  depois: [{ quem: 'morador', fala: 'Ninguém sabe onde fica o campo de Matsumai, {nome}.' }],
 } satisfies Record<string, Speech[]>;

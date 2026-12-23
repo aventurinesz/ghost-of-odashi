@@ -36,6 +36,11 @@ class AudioDirector {
     this.nextTurn = K.base + LOOPS[name].wait;
   }
 
+  /** troca a música do lugar, se já não for ela que toca */
+  mood(name: LoopName): void {
+    if (this.playing !== name) this.loop(name);
+  }
+
   /** agenda a próxima volta da música um pouco antes de a atual acabar */
   feed(): void {
     const { ctx, track, playing } = this;
@@ -131,6 +136,74 @@ class AudioDirector {
     this.track.base = this.ctx.currentTime;
     this.track.thud(0.24, 0.5, 48);
     [79, 74, 70, 65].forEach((m, i) => this.track?.harp(0.3 + i * 0.14, m, 0.08));
+  }
+
+  /** a terra treme; far: de 0, longe, a 1, aqui */
+  boom(far = 1): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.thud(0, 0.95 * far, 34);
+    K.thud(0.09, 0.6 * far, 26);
+    K.pat(0, 0.8 * far, 420);
+    K.rumble(0, 1.9, 0.8 * far, 150);
+  }
+  /** rosnado de uma criatura que sai do chão */
+  growl(big: boolean): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.rumble(0, 0.5, 0.3, 300);
+    K.snarl(0.15, 0.5, big ? 58 : 92, big ? 0.16 : 0.1);
+  }
+  /** urro da gigante */
+  roar(v: number): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.snarl(0, 1.5, 44, 0.42 * v);
+    K.snarl(0.05, 1.3, 67, 0.26 * v);
+    K.rumble(0, 1.5, 0.6 * v, 700);
+  }
+  /** garras no ar */
+  swipe(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    this.track.whoosh(0, 0.3);
+  }
+  /** golpe que quem joga levou */
+  wound(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    this.track.pat(0, 0.6, 700);
+    this.track.thud(0, 0.4, 72);
+  }
+  /** o golpe que muda tudo */
+  slash(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.7);
+    K.pat(0.03, 1, 3200);
+    K.thud(0.04, 0.9, 40);
+    K.bell(0.05, 97, 0.07);
+  }
+  /** uma criatura vira cinza */
+  dissolve(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.snarl(0, 0.35, 110, 0.1);
+    K.rumble(0.05, 0.6, 0.24, 1800);
+  }
+  /** o fogo toma conta */
+  ignite(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.pat(0, 0.9, 5200);
+    K.thud(0, 0.6, 50);
+    K.rumble(0, 1.6, 0.7, 1300);
   }
 
   /** um pé que toca o chão */
