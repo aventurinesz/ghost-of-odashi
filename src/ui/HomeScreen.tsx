@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { GOALS } from '../art/goals';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
 import { game } from '../state/game';
 import { Controls } from './Controls';
 import { Gear } from './Gear';
+import { Goal } from './Goal';
 import { PauseMenu } from './PauseMenu';
 import { Talk } from './Talk';
 import { Vitals } from './Vitals';
@@ -38,8 +38,7 @@ const ACTS: [Act, string][] = [
 ];
 /** Falas, dica de controles e botões de andar para telas de toque. */
 export function HomeScreen({ director }: { director: Director }) {
-  const { talk, free, near, card, paused, quest } = game.use(),
-    goal = GOALS[quest],
+  const { talk, free, near, card, paused } = game.use(),
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
@@ -108,11 +107,7 @@ export function HomeScreen({ director }: { director: Director }) {
         </p>
       )}
       <Vitals shown={free && !talk} />
-      {goal && (
-        <p key={goal} className={`goal pixel-box ${playing ? '' : 'off'}`}>
-          {goal}
-        </p>
-      )}
+      <Goal shown={playing} />
       {talk && !paused && <Talk key={talk.text} {...talk} onNext={() => director.advance()} />}
       {playing && near && (
         <button className="prompt pixel-box" onPointerDown={() => walk.ask('talk')}>

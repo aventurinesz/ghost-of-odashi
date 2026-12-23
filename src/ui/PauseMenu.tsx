@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent as Keys } from 'react';
-import { GOALS } from '../art/goals';
 import type { Director } from '../game/Director';
-import { game } from '../state/game';
 import { OptionsPanel } from './OptionsPanel';
 import { useFullscreen } from './useFullscreen';
 
 /** Pausa: o jogo congela, e daqui se chega às opções e à tela de entrada. */
 export function PauseMenu({ director }: { director: Director }) {
-  const { quest } = game.use();
   const [options, setOptions] = useState(false);
   const full = useFullscreen();
   const menu = useRef<HTMLElement>(null);
-  const goal = GOALS[quest];
 
   useEffect(() => {
     if (!options) menu.current?.querySelector('button')?.focus({ preventScroll: true });
@@ -43,12 +39,6 @@ export function PauseMenu({ director }: { director: Director }) {
           <OptionsPanel onClose={() => setOptions(false)} />
         ) : (
           <>
-            {goal && (
-              <p className="pause-goal">
-                <small>Objetivo</small>
-                {goal}
-              </p>
-            )}
             <nav ref={menu} onKeyDown={onKeyDown}>
               <button onClick={() => director.pauseGame(false)}>Continuar</button>
               <button onClick={() => setOptions(true)}>Opções</button>

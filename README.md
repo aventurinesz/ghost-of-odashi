@@ -27,6 +27,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/blows.ts` | Tempo, alcance, dano e bônus de cada golpe |
 | `src/game/posts.ts` | Troncos de treino, com o número do dano |
 | `src/game/hens.ts` | As galinhas da vila, a paciência delas e o ataque |
+| `src/ui/Goal.tsx` | Quadro do objetivo; os textos ficam em `src/art/goals.ts` |
 | `src/state/vitals.ts` | Vida, estamina e quanto cada ação gasta |
 | `src/pixel/portrait.ts` | Retratos detalhados de quem conversa |
 | `src/pixel/people.ts` | Odashi, Atsu e a mãe, em pixel |
