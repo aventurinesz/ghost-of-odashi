@@ -20,10 +20,15 @@ export const trail = (Y: number): number => {
   const k = cl((CLEARING.y - Y) / 160);
   return CLEARING.x + (sin(Y * 0.0088) * 78 + sin(Y * 0.021 + 1) * 20) * k;
 };
+/** onde as forças acabam, e a deusa aparece */
+export const GLADE = { x: trail(400), y: 400, r: 58 };
 const HALF = 25;
 /** distância até a beira do chão aberto: negativa dentro dele */
 const edge = (X: number, Y: number): number =>
-  Math.min(abs(X - trail(Y)) - HALF, Math.hypot(X - CLEARING.x, (Y - CLEARING.y) * 1.25) - CLEARING.r);
+  Math.min(
+    abs(X - trail(Y)) - HALF,
+    ...[CLEARING, GLADE].map((c) => Math.hypot(X - c.x, (Y - c.y) * 1.25) - c.r),
+  );
 
 export const openAt = (x: number, y: number): boolean => y > 60 && y < BACK && edge(x, y) < 7;
 /** quem insiste em voltar para a vila */

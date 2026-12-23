@@ -4,6 +4,7 @@ import { PROPS, houseMap } from '../pixel/house';
 import { sittings } from '../pixel/portrait';
 import { breed } from '../pixel/beasts';
 import { GROVE_PROPS, stepGrove } from '../pixel/grove';
+import { summon } from '../pixel/matsumai';
 import { kindle } from '../pixel/ruin';
 import { ashes } from '../pixel/wrecks';
 import { VILLAGE_PROPS, stepMap } from '../pixel/village';
@@ -34,6 +35,7 @@ function* everything(): Generator<void> {
   yield* kindle();
   yield* ashes();
   while (!stepGrove()) yield;
+  yield* summon();
   for (const p of GROVE_PROPS.slice(-60)) {
     p.draw(x, 0);
     yield;

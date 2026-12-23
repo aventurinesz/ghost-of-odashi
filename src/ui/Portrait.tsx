@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Who } from '../pixel/people';
-import { PORTRAIT, portrait } from '../pixel/portrait';
+import { PORTRAIT, portrait, type Face } from '../pixel/portrait';
 import { calm } from '../state/game';
 
 /** Retrato de quem fala: mexe a boca enquanto as letras aparecem e pisca de vez em quando. */
-export function Portrait({ who, talking }: { who: Who; talking: boolean }) {
+export function Portrait({ who, talking }: { who: Face; talking: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [open, setOpen] = useState(false);
   const [shut, setShut] = useState(false);

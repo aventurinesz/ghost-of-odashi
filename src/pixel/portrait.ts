@@ -2,6 +2,9 @@ import { TAU, cl, ctxOf, floor, hash, lerp, min, mix, sheet, sin, type Ctx } fro
 import type { Tones } from './draw';
 import type { Who } from './people';
 
+/** quem tem retrato: as pessoas e a deusa */
+export type Face = Who | 'matsumai';
+
 /*
  * RETRATOS de quem conversa. Cada um é pintado bem grande, com fios de cabelo, dobras e estampas,
  * e depois reduzido para pontos com poucas cores, como o resto do jogo.
@@ -1240,7 +1243,170 @@ function* farmer(x: Ctx, m: Mood): Generator<void> {
   cord(x, 'M58 93 C62 96 70 96 74 93', 1.2, '#cf5a44', '#741f1e');
 }
 
-const SITTERS: Partial<Record<Who, Sitter>> = {
+const PEARL: Tones = ['#8f6f86', '#d3a9ac', '#f4d6cc', '#fdeade', '#fffaf4'];
+function* matsumai(x: Ctx, m: Mood): Generator<void> {
+  const T: Tones = ['#14366e', '#2c6fb6', '#5bb2ea', '#d2f3ff'];
+  /* aro de luz atrás da cabeça */
+  for (const [r, w, a] of [
+    [52, 7, 0.22],
+    [52, 3.4, 0.5],
+    [52, 1.4, 1],
+    [44, 0.7, 0.7],
+  ] as const) {
+    x.globalAlpha = a;
+    x.strokeStyle = a === 1 ? '#f2fbff' : '#a6e2ff';
+    x.lineWidth = w;
+    x.beginPath();
+    x.arc(65, 52, r, 0, TAU);
+    x.stroke();
+  }
+  x.globalAlpha = 1;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * TAU;
+    line(
+      x,
+      `M${65 + Math.cos(a) * 55} ${52 + sin(a) * 55}L${65 + Math.cos(a) * (i % 2 ? 59 : 64)} ${52 + sin(a) * (i % 2 ? 59 : 64)}`,
+      1,
+      '#d9f4ff',
+      0.8,
+    );
+  }
+  yield;
+  /* cabelo comprido, solto dos dois lados */
+  lock(x, [48, 24, 18, 40, 24, 84, 6, 124], [64, 20, 50, 48, 50, 92, 40, 126], 70, T, 101, 0.32);
+  yield;
+  lock(x, [68, 20, 98, 36, 100, 84, 92, 126], [84, 24, 116, 42, 108, 84, 126, 124], 66, T, 102, 0.32, 0.9);
+  yield;
+  lock(x, [44, 40, 24, 60, 10, 78, 10, 104], [50, 38, 36, 66, 28, 86, 14, 110], 26, T, 103, 0.4);
+  yield;
+  lock(x, [84, 38, 100, 66, 104, 84, 120, 106], [90, 40, 110, 60, 122, 76, 124, 100], 26, T, 104, 0.4);
+  yield;
+  neck(x, PEARL);
+  yield;
+  robe(x, {
+    cloth: ['#0c1230', '#1c2756', '#33457f', '#6f8cc8'],
+    bands: [
+      ['#ffffff', '#aab2cc'],
+      ['#4ba3c2', '#1f5876'],
+      ['#e6bb5e', '#8a6426'],
+    ],
+    print: (q) => {
+      /* arabescos de ouro e flores */
+      for (let i = 0; i < 9; i++) {
+        const X = 10 + i * 14,
+          Y = 104 + ((i * 7) % 16),
+          s = i % 2 ? 1 : -1;
+        stroke(q, [X, Y, X + s * 3, Y - 6, X + s * 9, Y - 5, X + s * 8, Y + 1], 1.1, '#e8bd62', 0.9, true);
+        stroke(
+          q,
+          [X + s * 8, Y + 1, X + s * 6, Y + 3, X + s * 4, Y + 1, X + s * 6, Y - 1],
+          0.9,
+          '#e8bd62',
+          0.9,
+        );
+      }
+      petals('#f3a8bd', '#ffe9a0')(q);
+    },
+  });
+  yield;
+  face(
+    x,
+    {
+      shape: WOMAN,
+      skin: PEARL,
+      iris: ['#0f2f66', '#2f7fd6', '#9fe4ff'],
+      brow: '#2b5f9e',
+      browW: 1.5,
+      arch: 1.8,
+      eyeH: 8,
+      eyeW: 13.2,
+      lip: '#d8717c',
+      lipDark: '#7c3444',
+      mouth: 8.6,
+      smile: 0.5,
+      blush: 0.3,
+      lashes: true,
+      nose: 0.7,
+    },
+    m,
+  );
+  yield;
+  /* alto da cabeça */
+  lock(x, [66, 16, 42, 12, 32, 34, 37, 64], [66, 21, 50, 22, 43, 40, 43, 58], 60, T, 105, 0.4);
+  yield;
+  lock(x, [66, 16, 90, 12, 99, 34, 93, 64], [66, 21, 82, 22, 88, 40, 87, 58], 60, T, 106, 0.4, 0.88);
+  yield;
+  /* franja reta, na altura das sobrancelhas */
+  for (const [i, a, b] of [
+    [0, 42.6, 51],
+    [1, 49.4, 58],
+    [2, 56.6, 65.4],
+    [3, 64, 73],
+    [4, 71.6, 80],
+    [5, 78.6, 87.4],
+  ] as const) {
+    const r = 58 + i * 2.8;
+    lock(
+      x,
+      [r, 18, a - 1, 26, a - 0.6, 38, a, 51],
+      [r + 4, 18, b + 0.6, 26, b + 0.8, 38, b, 50.4],
+      22,
+      T,
+      107 + i,
+      0.55,
+    );
+    yield;
+  }
+  /* mechas cortadas retas ao lado do rosto */
+  lock(x, [41, 44, 36, 58, 37, 76, 35, 98], [48, 48, 45, 62, 45, 78, 43, 97], 28, T, 114, 0.34);
+  yield;
+  lock(x, [85, 47, 87, 62, 87, 78, 88, 97], [91.6, 44, 96, 58, 95, 76, 96, 98], 28, T, 115, 0.34, 0.9);
+  yield;
+  /* flor de sakura com pingentes */
+  for (const [X, Y, r] of [
+    [88, 30, 7.4],
+    [96.4, 38.4, 4.6],
+  ] as const) {
+    for (let k = 0; k < 5; k++) {
+      const q = (k / 5) * TAU - 1.3,
+        a = X + Math.cos(q) * r * 0.68,
+        b = Y + sin(q) * r * 0.68;
+      for (const [s, c] of [
+        [1.16, '#5a2440'],
+        [0.98, '#ee95ae'],
+        [0.66, '#fcd3dc'],
+        [0.3, '#fff4f4'],
+      ] as const) {
+        x.fillStyle = c;
+        x.beginPath();
+        x.ellipse(a, b, r * 0.6 * s, r * 0.48 * s, q, 0, TAU);
+        x.fill();
+      }
+    }
+    bead(x, X, Y, r * 0.22, GOLD);
+  }
+  for (const [X, n] of [
+    [94, 5],
+    [98, 7],
+  ] as const) {
+    line(x, `M${X} 42V${43 + n * 3.2}`, 0.6, '#e8bd62');
+    for (let i = 0; i < n; i++)
+      bead(x, X, 44 + i * 3.2, 1, i % 2 ? GOLD : ['#1f6a68', '#4fbcae', '#a8f0e0', '#ffffff']);
+    bead(x, X, 45 + n * 3.2, 1.6, CORAL);
+  }
+  /* pontos de luz */
+  for (let i = 0; i < 26; i++) {
+    const X = 12 + hash(i, 21) * 108,
+      Y = 6 + hash(i, 22) * 90;
+    if (Math.abs(X - 65) < 24 && Y > 20) continue;
+    soft(x, X, Y, 2.4, 2.4, '#d8f6ff', 0.9);
+    x.fillStyle = '#ffffff';
+    x.fillRect(X - 0.4, Y - 0.4, 0.9, 0.9);
+  }
+}
+
+const SITTERS: Partial<Record<Face, Sitter>> = {
+  matsumai: { back: ['#101c44', '#6fb8e6'], paint: matsumai },
   odashi: { back: ['#1d2a3c', '#5b7590'], paint: odashi },
   atsu: { back: ['#3a1f2a', '#a06a62'], paint: atsu },
   mother: { back: ['#33261c', '#a37e4e'], paint: mother },
@@ -1320,8 +1486,8 @@ function* pick(p: Uint8ClampedArray): Generator<void, Rgb[]> {
   return pal;
 }
 
-const palettes = new Map<Who, Rgb[]>();
-function* dots(who: Who, big: HTMLCanvasElement): Generator<void, HTMLCanvasElement> {
+const palettes = new Map<Face, Rgb[]>();
+function* dots(who: Face, big: HTMLCanvasElement): Generator<void, HTMLCanvasElement> {
   const { w, h } = PORTRAIT,
     c = sheet(w, h),
     x = ctxOf(c),
@@ -1384,7 +1550,7 @@ export type Look = 'calm' | 'talk' | 'blink';
 const LOOKS: Look[] = ['calm', 'talk', 'blink'];
 const done = new Map<string, HTMLCanvasElement>();
 
-function* paint(who: Who, look: Look): Generator<void> {
+function* paint(who: Face, look: Look): Generator<void> {
   const s = SITTERS[who],
     key = `${who}/${look}`;
   if (!s || done.has(key)) return;
@@ -1405,11 +1571,11 @@ function* paint(who: Who, look: Look): Generator<void> {
   done.set(key, c);
 }
 /** retrato pronto; se ainda não foi pintado, pinta agora */
-export function portrait(who: Who, look: Look): HTMLCanvasElement | undefined {
+export function portrait(who: Face, look: Look): HTMLCanvasElement | undefined {
   for (const _ of paint(who, look));
   return done.get(`${who}/${look}`);
 }
 /** pinta todos com antecedência */
 export function* sittings(): Generator<void> {
-  for (const who of Object.keys(SITTERS) as Who[]) for (const look of LOOKS) yield* paint(who, look);
+  for (const who of Object.keys(SITTERS) as Face[]) for (const look of LOOKS) yield* paint(who, look);
 }

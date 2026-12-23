@@ -1,9 +1,9 @@
 import { H, W } from '../art/surface';
 import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
-import { R, type View } from '../pixel/draw';
-import { HEAVY, person, type Facing } from '../pixel/people';
-import { game, maimed } from '../state/game';
+import { R, glow, type View } from '../pixel/draw';
+import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
+import { game, maimed, radiant } from '../state/game';
 import { breathe, spend, type COST } from '../state/vitals';
 import { BLOWS, BOOST, STRONG, type Spot, type Swing } from './blows';
 import { walk, type Act } from './walk';
@@ -104,6 +104,8 @@ export class Player {
   private knock = { x: 0, y: 0, at: -9, strong: false };
   /** sem o braço esquerdo */
   maimed = maimed(game.get().quest);
+  /** com o braço esquerdo feito de luz */
+  radiant = radiant(game.get().quest);
   /** de joelhos */
   low = false;
   /** quanto da velocidade normal: 1 é o passo inteiro */
@@ -521,6 +523,7 @@ export class Player {
       asleep: shut,
       ghost: true,
       maimed: this.maimed,
+      radiant: this.radiant,
       sack: game.get().quest === 'carry',
     });
     x.restore();
@@ -536,6 +539,56 @@ export class Player {
     }
   }
 
+  /** como o corpo está agora, para person() */
+  private pose(talking = false): Pose {
+    const d = this.dodge,
+      u = this.air / JUMP_TIME,
+      { n, t: spent, tilt } = this.blow;
+    return {
+      ...look(this.body),
+      talking,
+      t: this.t,
+      maimed: this.maimed,
+      radiant: this.radiant,
+      low: this.low,
+      sack: game.get().quest === 'carry',
+      roll: d && d.t < DODGE_TIME ? d.t / DODGE_TIME : undefined,
+      z: this.air >= 0 ? 4 * JUMP_HIGH * u * (1 - u) : 0,
+      falling: u > 0.5,
+      land: Math.max(0, 1 - this.landed / 0.14),
+      punch: this.hitting ? { n, k: spent / BLOWS[n]!.time, tilt } : undefined,
+    };
+  }
+
+  /** o braço de luz, por cima da noite */
+  shine(x: Ctx): void {
+    if (!this.radiant || this.lying) return;
+    const { t, body: h } = this,
+      pose = this.pose(),
+      { z = 0 } = pose,
+      side = { down: 8, up: -8, left: 0, right: 3 }[h.facing],
+      X = h.x + side,
+      Y = h.y - 21 - z,
+      beat = 1 + 0.12 * Math.sin(t * 3.1) + 0.05 * Math.sin(t * 11);
+    glow(x, X, Y, 46, '70,150,255', 0.42 * beat);
+    glow(x, X, Y, 17, '170,225,255', 0.4 * beat);
+    person(x, game.get().hero, h.x, h.y, { ...pose, glowing: true });
+    /* faíscas que se soltam dele */
+    for (let i = 0; i < 6; i++) {
+      const u = (t * 0.7 + i / 6) % 1;
+      x.globalAlpha = 1 - u;
+      R(
+        x,
+        i % 2 ? '#8fdcff' : '#ffffff',
+        X + Math.sin(i * 2.4 + t) * 5 - h.vx * 0.09 * u,
+        Y + 8 - u * 20 - h.vy * 0.09 * u,
+        1,
+        1,
+      );
+    }
+    x.globalAlpha = 1;
+  }
+
   draw(x: Ctx, talking = false): void {
     if (this.lying) {
       this.drawLying(x, this.lying.fall, this.lying.shut);
@@ -543,13 +596,19 @@ export class Player {
     }
     const { t, body: h, since } = this,
       who = game.get().hero;
-    const d = this.dodge,
-      roll = d && d.t < DODGE_TIME ? d.t / DODGE_TIME : undefined;
+    const d = this.dodge;
     /* rastro que se apaga */
     this.trail = this.trail.filter((e) => t - e.at < TRAIL);
     for (const e of this.trail) {
       x.globalAlpha = 0.32 * (1 - (t - e.at) / TRAIL);
-      person(x, who, e.x, e.y, { facing: e.facing, roll: e.roll, t, ghost: true, maimed: this.maimed });
+      person(x, who, e.x, e.y, {
+        facing: e.facing,
+        roll: e.roll,
+        t,
+        ghost: true,
+        maimed: this.maimed,
+        radiant: this.radiant,
+      });
     }
     x.globalAlpha = 1;
     /* poeira levantada no impulso */
@@ -568,9 +627,7 @@ export class Player {
           size,
         );
       }
-    const u = this.air / JUMP_TIME,
-      z = this.air >= 0 ? 4 * JUMP_HIGH * u * (1 - u) : 0,
-      { n, t: spent, tilt } = this.blow;
+    const pose = this.pose(talking);
     /* poeira que o ataque forte levanta atrás dos pés */
     if (since > 0 && since < 0.45) {
       const { dx, dy } = this.blow,
@@ -605,19 +662,7 @@ export class Player {
       }
     /* pisca enquanto sente o golpe */
     if (this.pain > 0 && Math.floor(this.pain * 18) % 2) x.globalAlpha = 0.4;
-    person(x, who, h.x, h.y, {
-      ...look(h),
-      talking,
-      t,
-      maimed: this.maimed,
-      low: this.low,
-      sack: game.get().quest === 'carry',
-      roll,
-      z,
-      falling: u > 0.5,
-      land: Math.max(0, 1 - this.landed / 0.14),
-      punch: this.hitting ? { n, k: spent / BLOWS[n]!.time, tilt } : undefined,
-    });
+    person(x, who, h.x, h.y, pose);
     x.globalAlpha = 1;
     /* clarão do impacto: uma estrela que se abre e some depressa */
     this.sparks = this.sparks.filter((s) => t - s.at < 0.16);
@@ -657,7 +702,7 @@ export class Player {
         );
       }
     /* poeirinha dos passos */
-    if (h.moving && z === 0)
+    if (h.moving && !pose.z)
       for (let i = 0; i < 3; i++) {
         const u = (h.step / 12 + i / 3) % 1,
           back = h.facing === 'right' ? -1 : h.facing === 'left' ? 1 : 0;

@@ -196,6 +196,47 @@ class AudioDirector {
     K.snarl(0, 0.35, 110, 0.1);
     K.rumble(0.05, 0.6, 0.24, 1800);
   }
+  /** o coração, na cabeça de quem está fraco; v: de 0 a 1 */
+  heart(v: number): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.thud(0, 0.7 * v, 42);
+    K.thud(0.23, 0.42 * v, 36);
+  }
+  /** a deusa chega: um clarão e sinos que sobem */
+  arrive(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.thud(0, 0.7, 52);
+    K.rumble(0, 1.4, 0.3, 2600);
+    [74, 78, 81, 85, 86, 90, 93, 98].forEach((m, i) => K.harp(0.05 + i * 0.075, m, 0.085));
+    K.bell(0.1, 98, 0.06);
+    K.pad(0, 5, [62, 66, 69, 74], 0.03);
+  }
+  /** a energia azul corre e fecha a ferida */
+  mend(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    for (let i = 0; i < 22; i++)
+      K.harp(i * 0.15, 74 + ([0, 4, 7, 11, 14, 11, 7, 4][i % 8] ?? 0) + (i >> 3) * 2, 0.045);
+    K.pad(0, 4.4, [62, 69, 74, 78], 0.028);
+  }
+  /** a luz toma a forma de um braço */
+  awaken(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.thud(0, 0.95, 40);
+    K.thud(0.05, 0.5, 80);
+    K.rumble(0, 1.8, 0.5, 3200);
+    K.bell(0, 86, 0.1);
+    K.bell(0.08, 93, 0.07);
+    [62, 69, 74, 81, 86, 93].forEach((m, i) => K.harp(0.02 + i * 0.04, m, 0.1));
+    K.pad(0, 4, [50, 57, 62, 66], 0.04);
+  }
   /** o fogo toma conta */
   ignite(): void {
     const { ctx, track: K } = this;

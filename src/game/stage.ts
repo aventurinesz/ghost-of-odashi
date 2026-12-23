@@ -1,5 +1,6 @@
 import { HEROES, MOTHER_NAME } from '../art/homeScript';
-import type { Speech } from '../art/villageScript';
+import { SPIRIT_NAME, UNKNOWN } from '../art/spiritScript';
+import type { SceneSpeech } from '../art/villageScript';
 import { game } from '../state/game';
 import { walk } from './walk';
 
@@ -20,28 +21,33 @@ export function* wait(seconds: number, during?: (u: number) => void): Script {
   }
 }
 
-/** Uma conversa entre a mãe e quem joga, dentro de uma cena dirigida. */
+/** Uma conversa entre quem joga e a mãe, ou a deusa, dentro de uma cena dirigida. */
 export class Voices {
   /** quem está falando, enquanto a boca se mexe */
-  speaker: 'mother' | 'hero' | undefined;
+  speaker: 'mother' | 'hero' | 'matsumai' | undefined;
   private left = 0;
 
   /** quake: o que fazer nas falas em que a terra treme */
   constructor(private readonly quake: () => void) {}
 
-  *say(lines: Speech[]): Script {
+  *say(lines: SceneSpeech[]): Script {
     walk.clear();
     for (const { quem, fala, estrondo } of lines) {
       const { hero } = game.get(),
         { name } = HEROES[hero],
         text = fala
           .replace('{nome}', name)
-          .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA'),
-        mother = quem === 'morador';
+          .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA');
       if (estrondo) this.quake();
-      this.speaker = mother ? 'mother' : 'hero';
+      this.speaker = quem === 'heroi' ? 'hero' : quem === 'morador' ? 'mother' : 'matsumai';
       this.left = text.length * PER_LETTER;
-      game.set({ talk: { who: mother ? MOTHER_NAME : name, face: mother ? 'mother' : hero, text } });
+      game.set({
+        talk: {
+          who: { heroi: name, morador: MOTHER_NAME, deusa: SPIRIT_NAME, voz: UNKNOWN }[quem],
+          face: this.speaker === 'hero' ? hero : this.speaker,
+          text,
+        },
+      });
       while (game.get().talk) {
         this.left -= yield;
         if (this.left <= 0) this.speaker = undefined;

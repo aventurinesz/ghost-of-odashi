@@ -324,6 +324,86 @@ function groveTurn(K: Instruments, turn: number): void {
   if (turn % 2 === 0) K.bell(14.4, 74, 0.02);
 }
 
+/* ---------- Matsumai: harpa, sinos e a melodia da entrada, bem devagar ---------- */
+const GRACE: [number, number, number][][] = [
+  [
+    [1, 2.4, 74],
+    [4, 1.6, 78],
+    [6, 1.8, 81],
+    [8.4, 2.6, 79],
+    [12, 3, 76],
+  ],
+  [
+    [1, 2.4, 81],
+    [4, 1.6, 83],
+    [6, 1.8, 86],
+    [8.4, 2.6, 85],
+    [12, 3, 78],
+  ],
+];
+function spiritTurn(K: Instruments, turn: number): void {
+  [
+    [50, 57, 62, 66],
+    [55, 62, 66, 71],
+    [52, 59, 64, 67],
+    [57, 61, 64, 69],
+  ].forEach((c, i) => {
+    K.pad(i * 4 - (i ? 0.5 : 0), i * 4 + 5.2, c.slice(0, 3), 0.017);
+    [0, 1, 2, 3, 2, 3, 2, 1].forEach((n, j) => K.harp(i * 4 + j * 0.5, c[n]! + 12, j ? 0.035 : 0.055));
+  });
+  GRACE[turn % 2]!.forEach(([a, d, m]) => K.flute(a, d, m, 0.032));
+  K.bell(turn % 2 ? 3 : 7, 90, 0.018);
+  K.bell(14.5, 93, 0.014);
+}
+
+/* ---------- a caminho das montanhas: koto firme e um tambor de passo ---------- */
+const ROAD: Note[][] = [
+  [
+    [0, 62],
+    [1, 69],
+    [1.5, 71],
+    [2.5, 74],
+    [4, 76],
+    [5.5, 74],
+    [6.5, 71],
+    [8, 69],
+    [9, 71],
+    [10, 74],
+    [11, 78],
+    [12, 76],
+    [14, 74],
+  ],
+  [
+    [0, 66],
+    [1, 69],
+    [2, 74],
+    [3, 78],
+    [4, 81],
+    [5.5, 78],
+    [6.5, 76],
+    [8, 74],
+    [9.5, 71],
+    [11, 69],
+    [12, 66],
+    [14, 62],
+  ],
+];
+function roadTurn(K: Instruments, turn: number): void {
+  ROAD[turn % 2]!.forEach(([a, m]) => K.koto(a, m, 0.2));
+  [
+    [50, 57, 62],
+    [47, 54, 62],
+    [43, 50, 59],
+    [45, 52, 61],
+  ].forEach((c, i) => K.pad(i * 4 - (i ? 0.4 : 0), i * 4 + 5, c, 0.018));
+  for (let i = 0; i < 16; i++) K.thud(i, i % 4 ? 0.07 : 0.17, i % 2 ? 66 : 50);
+  if (turn % 2) {
+    K.flute(4, 2.6, 81, 0.03);
+    K.flute(8, 2, 78, 0.03);
+    K.flute(12, 3, 76, 0.03);
+  }
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -332,7 +412,7 @@ interface Loop {
   intro: (K: Instruments) => void;
   turn: (K: Instruments, turn: number) => void;
 }
-export type LoopName = 'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove';
+export type LoopName = 'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove' | 'spirit' | 'road';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -340,4 +420,6 @@ export const LOOPS: Record<LoopName, Loop> = {
   siege: { length: 9.28, wait: 0.2, intro: () => {}, turn: siegeTurn },
   numb: { length: 4, wait: 0.6, intro: () => {}, turn: numbTurn },
   grove: { length: 16, wait: 1.5, intro: (K) => K.wind([[3, 380]], [[4, 0.02]]), turn: groveTurn },
+  spirit: { length: 16, wait: 1.2, intro: () => {}, turn: spiritTurn },
+  road: { length: 16, wait: 0.8, intro: (K) => K.wind([[3, 420]], [[4, 0.012]]), turn: roadTurn },
 };

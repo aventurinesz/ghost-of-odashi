@@ -30,6 +30,7 @@ const QUESTS: unknown[] = [
   'attack',
   'lost',
   'flee',
+  'forge',
 ] satisfies Quest[];
 /** de quanto em quanto tempo se salva, em segundos */
 const EVERY = 1;

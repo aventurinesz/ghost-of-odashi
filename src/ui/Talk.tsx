@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { audio } from '../audio/AudioDirector';
-import type { Who } from '../pixel/people';
+import type { Face } from '../pixel/portrait';
 import { calm } from '../state/game';
 import { Portrait } from './Portrait';
 
@@ -10,7 +10,7 @@ const PER_LETTER = 30;
 interface Props {
   who: string;
   /** de quem é o retrato */
-  face: Who;
+  face: Face;
   text: string;
   onNext: () => void;
 }

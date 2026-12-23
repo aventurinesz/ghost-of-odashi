@@ -10,6 +10,10 @@ export interface Speech {
   /** a terra treme quando esta fala aparece */
   estrondo?: boolean;
 }
+/** nas cenas do bosque também fala a deusa; 'voz' é ela antes de dizer o nome */
+export interface SceneSpeech extends Omit<Speech, 'quem'> {
+  quem: Speech['quem'] | 'deusa' | 'voz';
+}
 export interface Villager {
   name: string;
   /** a primeira conversa, na ordem */
