@@ -121,6 +121,13 @@ const CEDARS: [number, number][] = [
   [1180, 829],
 ];
 
+/** troncos de treino, no canto ao sul do santuário */
+export const POSTS: [number, number][] = [
+  [1212, 882],
+  [1258, 904],
+  [1300, 880],
+];
+
 /** onde ninguém pisa */
 export const VILLAGE_SOLID: Box[] = [
   { x: 0, y: 0, w: VILLAGE.w, h: 112 },
@@ -149,6 +156,7 @@ export const VILLAGE_SOLID: Box[] = [
   ...SAKURA.map(([, x, y]) => ({ x: x - 8, y: y - 9, w: 16, h: 9 })),
   ...CEDARS.map(([x, y]) => ({ x: x - 8, y: y - 9, w: 16, h: 9 })),
   ...BUSHES.map(([x, y]) => ({ x: x - 12, y: y - 9, w: 24, h: 9 })),
+  ...POSTS.map(([x, y]) => ({ x: x - 7, y: y - 8, w: 14, h: 8 })),
   ...LAMPS.map(([x, y]) => ({ x: x - 9, y: y - 8, w: 18, h: 8 })),
   /* o rio, em degraus que acompanham a curva, aberto só na ponte */
   ...Array.from({ length: VILLAGE.h / 16 }, (_, i) => ({
@@ -907,42 +915,54 @@ export const VILLAGE_PROPS: VillageProp[] = [
         }
     },
   }),
-  /* galinhas ciscando diante da casa ao sul */
-  ...(
-    [
-      [336, 692, 0],
-      [366, 680, 1],
-      [290, 696, 2],
-    ] as const
-  ).map(([X, Y, i]): VillageProp => ({
-    base: Y,
-    area: [X - 26, Y - 18, 52, 24],
-    draw: (x, t) => {
-      /* anda um pouco, para e cisca */
-      const u = t * 0.35 + i * 1.7,
-        a = X + sin(u) * 14 + sin(u * 2.3) * 5,
-        s = cos(u) > 0 ? 1 : -1,
-        peck = (t + i * 0.7) % 2.6 < 0.9 && floor(t * 6) % 2 === 0,
-        c = i === 1 ? ['#7a4a2c', '#a5693c'] : ['#a89e8c', '#ddd4c0'],
-        px = (col: string, p: number, q: number, w: number, h: number) =>
-          R(x, col, s > 0 ? a + p : a - p - w, Y + q, w, h);
-      shadow(x, a, Y, 7, 2);
-      px('#b8863c', -1, -3, 1, 3);
-      px('#b8863c', 2, -3, 1, 3);
-      px(INK, -7, -11, 13, 8);
-      px(c[0]!, -6, -10, 11, 6);
-      px(c[1]!, -5, -10, 8, 3);
-      px(INK, -9, -13, 4, 6);
-      px(c[0]!, -8, -12, 2, 4);
-      const b = peck ? 6 : 0;
-      px(INK, 3, -16 + b, 6, 8);
-      px(c[1]!, 4, -15 + b, 4, 6);
-      px('#b03428', 4, -17 + b, 3, 2);
-      px('#d9a040', 8, -13 + b, 2, 1);
-      px(INK, 6, -14 + b, 1, 1);
-    },
-  })),
 ];
+
+/** uma galinha com os pés em (a, Y); s: 1 olha para a direita, -1 para a esquerda */
+export function hen(
+  x: Ctx,
+  a: number,
+  Y: number,
+  o: {
+    brown: boolean;
+    s: number;
+    t: number;
+    z: number;
+    peck: boolean;
+    running: boolean;
+    flap: boolean;
+    mad: boolean;
+  },
+): void {
+  const c = o.brown ? ['#7a4a2c', '#a5693c'] : ['#a89e8c', '#ddd4c0'],
+    top = Y - o.z,
+    px = (col: string, p: number, q: number, w: number, h: number) =>
+      R(x, col, o.s > 0 ? a + p : a - p - w, top + q, w, h),
+    beat = floor(o.t * 16) % 2,
+    /* correndo, um pé de cada vez */
+    lift = o.running ? floor(o.t * 14) % 2 : -1;
+  shadow(x, a, Y, 7 - Math.min(3, o.z * 0.15), 2);
+  px('#b8863c', -1, -3, 1, lift === 0 ? 2 : 3);
+  px('#b8863c', 2, -3, 1, lift === 1 ? 2 : 3);
+  px(INK, -7, -11, 13, 8);
+  px(c[0]!, -6, -10, 11, 6);
+  px(c[1]!, -5, -10, 8, 3);
+  px(INK, -9, -13, 4, 6);
+  px(c[0]!, -8, -12, 2, 4);
+  const b = o.peck ? 6 : 0;
+  px(INK, 3, -16 + b, 6, 8);
+  px(c[1]!, 4, -15 + b, 4, 6);
+  px('#b03428', 4, -17 + b, 3, 2);
+  px('#d9a040', 8, -13 + b, o.mad && beat ? 3 : 2, 1);
+  px(o.mad ? '#e02818' : INK, 6, -14 + b, 1, 1);
+  if (o.mad) px(INK, 5, -15 + b, 3, 1);
+  if (o.flap) {
+    /* asa batendo */
+    const up = beat ? -17 : -8;
+    px(INK, -5, up, 8, 6);
+    px(c[1]!, -4, up + 1, 6, 4);
+    px(c[0]!, -4, up + (beat ? 1 : 4), 6, 1);
+  }
+}
 
 /* ---------- vida do lugar ---------- */
 /** correnteza e sombras de nuvem, por baixo das pessoas; só no trecho visível */

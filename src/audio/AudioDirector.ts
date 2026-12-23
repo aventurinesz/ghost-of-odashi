@@ -95,6 +95,44 @@ class AudioDirector {
     this.track.thud(0, 0.16, 66);
   }
 
+  /** faltou estamina: dois toques abafados */
+  tired(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    this.track.pat(0, 0.16, 260);
+    this.track.pat(0.09, 0.12, 200);
+  }
+
+  /** cacarejo de uma galinha que apanhou */
+  cluck(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    const m = 80 + Math.floor(Math.random() * 4);
+    this.track.pat(0, 0.3, 900);
+    [m, m + 5, m - 2].forEach((n, i) => this.track?.blip(0.03 + i * 0.07, n, 0.09));
+  }
+  /** as galinhas perderam a paciência */
+  squawk(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    [76, 83, 88, 91, 90, 86, 91, 95].forEach((m, i) => this.track?.blip(0.12 + i * 0.08, m, 0.13));
+    this.track.whoosh(0.3, 0.3);
+  }
+  /** bicada */
+  peck(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    this.track.pat(0, 0.4, 1800);
+    this.track.blip(0.03, 86 + Math.floor(Math.random() * 6), 0.07);
+  }
+  /** caiu desmaiado */
+  faint(): void {
+    if (!this.ctx || !this.track) return;
+    this.track.base = this.ctx.currentTime;
+    this.track.thud(0.24, 0.5, 48);
+    [79, 74, 70, 65].forEach((m, i) => this.track?.harp(0.3 + i * 0.14, m, 0.08));
+  }
+
   /** um pé que toca o chão */
   step(): void {
     if (!this.ctx || !this.track) return;

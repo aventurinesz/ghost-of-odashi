@@ -548,9 +548,9 @@ kbd {
 /* o que fazer agora */
 .goal {
   position: absolute;
-  top: 2vh;
+  top: calc(2vh + 92px);
   left: 12px;
-  max-width: calc(100% - 120px);
+  max-width: calc(100% - 24px);
   margin: 0;
   padding: 8px 18px;
   font-size: 24px;
@@ -570,6 +570,93 @@ kbd {
   8%,
   90% {
     opacity: 1;
+  }
+}
+/* ---- vida e estamina ---- */
+.vitals {
+  position: absolute;
+  top: 2vh;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.vitals.off {
+  opacity: 0;
+}
+.vitals canvas {
+  width: 72px;
+  height: 72px;
+  border: 2px solid #96794a;
+  outline: 3px solid #0c0a0e;
+  box-shadow: 0 0 0 5px #4a3d2a;
+  image-rendering: pixelated;
+}
+.vitals > div {
+  display: grid;
+  gap: 8px;
+}
+.bar-box {
+  position: relative;
+  width: 224px;
+  height: 22px;
+  border: 2px solid #96794a;
+  outline: 3px solid #0c0a0e;
+  background: #17121a;
+  box-shadow: inset 0 0 0 2px #0c0a0e;
+}
+.bar-box.stamina {
+  width: 176px;
+  height: 16px;
+}
+.bar-box i {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  max-width: calc(100% - 4px);
+}
+.bar-box .lost {
+  background: #f0dcae;
+  transition: width 0.5s 0.25s;
+}
+/* faixas de luz e sombra, como nos desenhos em pontos */
+.life .left {
+  background: linear-gradient(#f08a6a 0 3px, #cf3f34 3px 9px, #8e2228 9px);
+}
+.stamina .left {
+  background: linear-gradient(#d8e68c 0 2px, #8fb04a 2px 6px, #55782f 6px);
+}
+/* marcas a cada quarto */
+.bar-box::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(12, 10, 14, 0.55) 0 25%);
+}
+.life.low .left {
+  animation: breathe 0.9s ease-in-out infinite;
+}
+.tired {
+  animation: tired 0.35s;
+}
+.tired .bar-box {
+  animation: tired-edge 0.6s;
+}
+@keyframes tired {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes tired-edge {
+  0%,
+  60% {
+    border-color: #f0604a;
   }
 }
 /* ---- pausa ---- */
@@ -793,6 +880,21 @@ kbd {
 @media (max-width: 600px) {
   .talk {
     padding: 14px 20px 12px;
+  }
+  .vitals canvas {
+    width: 56px;
+    height: 56px;
+  }
+  .bar-box {
+    width: 160px;
+    height: 18px;
+  }
+  .bar-box.stamina {
+    width: 128px;
+    height: 14px;
+  }
+  .goal {
+    top: calc(2vh + 76px);
   }
   .portrait {
     left: 8px;

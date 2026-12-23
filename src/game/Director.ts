@@ -3,6 +3,7 @@ import { audio } from '../audio/AudioDirector';
 import { calm, game, type Hero } from '../state/game';
 import type { Save } from '../state/save';
 import { profile, settings } from '../state/settings';
+import { refill } from '../state/vitals';
 import { ChooseScene } from './scenes/ChooseScene';
 import { CutsceneScene, FILM_OVER } from './scenes/CutsceneScene';
 import { GateScene } from './scenes/GateScene';
@@ -47,6 +48,7 @@ export class Director {
   }
 
   openTitle(): void {
+    refill();
     audio.unlock();
     audio.pause(false);
     audio.loop('title');

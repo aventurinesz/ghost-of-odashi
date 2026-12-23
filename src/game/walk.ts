@@ -24,7 +24,7 @@ export const walk = {
   },
   ask: (act: Act, spot?: Spot) => void asked.set(act, { at: performance.now(), spot }),
   /** há um pedido recente? Apertar um pouquinho antes da hora também vale */
-  wants: (act: Act): boolean => performance.now() - (asked.get(act)?.at ?? -Infinity) < 180,
+  wants: (act: Act, within = 180): boolean => performance.now() - (asked.get(act)?.at ?? -Infinity) < within,
   spot: (act: Act): Spot | undefined => asked.get(act)?.spot,
   done: (act: Act) => void asked.delete(act),
   /** -1 esquerda, 0 parado, 1 direita */

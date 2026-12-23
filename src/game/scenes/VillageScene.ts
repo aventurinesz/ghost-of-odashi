@@ -44,8 +44,11 @@ import {
 } from '../../pixel/village';
 import { calm, game } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
+import { refill } from '../../state/vitals';
 import { Player } from '../Player';
 import { crowd, people, type Npc } from '../crowd';
+import { Flock } from '../hens';
+import { Posts } from '../posts';
 import { walk } from '../walk';
 import { blocks, look, steer, touches } from '../walker';
 import { StageScene } from './StageScene';
@@ -57,6 +60,12 @@ const REACH = 40;
 /** duração do escurecer ao trocar de lugar */
 const FADE = 0.35;
 
+/**
+ * NOCAUTE, em segundos desde a queda: a tela escurece, tudo volta ao normal no escuro, ela clareia,
+ * os olhos se abrem e, por fim, quem joga se levanta.
+ */
+const KO = { dark: 2.6, reset: 3.4, light: 3.8, eyes: 5, rise: 5.5, over: 5.9 };
+
 /** velocidade dentro da plantação, com os pés na lama */
 const WADE = 74;
 /** de onde o agricultor assiste, em relação ao começo da plantação */
@@ -67,6 +76,10 @@ export class VillageScene extends StageScene {
   private t = 0;
   private player!: Player;
   private npcs: Npc[] = [];
+  private flock!: Flock;
+  private posts!: Posts;
+  /** segundos desde que as galinhas venceram; -1 enquanto não */
+  private ko = -1;
   /** é a noite do festival? */
   private feast = false;
   /** conversa em andamento */
@@ -110,6 +123,11 @@ export class VillageScene extends StageScene {
     walk.clear();
     this.player = new Player(HOME_DOOR.x, HOME_DOOR.y + 26, 'down', (x, y) => this.isFree(x, y));
     this.player.hard = (x, y) => this.isHard(x, y);
+    this.ko = -1;
+    this.flock = new Flock((x, y) => !this.solid(x, y));
+    this.posts = new Posts();
+    this.player.swat = (s) => [...this.flock.struck(s), ...this.posts.struck(s)];
+    this.player.targets = () => [...this.flock.hens, ...this.posts.all];
     if (at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
       this.player.place(at.x, at.y);
     this.npcs.forEach((n) => (n.met = met.includes(this.known(n))));
@@ -122,19 +140,23 @@ export class VillageScene extends StageScene {
     this.t += dt;
     audio.feed();
     if (this.feast && this.t > 0.6 && burstAt(this.t) !== burstAt(this.t - dt)) audio.boom();
-    const near = this.field || this.veil ? undefined : this.nearest();
+    /* com as galinhas furiosas, nada de conversa nem de porta */
+    const trouble = this.flock.raging || this.ko >= 0,
+      near = this.field || this.veil || trouble ? undefined : this.nearest();
     this.unveil(dt);
     this.converse(near);
     this.npcs.forEach((n) => this.live(n, dt));
     if (this.field && !this.chat && !this.veil) this.harvest(dt);
-    else this.player.update(dt, !this.field && !this.veil && !this.chat && this.leaving < 0);
+    else this.player.update(dt, !this.field && !this.veil && !this.chat && this.leaving < 0 && this.ko < 0);
+    this.brawl(dt);
+    this.posts.update(dt);
     const paddy = this.field && PADDIES[this.field.n];
     this.player.follow(dt, paddy && { x: paddy.x + paddy.w / 2, y: paddy.y + paddy.h / 2 });
-    this.door(dt);
+    if (!trouble) this.door(dt);
     if (!this.chat && !this.veil && !this.field && this.leaving < 0)
       autosave(dt, 'village', this.player.body);
     const label =
-      this.chat || this.veil || this.leaving >= 0
+      this.chat || this.veil || this.leaving >= 0 || trouble
         ? undefined
         : this.field
           ? this.restartLabel()
@@ -145,6 +167,31 @@ export class VillageScene extends StageScene {
               : undefined;
     if (game.get().near !== label) game.set({ near: label });
     this.draw();
+  }
+
+  /** as galinhas e, se elas vencerem, o desmaio e o despertar */
+  private brawl(dt: number): void {
+    const { player, flock, ko: before } = this;
+    if (flock.update(dt, player.body, player.rolling)) {
+      flock.calm();
+      player.faint();
+      this.ko = 0;
+    }
+    if (before < 0) return;
+    const now = (this.ko += dt);
+    if (before < KO.reset && now >= KO.reset) {
+      flock.reset();
+      refill();
+    }
+    player.lying = {
+      fall: Math.min(1, now / 0.28) * (1 - ss(KO.rise, KO.over, now)),
+      shut: now < KO.eyes,
+    };
+    if (now < KO.over) return;
+    this.ko = -1;
+    player.lying = undefined;
+    player.body.facing = 'down';
+    walk.clear();
   }
 
   /** todos os lugares de uma plantação que têm arroz */
@@ -522,6 +569,7 @@ export class VillageScene extends StageScene {
     for (const n of this.npcs)
       if (seen(n.body.x - 40, n.body.y - 80, 80, 90))
         things.push(this.drawNpc(n, !!speaker && speaker !== hero && this.chat?.with === n));
+    things.push(...this.flock.props(), ...this.posts.props());
     things.push({
       base: player.body.y,
       draw: () => player.draw(x, Math.floor(t * 7) % 2 === 0 && speaker === hero),
@@ -532,10 +580,15 @@ export class VillageScene extends StageScene {
     villageAir(x, t);
     if (this.feast) {
       const h = player.body,
+        eyes = this.flock.raging ? this.flock.hens.map((c): Light => [c.x, c.y - 8 - c.z, 26, 0.5]) : [],
         sparks = this.npcs
           .filter((n) => n.doing === 'sparkle' && seen(n.body.x - 60, n.body.y - 60, 120, 120))
           .map((n): [number, number] => [n.body.x + (n.body.facing === 'left' ? -13 : 13), n.body.y - 21]),
-        lights: Light[] = [[h.x, h.y - 18, 58, 0.62], ...sparks.map(([X, Y]): Light => [X, Y, 40, 0.75])];
+        lights: Light[] = [
+          [h.x, h.y - 18, 58, 0.62],
+          ...sparks.map(([X, Y]): Light => [X, Y, 40, 0.75]),
+          ...eyes,
+        ];
       /* a noite cobre a tela toda, e o que tem luz própria vem por cima dela */
       x.restore();
       night(v, ox, oy, t, lights, calm ? 0 : flashAt(t));
@@ -544,6 +597,8 @@ export class VillageScene extends StageScene {
       strings(x, t, seen);
       sparks.forEach(([X, Y]) => sparkler(x, X, Y, t));
     }
+    this.flock.over(x);
+    this.posts.over(x);
     this.npcs.forEach((n) => this.balloon(x, n, t, q));
     x.restore();
     pixelPetals(x, v.w, v.h, t, this.feast ? 10 : 22);
@@ -554,6 +609,7 @@ export class VillageScene extends StageScene {
       1 - ss(0.05, 0.5, t),
       this.leaving >= 0 ? ss(0, FADE, this.leaving) : 0,
       this.veil ? 1 - Math.min(1, Math.abs(this.veil.t - FADE) / FADE) : 0,
+      this.ko >= 0 ? ss(KO.dark, KO.dark + 0.7, this.ko) * (1 - ss(KO.light, KO.light + 0.8, this.ko)) : 0,
     );
     if (dark > 0) fade(0x050103, Math.ceil(dark * 8) / 8);
   }

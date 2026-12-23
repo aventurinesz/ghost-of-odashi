@@ -24,6 +24,10 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/art/homeScript.ts` | Nomes, descrições e falas do despertar |
 | `src/art/villageScript.ts` | Nomes e falas dos moradores que conversam |
 | `src/art/riceScript.ts` | Missão do arroz: falas e desenho das duas plantações |
+| `src/game/blows.ts` | Tempo, alcance, dano e bônus de cada golpe |
+| `src/game/posts.ts` | Troncos de treino, com o número do dano |
+| `src/game/hens.ts` | As galinhas da vila, a paciência delas e o ataque |
+| `src/state/vitals.ts` | Vida, estamina e quanto cada ação gasta |
 | `src/pixel/portrait.ts` | Retratos detalhados de quem conversa |
 | `src/pixel/people.ts` | Odashi, Atsu e a mãe, em pixel |
 | `src/pixel/house.ts` | A casa vista de cima, móveis e colisões |

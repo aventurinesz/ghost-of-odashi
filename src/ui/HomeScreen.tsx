@@ -7,6 +7,7 @@ import { Controls } from './Controls';
 import { Gear } from './Gear';
 import { PauseMenu } from './PauseMenu';
 import { Talk } from './Talk';
+import { Vitals } from './Vitals';
 import { WalkPad } from './WalkPad';
 
 const KEYS: Record<string, Way | undefined> = {
@@ -106,6 +107,7 @@ export function HomeScreen({ director }: { director: Director }) {
           {card}
         </p>
       )}
+      <Vitals shown={free && !talk} />
       {goal && (
         <p key={goal} className={`goal pixel-box ${playing ? '' : 'off'}`}>
           {goal}
