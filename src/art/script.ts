@@ -17,8 +17,8 @@ export const CAPTIONS: readonly Caption[] = [
   { from: 19.5, to: 26, text: 'manifestou-se uma divindade de semblante feminino.' },
   { from: 28, to: 33, text: 'Madeixas cerúleas como o firmamento' },
   { from: 34.4, to: 39.4, text: 'e indumentárias ancestrais.' },
-  { from: 41.6, to: 47.4, text: 'Ao seu redor, um orbe de trevas carmesins,' },
-  { from: 50, to: 56.4, text: 'onde ela enclausurava as mazelas do mundo.' },
+  { from: 41.6, to: 47.4, text: 'Ao seu redor, uma esfera de trevas carmesins,' },
+  { from: 50, to: 56.4, text: 'onde ela enclausurava os males do mundo.' },
   { from: 59, to: 63.4, text: 'O nome dela era...' },
 ];
 

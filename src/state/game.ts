@@ -7,8 +7,10 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre */
-export type Quest = 'none' | 'go' | 'carry' | 'elder' | 'lesson' | 'train' | 'free';
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada */
+export type Quest = 'none' | 'go' | 'carry' | 'elder' | 'lesson' | 'train' | 'free' | 'return' | 'told';
+/** a missão do treino já acabou? */
+export const trained = (q: Quest): boolean => q === 'free' || q === 'return' || q === 'told';
 /** o arroz já foi entregue? */
 export const delivered = (q: Quest): boolean => q !== 'none' && q !== 'go' && q !== 'carry';
 

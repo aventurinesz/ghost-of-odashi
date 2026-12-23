@@ -2,7 +2,7 @@ import { fade } from '../../art/frame';
 import { ss } from '../../art/util';
 import { REVEAL, paintReveal, paintTitle } from '../../art/title';
 import { audio } from '../../audio/AudioDirector';
-import { calm, game } from '../../state/game';
+import { calm, game, trained } from '../../state/game';
 import { stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { pointer } from '../pointer';
@@ -56,7 +56,7 @@ export class TitleScene extends StageScene {
         const { hero, quest, reaped, lesson, met, place, x, y } = resume;
         audio.loop('home');
         game.set({ mode: 'home', leaving: false, titleReady: false, resume: undefined });
-        game.set({ hero, quest, reaped, lesson, met, night: quest === 'free' });
+        game.set({ hero, quest, reaped, lesson, met, night: trained(quest) });
         stats.set(resume.stats);
         refill();
         this.scene.start(place, { back: true, at: { x, y } });

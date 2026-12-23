@@ -13,9 +13,9 @@ export const WAKE_TALK: { quem: 'mae' | 'heroi'; fala: string }[] = [
   { quem: 'heroi', fala: 'Mãe... eu sonhei com a deusa da sua história.' },
   { quem: 'mae', fala: 'É mesmo? E do que você se lembra?' },
   { quem: 'heroi', fala: 'De sakuras que não acabavam mais... e do cabelo dela, azul como o céu.' },
-  { quem: 'heroi', fala: 'Mas o que era aquele orbe vermelho em volta dela?' },
-  { quem: 'mae', fala: 'São trevas. É ali que ela prende as mazelas do mundo.' },
+  { quem: 'heroi', fala: 'Mas o que era aquela esfera vermelha em volta dela?' },
+  { quem: 'mae', fala: 'São trevas. É ali que ela prende os males do mundo.' },
   { quem: 'heroi', fala: 'E qual é o nome dela?' },
-  { quem: 'mae', fala: 'Você acordou bem na hora em que eu ia dizer... Essa parte fica para outro dia.' },
+  { quem: 'mae', fala: 'Você acordou bem na hora em que eu ia dizer... Essa parte fica para mais tarde.' },
   { quem: 'mae', fala: 'Agora, de pé. Vou voltar para a cozinha.' },
 ];

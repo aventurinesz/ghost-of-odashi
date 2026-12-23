@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
-import { game } from '../state/game';
+import { game, trained } from '../state/game';
 import { cheapest, stats } from '../state/stats';
 import { Controls } from './Controls';
 import { Gear } from './Gear';
@@ -47,7 +47,7 @@ export function HomeScreen({ director }: { director: Director }) {
   const [walked, setWalked] = useState(false);
   /* a tela de atributos usa a pausa: o jogo fica parado atrás dela */
   const [sheet, setSheet] = useState(false);
-  const trained = quest === 'lesson' || quest === 'train' || quest === 'free',
+  const learning = quest === 'lesson' || quest === 'train' || trained(quest),
     s = stats.use(),
     ready = s.xp >= (cheapest(s) ?? Infinity);
   const openSheet = useCallback(() => {
@@ -60,13 +60,13 @@ export function HomeScreen({ director }: { director: Director }) {
   }, [director]);
 
   useEffect(() => {
-    if (!playing || !trained) return;
+    if (!playing || !learning) return;
     const key = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openSheet();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [playing, trained, openSheet]);
+  }, [playing, learning, openSheet]);
 
   useEffect(() => {
     if (!playing) return;
@@ -154,7 +154,7 @@ export function HomeScreen({ director }: { director: Director }) {
           </div>
         </>
       )}
-      {playing && trained && (
+      {playing && learning && (
         <button
           className={`to-stats ${ready ? 'ready' : ''}`}
           aria-label={ready ? 'Atributos: dá para melhorar' : 'Atributos'}

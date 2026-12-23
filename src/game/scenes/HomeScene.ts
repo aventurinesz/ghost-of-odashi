@@ -1,4 +1,5 @@
 import { HEROES, MOTHER_NAME, WAKE_NARRATION, WAKE_TALK } from '../../art/homeScript';
+import { GODDESS_TALK } from '../../art/goddessScript';
 import { MOTHER_TALK } from '../../art/riceScript';
 import { ss } from '../../art/util';
 import type { Speech } from '../../art/villageScript';
@@ -116,6 +117,8 @@ export class HomeScene extends StageScene {
       this.player.place(at.x, at.y);
     this.mother = back ? walker(STOVE.x, STOVE.y, 'up') : walker(262, 214, 'left');
     game.set({ near: undefined, free: back });
+    /* quem entrou antes de escurecer de vez já encontra a missão da noite */
+    if (back && game.get().night && game.get().quest === 'free') game.set({ quest: 'return' });
     if (back) return;
     game.set({ quest: 'none', reaped: 0, lesson: 0, night: false, met: [] });
     stats.set(BEGINNER);
@@ -259,6 +262,13 @@ export class HomeScene extends StageScene {
         saveNow();
         audio.success();
       });
+    else if (quest === 'return')
+      this.begin(GODDESS_TALK.historia, () => {
+        game.set({ quest: 'told', near: undefined });
+        saveNow();
+        audio.success();
+      });
+    else if (quest === 'told') this.begin(GODDESS_TALK.depois, () => {});
     else
       this.begin(
         quest === 'elder' ? MOTHER_TALK.depois : delivered(quest) ? MOTHER_TALK.treino : MOTHER_TALK.lembrete,

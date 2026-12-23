@@ -32,7 +32,7 @@ import {
   villageFlow,
   villageMap,
 } from '../../pixel/village';
-import { delivered, game } from '../../state/game';
+import { delivered, game, trained } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
 import { PRACTICE, improved, learn, stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
@@ -126,7 +126,7 @@ export class VillageScene extends StageScene {
     this.teaching = quest === 'lesson' || quest === 'train';
     this.praise = 0;
     /* quem entra com a missão do treino cumprida já encontra o Ancião na praça, e a noite */
-    if (quest === 'free') game.set({ night: true });
+    if (trained(quest)) game.set({ night: true });
     this.dusk = game.get().night ? 1 : 0;
     this.cut = PADDIES.map((_, n) => new Set(ready || n < reaped ? this.crop(n) : []));
     walk.clear();
@@ -152,6 +152,12 @@ export class VillageScene extends StageScene {
     this.unveil(dt);
     if (this.teaching && game.get().quest === 'free') this.sendBack();
     if (game.get().night) this.dusk = Math.min(1, this.dusk + dt / DUSK);
+    if (this.dusk === 1 && game.get().quest === 'free') {
+      /* noite fechada: hora de voltar para casa */
+      game.set({ quest: 'return' });
+      saveNow();
+      audio.success();
+    }
     this.converse(near);
     this.npcs.forEach((n) => this.live(n, dt));
     if (this.field && !this.chat && !this.veil) this.harvest(dt);
@@ -327,7 +333,7 @@ export class VillageScene extends StageScene {
   /** um golpe pegou num tronco: devolve a experiência, que só vem depois que o Ancião começa a ensinar */
   private practice(s: Swing): number {
     const { quest, lesson } = game.get();
-    if (quest === 'free') return learn(lessonOf(s) * PRACTICE);
+    if (trained(quest)) return learn(lessonOf(s) * PRACTICE);
     if (quest !== 'lesson' && quest !== 'train') return 0;
     if (quest === 'lesson' && !this.praise && PASSED[lesson]!(s)) this.praise = PRAISE;
     return learn(lessonOf(s));
@@ -377,7 +383,7 @@ export class VillageScene extends StageScene {
     if (quest === 'elder') this.begin(elder, ELDER_TALK.convite, () => this.dim(() => this.openDojo()));
     else if (quest === 'lesson') this.begin(elder, LESSONS[lesson]!.fala);
     else if (quest === 'train') this.begin(elder, ELDER_TALK.depois);
-    else if (quest === 'free') this.begin(elder, ELDER_TALK.livre);
+    else if (trained(quest)) this.begin(elder, ELDER_TALK.livre);
     else this.begin(elder, elder.met ? v.depois : v.primeira);
   }
 

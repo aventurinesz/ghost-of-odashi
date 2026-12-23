@@ -7,6 +7,7 @@ export const GOALS: Partial<Record<Quest, string>> = {
   elder: 'Converse com o Ancião, perto do poço',
   /* os objetivos da aula ficam em trainingScript.ts */
   train: 'Continue treinando nos troncos',
+  return: 'Volte para casa e converse com a sua mãe',
 };
 /** no treino, quando a experiência já basta para uma melhoria */
 export const SPEND = 'Melhore um atributo';

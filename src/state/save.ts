@@ -18,7 +18,16 @@ export interface Save {
 }
 
 const KEY = 'odashi-jogo';
-const QUESTS: unknown[] = ['go', 'carry', 'elder', 'lesson', 'train', 'free'] satisfies Quest[];
+const QUESTS: unknown[] = [
+  'go',
+  'carry',
+  'elder',
+  'lesson',
+  'train',
+  'free',
+  'return',
+  'told',
+] satisfies Quest[];
 /** de quanto em quanto tempo se salva, em segundos */
 const EVERY = 1;
 
