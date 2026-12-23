@@ -1,8 +1,9 @@
+import { PAY } from '../../art/arsenal';
 import { TO_BE_CONTINUED } from '../../art/attackScript';
 import { CRASH, FOLK, NEXT_MORNING, PASS, PLACE_NAME, SMITH_TALK, type FolkId } from '../../art/smithScript';
 import { sin, type Ctx } from '../../art/util';
 import { audio } from '../../audio/AudioDirector';
-import { CUT, CUT_BACK, PALM } from '../../pixel/blade';
+import { CUT, CUT_BACK, PALM } from '../../pixel/moves';
 import {
   DEN,
   DEN_BED,
@@ -42,6 +43,7 @@ import type { Prop } from '../../pixel/house';
 import { night } from '../../pixel/night';
 import { person, type Facing } from '../../pixel/people';
 import { game, since } from '../../state/game';
+import { FOR_SALE, arsenal, earn } from '../../state/purse';
 import { PRACTICE, learn } from '../../state/stats';
 import { tasks } from '../../state/tasks';
 import { refill } from '../../state/vitals';
@@ -204,8 +206,17 @@ export class TownScene extends HighScene {
       case 'hunter':
         return yield* this.boss();
       case 'trader':
-        if (first) return yield* voices.say(T.vendedora);
-        return yield* voices.say(since(quest, 'blade') ? T.vendedoraDepois : T.vendedoraCedo);
+        if (first) yield* voices.say(T.vendedora);
+        /* ela só mostra as armas a quem já aprendeu a usar a katana */
+        if (!since(quest, 'job')) {
+          if (first) return;
+          return yield* voices.say(since(quest, 'blade') ? T.vendedoraDepois : T.vendedoraCedo);
+        }
+        if (!FOR_SALE.some((id) => !arsenal(game.get()).includes(id))) return yield* voices.say(T.lojaVazia);
+        yield* voices.say(this.met('high-shop') ? T.lojaVolta : T.loja);
+        this.meet('high-shop');
+        game.set({ shop: true });
+        return;
       case 'refugee':
         return yield* voices.say(first ? T.viajante : T.viajanteDepois);
       case 'girl':
@@ -265,6 +276,7 @@ export class TownScene extends HighScene {
       yield* voices.say(T.contratado);
       game.set({ quest: 'hunter', count: 0 });
       learn(HIRED);
+      earn(PAY.hired);
       audio.success();
       this.store();
       /* o fim da história, por enquanto; as missões da vila e as caçadas continuam */

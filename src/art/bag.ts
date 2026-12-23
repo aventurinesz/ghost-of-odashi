@@ -1,13 +1,12 @@
-import { radiant, since, type GameState } from '../state/game';
+import { radiant, type GameState } from '../state/game';
+import { arsenal } from '../state/purse';
+import { WEAPONS, type WeaponId } from './arsenal';
 
 /** O INVENTÁRIO: o que quem joga carrega em cada parte da história. Nomes e descrições ficam aqui. */
-export type ItemId = 'katana' | 'cloth' | 'rice' | 'hammer' | 'herb' | 'cat';
+export type ItemId = WeaponId | 'cloth' | 'rice' | 'hammer' | 'herb' | 'cat';
 export const ITEMS: Record<ItemId, { name: string; about: string; tag?: string }> = {
-  katana: {
-    name: 'Katana curta',
-    about: 'Feita pelo ferreiro mais desastrado da vila. Corta muito bem, apesar disso.',
-    tag: 'Equipada',
-  },
+  /* os nomes e as histórias das armas ficam em arsenal.ts */
+  ...WEAPONS,
   cloth: {
     name: 'Pano do quimono',
     about: 'Um pedaço do quimono da sua mãe. Ela o amarrou no seu braço, no bosque.',
@@ -35,10 +34,14 @@ export interface Carried {
   id: ItemId;
   count: number;
 }
-/** o que está na sacola agora: tudo vem da história e das missões, sem nada a mais para salvar */
-export function carried({ quest, tasks }: Pick<GameState, 'quest' | 'tasks'>): Carried[] {
+/** o que está na sacola agora: as armas e o que vem da história e das missões */
+export function carried({
+  quest,
+  tasks,
+  weapons,
+}: Pick<GameState, 'quest' | 'tasks' | 'weapons'>): Carried[] {
   const all: Carried[] = [
-    { id: 'katana', count: since(quest, 'blade') ? 1 : 0 },
+    ...arsenal({ quest, weapons }).map((id) => ({ id, count: 1 })),
     { id: 'cloth', count: quest === 'flee' || radiant(quest) ? 1 : 0 },
     { id: 'rice', count: quest === 'carry' ? 1 : 0 },
     { id: 'hammer', count: tasks.hammers ?? 0 },

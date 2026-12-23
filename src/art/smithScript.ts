@@ -93,6 +93,7 @@ export const SMITH_TALK = {
     { quem: 'heroi', fala: 'Uma katana! Ela é... curtinha.' },
     { quem: 'smith', fala: 'Era para ser comprida. Eu medi errado. Depois, cortei errado.' },
     { quem: 'smith', fala: 'Dois erros, e ela ficou perfeita: leve, rápida e do tamanho certo para caçar.' },
+    { quem: 'smith', fala: 'Dei a ela o nome de Acaso. Combina com nós dois.' },
     {
       quem: 'smith',
       fala: 'A chefe dos caçadores está sem gente. É um bom trabalho para quem quer ficar forte.',
@@ -113,6 +114,10 @@ export const SMITH_TALK = {
   lembrete: [{ quem: 'smith', fala: 'Corte, corte e soco com a luz, sem parar. Três vezes nos troncos!' }],
   aprovado: [
     { quem: 'smith', fala: 'Que beleza! A lâmina abre o caminho e a luz termina o serviço!' },
+    {
+      quem: 'smith',
+      fala: 'E tem mais: segure o ataque até a lâmina brilhar e depois solte. Mas não aponte para mim!',
+    },
     {
       quem: 'smith',
       fala: 'Agora fale com a chefe dos caçadores. Ela fica perto do portão da montanha, ao norte.',
@@ -284,6 +289,15 @@ export const SMITH_TALK = {
       fala: 'Essa katana curta é do desastrado? Olha só... É a única que ele fez sem querer e ficou boa.',
     },
   ],
+  /** a loja: na primeira vez, com só uma arma nova na bolsa e com as duas */
+  loja: [
+    { quem: 'trader', fala: 'Agora você caça, é? Então pode olhar o que eu escondo dos curiosos.' },
+    { quem: 'trader', fala: 'São duas armas com história. E história custa moedas.' },
+  ],
+  lojaVolta: [{ quem: 'trader', fala: 'Voltou! Pode olhar à vontade. Só não corte a barraca.' }],
+  lojaVazia: [
+    { quem: 'trader', fala: 'Você levou as duas! Cuide bem delas. Elas já cuidaram de muita gente.' },
+  ],
   vendedoraCedo: [{ quem: 'trader', fala: 'Volte sempre! E se achar um martelo voando, já sabe de quem é.' }],
 
   portao: [
@@ -294,43 +308,50 @@ export const SMITH_TALK = {
   minaFim: [{ quem: 'heroi', fala: 'Acabou. O mineiro pode voltar a trabalhar.' }],
 } satisfies Record<string, SceneSpeech[]>;
 
-/** AS MISSÕES SECUNDÁRIAS: o que fazer, com quem falar no fim, quantas partes e a experiência ganha */
-export const TASKS: Record<TaskId, { name: string; todo: string; back: string; total: number; xp: number }> =
-  {
-    cat: {
-      name: 'O gato na pedra',
-      todo: 'Salve o gato na pedra alta',
-      back: 'Leve o gato para a menina',
-      total: 1,
-      xp: 40,
-    },
-    hammers: {
-      name: 'Martelos voadores',
-      todo: 'Ache os martelos do ferreiro',
-      back: 'Devolva os martelos ao ferreiro',
-      total: 4,
-      xp: 60,
-    },
-    herbs: {
-      name: 'Flor-da-neve',
-      todo: 'Colha flores-da-neve na montanha',
-      back: 'Leve as flores para a curandeira',
-      total: 3,
-      xp: 60,
-    },
-    beasts: {
-      name: 'Sombras na mina',
-      todo: 'Derrote as criaturas perto da mina',
-      back: 'Conte ao mineiro que acabou',
-      total: 6,
-      xp: 80,
-    },
-    bounty: {
-      name: 'Caçada',
-      todo: 'Cace javalis na montanha',
-      back: 'Fale com a chefe dos caçadores',
-      total: 4,
-      xp: 30,
-    },
-  };
+/** AS MISSÕES SECUNDÁRIAS: o que fazer, com quem falar no fim, quantas partes, a experiência e as moedas ganhas */
+export const TASKS: Record<
+  TaskId,
+  { name: string; todo: string; back: string; total: number; xp: number; coins: number }
+> = {
+  cat: {
+    name: 'O gato na pedra',
+    todo: 'Salve o gato na pedra alta',
+    back: 'Leve o gato para a menina',
+    total: 1,
+    xp: 40,
+    coins: 30,
+  },
+  hammers: {
+    name: 'Martelos voadores',
+    todo: 'Ache os martelos do ferreiro',
+    back: 'Devolva os martelos ao ferreiro',
+    total: 4,
+    xp: 60,
+    coins: 50,
+  },
+  herbs: {
+    name: 'Flor-da-neve',
+    todo: 'Colha flores-da-neve na montanha',
+    back: 'Leve as flores para a curandeira',
+    total: 3,
+    xp: 60,
+    coins: 50,
+  },
+  beasts: {
+    name: 'Sombras na mina',
+    todo: 'Derrote as criaturas perto da mina',
+    back: 'Conte ao mineiro que acabou',
+    total: 6,
+    xp: 80,
+    coins: 80,
+  },
+  bounty: {
+    name: 'Caçada',
+    todo: 'Cace javalis na montanha',
+    back: 'Fale com a chefe dos caçadores',
+    total: 4,
+    xp: 30,
+    coins: 40,
+  },
+};
 export const TASK_DONE = 'Missão cumprida';

@@ -198,7 +198,10 @@ export abstract class HighScene extends StageScene {
   protected deliver(id: TaskId): void {
     const xp = tasks.finish(id);
     audio.success();
-    this.tell(`${TASK_DONE}: ${TASKS[id].name}${xp ? ` (+${xp} de experiência)` : ''}`);
+    audio.coin();
+    this.tell(
+      `${TASK_DONE}: ${TASKS[id].name} (+${TASKS[id].coins} moedas${xp ? `, +${xp} de experiência` : ''})`,
+    );
     this.store();
   }
   protected met(key: string): boolean {

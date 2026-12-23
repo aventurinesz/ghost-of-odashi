@@ -1,5 +1,7 @@
 import { TAU, abs, cos, ctxOf, floor, max, sheet, sin, type Ctx } from '../art/util';
-import { PALM, blade, crescent, cutAt, grip, sheath, slashes } from './blade';
+import type { WeaponId } from '../art/arsenal';
+import { PALM, VOLCANO, WHIRL, hold, overhead, second, swingAt, twoHands, whirlAt, wielded } from './moves';
+import { stowed, trail, whirl, wield } from './weapons';
 import { R, shadow } from './draw';
 import { sack } from './rice';
 
@@ -432,11 +434,11 @@ export interface Pose {
   falling?: boolean;
   /** no salto duplo: o braço de luz empurra para baixo */
   lifting?: boolean;
-  /** com a katana curta na cintura */
-  armed?: boolean;
+  /** a arma que carrega */
+  weapon?: WeaponId | undefined;
   /** joelhos absorvendo a queda, de 1 a 0 */
   land?: number;
-  /** soco: qual da sequência (0, 1, 2) ou qual ataque forte (3 a 6), corte da katana (7, 8) ou soco de luz (9), e o momento dele, de 0 a 1 */
+  /** soco: qual da sequência (0, 1, 2) ou qual ataque forte (3 a 6), soco de luz (9) ou golpe de arma, como em moves.ts, e o momento dele, de 0 a 1 */
   /** tilt: inclinação do golpe, em passos de 22,5 graus; de lado, positiva para baixo; de frente ou de costas, para a direita */
   punch?: { n: number; k: number; tilt?: number } | undefined;
   /** rolamento, de 0 (começo) a 1 (de pé outra vez) */
@@ -528,7 +530,7 @@ interface Frame {
   cook: number;
   /** 0 no chão, 1 subindo, 2 caindo, 3 empurrado pela onda do braço de luz */
   air: number;
-  /** golpe da sequência (0, 1 ou 2), ataque forte (3 soco, 4 chute frontal, 5 chute giratório, 6 martelo), katana (7, 8), soco de luz (9) ou nenhum (-1) */
+  /** golpe da sequência (0, 1 ou 2), ataque forte (3 soco, 4 chute frontal, 5 chute giratório, 6 martelo), soco de luz (9), golpe de arma (moves.ts) ou nenhum (-1) */
   blow: number;
   /** inclinação do golpe, como em Pose */
   tilt: number;
@@ -957,8 +959,9 @@ function build(who: Who, o: Frame): Sprite {
   };
   const kicks = o.blow === 4 || o.blow === 5,
     slant = o.tilt * STEP * (side === 'down' ? -1 : 1),
-    cuts = slashes(o.blow),
-    /* qual braço bate: na katana, o de carne; no soco de luz, o de luz; nos outros, conforme o golpe */
+    cuts = !!wielded(o.blow),
+    pair = twoHands(o.blow),
+    /* qual braço bate: com uma arma, o de carne, e o outro só ajuda a segurar as grandes; no soco de luz, o de luz; nos outros, conforme o golpe */
     far = o.gone ? o.gone < 0 : cuts ? o.light < 0 : o.blow === PALM ? o.light > 0 : o.blow === 1;
   let x = ctxOf(c);
   const { E, P, D, limb } = brush(() => x, C);
@@ -1216,11 +1219,12 @@ function build(who: Who, o: Frame): Sprite {
         sh + 2 + sin(a) * (a < 0 ? 19 : 15),
       ];
     }
-    if (!hits) return [1.4, sh + 8, 5.4, sh + 4.6];
-    if (cuts) {
-      const [gx, gy] = grip('side', o.blow, o.reach, slant);
+    if (cuts && (hits || pair)) {
+      const h = hold('side', o.blow, o.reach, slant),
+        [gx, gy] = hits ? [h.x, h.y] : second('side', o.blow, o.reach, slant);
       return [gx * 0.45 - 1.4, sh + 4.6 + gy * 0.45, gx, sh + gy];
     }
+    if (!hits) return [1.4, sh + 8, 5.4, sh + 4.6];
     /* no chute, o braço vai para trás e equilibra o corpo */
     if (kicks) return [-5, sh + 6.4, -8 - max(0, o.reach) * 2, sh + 9 - max(0, o.reach) * 3];
     const e = o.reach,
@@ -1362,8 +1366,9 @@ function build(who: Who, o: Frame): Sprite {
           hits = !kicks && s > 0 === right,
           e = hits ? o.reach : 0,
           up = o.blow === 2;
-        if (cuts && hits) {
-          const [gx, gy] = grip(side, o.blow, o.reach, slant);
+        if (cuts && (hits || pair)) {
+          const h = hold(side, o.blow, o.reach, slant),
+            [gx, gy] = hits ? [h.x, h.y] : second(side, o.blow, o.reach, slant);
           arm(s * 6, sh + 2.4, s * 4.6 + gx * 0.45, sh + 4 + gy * 0.4, gx, sh + gy, s < 0);
           continue;
         }
@@ -1884,7 +1889,12 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       land = 0,
       punch,
     } = o,
-    facing = punch?.n === 5 ? spun(ahead, punch.k) : ahead,
+    facing =
+      punch?.n === 5
+        ? spun(ahead, punch.k)
+        : punch?.n === WHIRL
+          ? AROUND[(AROUND.indexOf(ahead) + floor((whirlAt(punch.k) / TAU) * 4)) % 4]!
+          : ahead,
     side = facing === 'left' || facing === 'right' ? 'side' : facing,
     gone = o.maimed ? goneAt(facing) : 0,
     light = o.radiant ? goneAt(facing) : 0,
@@ -1898,11 +1908,16 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     air = z > 0.5 ? (o.lifting ? 3 : o.falling ? 2 : 1) : 0,
     /* parado e batendo, um pé vai à frente para dar firmeza */
     heavy = !!punch && punch.n >= 3 && punch.n < 7,
-    cut = !!punch && slashes(punch.n),
+    cut = !!punch && !!wielded(punch.n),
     kick = punch?.n === 4 || punch?.n === 5,
     /* no martelo, um pulinho enquanto as mãos sobem */
     hop =
-      punch?.n === 6 && punch.k > 0.14 && punch.k < 0.46 ? 7 * sin(((punch.k - 0.14) / 0.32) * Math.PI) : 0,
+      punch?.n === 6 && punch.k > 0.14 && punch.k < 0.46
+        ? 7 * sin(((punch.k - 0.14) / 0.32) * Math.PI)
+        : /* no Vulcão, um salto de verdade antes da pancada */
+          punch?.n === VOLCANO && punch.k > 0.02 && punch.k < 0.32
+          ? 15 * sin(((punch.k - 0.02) / 0.3) * Math.PI)
+          : 0,
     stance = !!punch && (!moving || heavy) && !air,
     going = moving && !stance,
     amp = stance ? (heavy && punch.k > HEAVY ? 1 : 0.6) : moving ? max(1, Math.round(pace * 5)) / 5 : 1,
@@ -1925,7 +1940,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       air,
       blow: punch ? punch.n : -1,
       tilt: hit > 0 || cut ? tilt : 0,
-      reach: Math.round((cut ? cutAt(punch.k) : max(heavy ? -1 : 0, hit)) * 6) / 6,
+      reach: cut ? swingAt(punch.n, punch.k) : Math.round(max(heavy ? -1 : 0, hit) * 6) / 6,
       shut: !!o.asleep || beatOf % 3.7 < 0.13,
       low,
       talk: !!o.talking,
@@ -1968,28 +1983,36 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     return;
   }
   const swordAt = (draw: (hip: number, sh: number) => void) => {
-    if (!o.armed) return;
     x.save();
     x.translate(q(lean), q(rise));
     draw(-(2 + LOOKS[who].legs), -(14 + LOOKS[who].legs));
     x.restore();
   };
-  /* olhando para a direita, a bainha fica do lado de lá do corpo; de costas, a lâmina passa na frente dele */
-  if (facing === 'right') swordAt((hip) => sheath(x, side, hip, cut));
-  if (cut && side === 'up') swordAt((_, sh) => blade(x, side, sh, punch.n, punch.k, slant));
+  const { weapon } = o,
+    spinning = punch?.n === WHIRL,
+    /* por sobre a cabeça, a arma passa na frente do próprio rastro */
+    over = cut && !spinning && overhead(side, punch.n),
+    streak = () => cut && swordAt((_, sh) => trail(x, side, sh, punch.n, punch.k, slant)),
+    keep = () => weapon && swordAt((hip, sh) => stowed(x, weapon, side, sh, hip, cut));
+  /* a bainha fica do lado de lá do corpo, olhando para a direita; as armas grandes, sempre atrás dele */
+  if (weapon === 'katana' ? facing === 'right' : side !== 'up') keep();
+  if (over && side === 'up') streak();
+  if (cut && !spinning && side === 'up') swordAt((_, sh) => wield(x, side, sh, punch.n, punch.k, slant));
+  if (spinning) swordAt((_, sh) => whirl(x, sh, punch.k, false));
   x.drawImage(s.legs, -CX, -FOOT);
-  if (side === 'down') swordAt((hip) => sheath(x, side, hip, cut));
+  if (weapon === 'katana' && side === 'down') keep();
   const load = (w: number, h: number, a: number) =>
     sack(x, q(lean) + a, q(rise) - LOOKS[who].legs - (side === 'up' ? 1 : 8), w, h);
   /* a sacola fica atrás do corpo; de costas, na frente dele */
   if (o.sack && side !== 'up') load(side === 'side' ? 15 : 24, 20, side === 'side' ? -8 : 0);
   x.drawImage(s.top, q(lean) - CX, q(rise) - FOOT);
-  if (facing === 'left' || side === 'up') swordAt((hip) => sheath(x, side, hip, cut));
-  if (cut)
-    swordAt((_, sh) => {
-      if (side !== 'up') blade(x, side, sh, punch.n, punch.k, slant);
-      crescent(x, side, sh, punch.n, punch.k, slant);
-    });
+  if (side === 'up' || (weapon === 'katana' && facing === 'left')) keep();
+  if (spinning) swordAt((_, sh) => whirl(x, sh, punch.k, true));
+  else if (cut) {
+    if (over && side === 'down') streak();
+    if (side !== 'up') swordAt((_, sh) => wield(x, side, sh, punch.n, punch.k, slant));
+    if (!over) streak();
+  }
   if (o.sack && side === 'up') load(19, 17, 0);
   else if (o.sack) {
     /* corda que a prende, atravessada no peito */

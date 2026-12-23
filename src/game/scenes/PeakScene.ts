@@ -1,3 +1,4 @@
+import { PAY } from '../../art/arsenal';
 import { PEAK_NAME, SMITH_TALK, TASKS } from '../../art/smithScript';
 import { audio } from '../../audio/AudioDirector';
 import { snowFlower } from '../../pixel/highland';
@@ -20,6 +21,7 @@ import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
 import { Boars } from '../boars';
 import type { Spot } from '../blows';
+import { Coins } from '../coins';
 import { Horde } from '../horde';
 import { wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
@@ -43,6 +45,7 @@ export class PeakScene extends HighScene {
   protected readonly place = 'peak';
   private boars!: Boars;
   private horde!: Horde;
+  private coins = new Coins();
   /** as criaturas já saíram do chão, e quantas já surgiram e já contaram como derrotadas */
   private ambush = false;
   private risen = 0;
@@ -58,9 +61,13 @@ export class PeakScene extends HighScene {
     this.boars = new Boars(
       BOAR_SPOTS,
       (x, y) => footing(PEAK_LAND, x, y).lv === 0 && open(x, y),
-      () => this.hunted(),
+      (at) => {
+        this.coins.drop(at, PAY.boar);
+        this.hunted();
+      },
     );
-    this.horde = new Horde(open);
+    this.horde = new Horde(open, (f) => this.coins.drop(f, PAY[f.kind]));
+    this.coins = new Coins();
     this.calmDown();
     const { x, y } = at ?? PEAK_START;
     this.enter(x, y, 'up');
@@ -190,8 +197,9 @@ export class PeakScene extends HighScene {
   }
 
   protected override live(dt: number): void {
-    const { player } = this,
-      safe = player.rolling || player.tier > 0 || player.pain > 0 || this.staged,
+    const { player } = this;
+    if (!player.lying) this.coins.update(dt, player.body);
+    const safe = player.rolling || player.tier > 0 || player.pain > 0 || this.staged,
       wound = (n: number, from: Spot) => this.wound(n, from);
     /* durante um roteiro, ninguém ataca */
     if (this.staged && !player.lying) return;
@@ -202,7 +210,7 @@ export class PeakScene extends HighScene {
   }
 
   protected draw(): void {
-    const { t, boars, horde } = this;
+    const { t, boars, horde, coins } = this;
     this.scenery(
       {
         map: peakMap(),
@@ -215,9 +223,10 @@ export class PeakScene extends HighScene {
           peakAir(x, t);
           boars.over(x);
           horde.over(x);
+          coins.over(x);
         },
       },
-      [...boars.props(), ...horde.props()],
+      [...boars.props(), ...horde.props(), ...coins.props()],
     );
   }
 }

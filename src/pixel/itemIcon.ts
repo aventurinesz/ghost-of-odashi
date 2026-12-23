@@ -1,35 +1,14 @@
+import { WEAPON_IDS, type WeaponId } from '../art/arsenal';
 import type { ItemId } from '../art/bag';
 import { cl, sin, type Ctx } from '../art/util';
 import { INK, R, form, type Tones } from './draw';
 import { kitten, lostHammer } from './highland';
 import { sack } from './rice';
+import { emblem } from './weapons';
 
 /** DESENHOS DO INVENTÁRIO: 32 por 32 pontos cada um. */
 export const ITEM = 32;
 const LINEN: Tones = ['#5a4a42', '#8a7663', '#b8a488', '#dccbaa', '#f3e8cd'];
-
-/** a katana curta, na diagonal, com a lâmina para cima */
-function katana(x: Ctx): void {
-  const at = (r: number, o: number): [number, number] => {
-      /* r anda do cabo à ponta; a lâmina é levemente curva */
-      const bend = r > 8 ? sin(((r - 8) / 25) * Math.PI) * 1.6 : 0;
-      return [4 + r * 0.74 - (o + bend) * 0.68, 27 - r * 0.74 - (o + bend) * 0.68];
-    },
-    dot = (c: string, r: number, o: number, s: number) => {
-      const [a, b] = at(r, o);
-      R(x, c, Math.round(a), Math.round(b), s, s);
-    };
-  for (let r = 0; r <= 32; r += 0.5) dot(INK, r, 0.8, r > 30 ? 2 : r > 8 ? 4 : 5);
-  for (let r = 0.8; r < 8; r += 0.5) dot(floor2(r) ? '#7a2a2c' : '#d9c49a', r, 0.2, 3);
-  for (let r = 9; r <= 31; r += 0.5) {
-    dot('#7f93a6', r, -0.2, 2);
-    dot('#dfe9f1', r, 0.8, r > 29 ? 1 : 2);
-  }
-  for (const r of [13, 19, 25]) dot('#ffffff', r, 1.2, 1);
-  for (let o = -4; o <= 4; o += 0.5) dot(INK, 8, o + 0.7, 3);
-  for (let o = -3; o <= 3; o += 0.5) dot(o > 1 ? '#f0d080' : '#c08a38', 8, o, 2);
-}
-const floor2 = (r: number): boolean => Math.floor(r) % 2 === 0;
 
 /** o pano da mãe: dobrado em quatro, com uma ponta caída por cima */
 function cloth(x: Ctx): void {
@@ -83,7 +62,7 @@ function flower(x: Ctx): void {
 
 export function paintItem(x: Ctx, id: ItemId): void {
   x.clearRect(0, 0, ITEM, ITEM);
-  if (id === 'katana') katana(x);
+  if (WEAPON_IDS.includes(id as WeaponId)) emblem(x, id as WeaponId, ITEM);
   else if (id === 'cloth') cloth(x);
   else if (id === 'herb') flower(x);
   else if (id === 'rice') sack(x, 15, 18, 20, 20);

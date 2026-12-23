@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
+import { WEAPONS } from '../art/arsenal';
+import { audio } from '../audio/AudioDirector';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
 import { armed, game, trained } from '../state/game';
+import { arsenal, swap } from '../state/purse';
+import { saveNow } from '../state/save';
 import { cheapest, stats } from '../state/stats';
 import { BagPanel } from './BagPanel';
 import { Controls } from './Controls';
 import { Glyph } from './Glyph';
 import { Goal } from './Goal';
+import { ItemIcon } from './ItemIcon';
 import { PauseMenu } from './PauseMenu';
+import { ShopPanel } from './ShopPanel';
 import { StatsPanel } from './StatsPanel';
 import { Talk } from './Talk';
 import { Vitals } from './Vitals';
@@ -33,25 +39,35 @@ const ACT_KEYS: Record<string, Act | undefined> = {
   e: 'talk',
   enter: 'talk',
 };
+type Sheet = 'stats' | 'bag' | 'shop';
 const ACTS: [Act, string][] = [
   ['strong', 'Forte'],
   ['jump', 'Salto'],
   ['dodge', 'Esquiva'],
   ['punch', 'Soco'],
 ];
+/** a próxima arma vai para a mão */
+function change(): void {
+  if (!swap()) return;
+  audio.slice(true);
+  saveNow();
+}
+
 /** Falas, dica de controles e botões de andar para telas de toque. */
 export function HomeScreen({ director }: { director: Director }) {
-  const { talk, free, near, paused, quest, captionOn } = game.use(),
+  const state = game.use(),
+    { talk, free, near, paused, quest, captionOn, shop, weapon } = state,
+    many = arsenal(state).length > 1,
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
   /* atributos e inventário usam a pausa: o jogo fica parado atrás deles */
-  const [sheet, setSheet] = useState<'stats' | 'bag'>();
+  const [sheet, setSheet] = useState<Sheet>();
   const learning = quest === 'lesson' || quest === 'train' || trained(quest),
     s = stats.use(),
     ready = s.xp >= (cheapest(s) ?? Infinity);
   const openSheet = useCallback(
-    (which: 'stats' | 'bag') => {
+    (which: Sheet) => {
       setSheet(which);
       director.pauseGame(true);
     },
@@ -59,8 +75,13 @@ export function HomeScreen({ director }: { director: Director }) {
   );
   const closeSheet = useCallback(() => {
     setSheet(undefined);
+    game.set({ shop: false });
     director.pauseGame(false);
   }, [director]);
+  /* a vendedora abriu a barraca */
+  useEffect(() => {
+    if (shop && playing) openSheet('shop');
+  }, [shop, playing, openSheet]);
 
   useEffect(() => {
     if (!playing) return;
@@ -69,6 +90,7 @@ export function HomeScreen({ director }: { director: Director }) {
       const letter = e.key.toLowerCase();
       if (letter === 'c' && learning) openSheet('stats');
       if (letter === 'i') openSheet('bag');
+      if (letter === 'q') change();
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -80,7 +102,9 @@ export function HomeScreen({ director }: { director: Director }) {
       const act = ACT_KEYS[e.key.toLowerCase()];
       if (act && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        if (!e.repeat) walk.ask(act);
+        if (e.repeat) return;
+        walk.ask(act);
+        if (act === 'punch') walk.grasp();
         return;
       }
       const way = KEYS[e.key.toLowerCase()];
@@ -91,6 +115,7 @@ export function HomeScreen({ director }: { director: Director }) {
     };
     const up = (e: KeyboardEvent) => {
       const way = KEYS[e.key.toLowerCase()];
+      if (ACT_KEYS[e.key.toLowerCase()] === 'punch') walk.loose();
       if (way) walk.release(way);
     };
     /* mouse, fora dos botões da tela: esquerdo dá um soco, direito dá o ataque forte, na direção do ponteiro */
@@ -99,13 +124,22 @@ export function HomeScreen({ director }: { director: Director }) {
     const click = (e: MouseEvent) => {
       if (touch || (e.target as Element).closest('button')) return;
       const spot = { x: e.clientX, y: e.clientY };
-      if (e.button === 0) walk.ask('punch', spot);
+      if (e.button === 0) {
+        walk.ask('punch', spot);
+        walk.grasp(spot);
+      }
       if (e.button === 2) walk.ask('strong', spot);
     };
+    const move = (e: MouseEvent) => walk.point({ x: e.clientX, y: e.clientY }),
+      release = (e: MouseEvent) => {
+        if (!touch && e.button === 0) walk.loose();
+      };
     /* sem o menu do navegador, que apareceria por cima do jogo */
     const menu = (e: MouseEvent) => e.preventDefault();
     window.addEventListener('pointerdown', pointer);
     window.addEventListener('mousedown', click);
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', release);
     window.addEventListener('contextmenu', menu);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -114,6 +148,8 @@ export function HomeScreen({ director }: { director: Director }) {
       walk.clear();
       window.removeEventListener('pointerdown', pointer);
       window.removeEventListener('mousedown', click);
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', release);
       window.removeEventListener('contextmenu', menu);
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
@@ -151,10 +187,15 @@ export function HomeScreen({ director }: { director: Director }) {
               <button
                 key={act}
                 className={act}
-                onPointerDown={() => walk.ask(act)}
+                onPointerDown={() => {
+                  walk.ask(act);
+                  if (act === 'punch') walk.grasp();
+                }}
+                onPointerUp={() => act === 'punch' && walk.loose()}
+                onPointerCancel={() => act === 'punch' && walk.loose()}
                 onContextMenu={(e) => e.preventDefault()}
               >
-                {act === 'punch' && armed(quest) ? 'Katana' : label}
+                {act === 'punch' && armed(quest) ? WEAPONS[weapon].name : label}
               </button>
             ))}
           </div>
@@ -164,6 +205,8 @@ export function HomeScreen({ director }: { director: Director }) {
         <StatsPanel onClose={closeSheet} />
       ) : paused && sheet === 'bag' ? (
         <BagPanel onClose={closeSheet} />
+      ) : paused && sheet === 'shop' ? (
+        <ShopPanel onClose={closeSheet} />
       ) : paused ? (
         <PauseMenu director={director} />
       ) : (
@@ -178,6 +221,11 @@ export function HomeScreen({ director }: { director: Director }) {
           {playing && (
             <button title="Inventário (I)" aria-label="Inventário" onClick={() => openSheet('bag')}>
               <Glyph name="bag" />
+            </button>
+          )}
+          {playing && many && (
+            <button className="swap" title="Trocar de arma (Q)" aria-label="Trocar de arma" onClick={change}>
+              <ItemIcon id={weapon} />
             </button>
           )}
           {playing && learning && (

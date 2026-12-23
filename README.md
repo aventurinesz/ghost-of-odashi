@@ -45,7 +45,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/boars.ts` | Os javalis: vida, velocidade e dano |
 | `src/state/tasks.ts` | Quanto já se fez de cada missão secundária |
 | `src/pixel/forgetown.ts`, `peak.ts`, `den.ts` | Desenho da vila dos ferreiros, da montanha e da casa do ferreiro |
-| `src/pixel/highland.ts`, `boar.ts`, `blade.ts` | Neve, névoa, gatinho e martelos; javalis; katana, soco de luz e onda do salto |
+| `src/pixel/highland.ts`, `boar.ts` | Neve, névoa, gatinho e martelos; javalis |
 | `src/pixel/highfolk.ts`, `easel.ts` | Retratos dos moradores da montanha e as ferramentas de pintar retratos |
 | `src/pixel/beasts.ts` | Desenho das criaturas |
 | `src/pixel/ruin.ts`, `wrecks.ts` | Fogo, fumaça e o que o ataque destrói |
@@ -57,6 +57,9 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/art/trainingScript.ts` | Treino com o Ancião: falas, partes da aula e nomes dos atributos |
 | `src/state/stats.ts` | Atributos: experiência, preço e ganho de cada nível |
 | `src/ui/StatsPanel.tsx` | Tela de atributos |
+| `src/art/arsenal.ts` | As armas: nome, história, golpes e preço; e quanto cada inimigo rende em moedas |
+| `src/state/purse.ts`, `src/game/coins.ts` | A bolsa, a compra e a troca de armas; as moedas que saltam dos inimigos |
+| `src/pixel/weapons.ts`, `moves.ts`, `bursts.ts` | Desenho das armas, o movimento de cada golpe e os clarões |
 | `src/art/bag.ts` | Inventário: nomes, descrições e quando cada coisa aparece |
 | `src/ui/BagPanel.tsx`, `src/pixel/itemIcon.ts` | Tela do inventário e o desenho de cada coisa |
 | `src/ui/Vitals.tsx` | Medalhão do personagem e as barras de vida, estamina e experiência |

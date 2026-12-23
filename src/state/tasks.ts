@@ -1,5 +1,6 @@
 import { TASKS } from '../art/smithScript';
 import { game } from './game';
+import { earn } from './purse';
 import { learn } from './stats';
 
 /* MISSÕES SECUNDÁRIAS: quanto já se fez de cada uma. Os textos ficam em art/smithScript.ts. */
@@ -27,9 +28,10 @@ export const tasks = {
     put(id, n + 1);
     return n + 1 === TASKS[id].total;
   },
-  /** entrega a missão e devolve a experiência ganha */
+  /** entrega a missão, recebe as moedas e devolve a experiência ganha */
   finish: (id: TaskId): number => {
     put(id, DONE);
+    earn(TASKS[id].coins);
     return learn(TASKS[id].xp);
   },
 };

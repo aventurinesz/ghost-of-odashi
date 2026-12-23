@@ -61,11 +61,11 @@ export class Boars {
   private dust: { x: number; y: number; vx: number; t: number }[] = [];
   private count = 0;
 
-  /** fell: chamada quando um javali cai */
+  /** fell: chamada quando um javali cai, com o lugar */
   constructor(
     spots: readonly [number, number][],
     private readonly isFree: IsFree,
-    private readonly fell: () => void,
+    private readonly fell: (at: Spot) => void,
   ) {
     this.all = spots.map(([x, y], i) => ({
       home: { x, y },
@@ -120,7 +120,7 @@ export class Boars {
       if (b.hp <= 0) {
         this.turn(b, 'down');
         audio.boom(0.25);
-        this.fell();
+        this.fell(b);
       } else if (b.state !== 'dash' || s.strong || push >= 200) this.turn(b, 'hurt');
       this.tags.push({
         x: b.x,

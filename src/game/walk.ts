@@ -7,6 +7,8 @@ export type Act = 'dodge' | 'punch' | 'strong' | 'jump' | 'talk';
 /** ponto da janela para onde o mouse apontava */
 export type Spot = { x: number; y: number };
 /** instante do último pedido de cada ação e, se veio do mouse, para onde ele apontava */
+/** o botão de ataque está segurado? E, com o mouse, para onde ele aponta */
+let grip: { spot: Spot | undefined } | undefined;
 const asked = new Map<Act, { at: number; spot: Spot | undefined }>();
 
 export const walk = {
@@ -21,6 +23,16 @@ export const walk = {
   clear: () => {
     held.clear();
     asked.clear();
+    grip = undefined;
+  },
+  /** segura o ataque, move a mira enquanto segura e solta */
+  grasp: (spot?: Spot) => void (grip = { spot }),
+  point: (spot: Spot) => {
+    if (grip?.spot) grip.spot = spot;
+  },
+  loose: () => void (grip = undefined),
+  get grip(): { spot: Spot | undefined } | undefined {
+    return grip;
   },
   ask: (act: Act, spot?: Spot) => void asked.set(act, { at: performance.now(), spot }),
   /** há um pedido recente? Apertar um pouquinho antes da hora também vale */

@@ -1,4 +1,6 @@
+import type { WeaponId } from '../art/arsenal';
 import { QUESTS, game, type Hero, type Quest } from './game';
+import { readPurse } from './purse';
 import { improved, readStats, stats, type Stats } from './stats';
 import { readTasks, type Tasks } from './tasks';
 
@@ -14,6 +16,9 @@ export interface Save {
   /** quanto já se fez da missão principal, e as secundárias */
   count: number;
   tasks: Tasks;
+  coins: number;
+  weapons: WeaponId[];
+  weapon: WeaponId;
   stats: Stats;
   /** com quem já se conversou */
   met: string[];
@@ -43,7 +48,8 @@ export function readSave(): Save | undefined {
       !Number.isFinite(s.y)
     )
       return undefined;
-    const saved = readStats(s.stats);
+    const saved = readStats(s.stats),
+      tasks = readTasks(s.tasks);
     /* quem já tinha melhorado um atributo já cumpriu a missão do treino */
     if (s.quest === 'train' && improved(saved)) s.quest = 'free';
     /* a história já tinha sido contada e se saiu de casa: o ataque começa na vila */
@@ -54,7 +60,8 @@ export function readSave(): Save | undefined {
       reaped: s.reaped === 1 ? 1 : 0,
       lesson: s.lesson === 1 || s.lesson === 2 ? s.lesson : 0,
       count: Number.isInteger(s.count) ? Math.max(0, Math.min(3, s.count!)) : 0,
-      tasks: readTasks(s.tasks),
+      tasks,
+      ...readPurse(s, s.quest, tasks),
       stats: saved,
       met: Array.isArray(s.met) ? s.met.filter((m) => typeof m === 'string') : [],
       place: s.place,
@@ -72,7 +79,7 @@ let since = 0;
 
 /** guarda a história até aqui, no último lugar seguro por onde se passou */
 export function saveNow(): void {
-  const { hero, quest, reaped, lesson, count, tasks, met } = game.get();
+  const { hero, quest, reaped, lesson, count, tasks, coins, weapons, weapon, met } = game.get();
   if (!last || quest === 'none') return;
   try {
     localStorage.setItem(
@@ -84,6 +91,9 @@ export function saveNow(): void {
         lesson,
         count,
         tasks,
+        coins,
+        weapons,
+        weapon,
         met,
         stats: stats.get(),
         ...last,

@@ -28,6 +28,24 @@ const GLYPHS = {
     '..##.......##..',
     '...............',
   ],
+  /* moeda com um furo quadrado */
+  coin: [
+    '.....#####.....',
+    '...#########...',
+    '..###.....###..',
+    '.###.......###.',
+    '.##.........##.',
+    '##...#####...##',
+    '##...#...#...##',
+    '##...#...#...##',
+    '##...#...#...##',
+    '##...#####...##',
+    '.##.........##.',
+    '.###.......###.',
+    '..###.....###..',
+    '...#########...',
+    '.....#####.....',
+  ],
   /* sacola de pano amarrada */
   bag: [
     '...............',
@@ -61,7 +79,7 @@ const path = (rows: string[], from: number, to: number) =>
     )
     .join('');
 
-/** Desenho dourado dos botões redondos do canto: pausa, atributos e inventário. */
+/** Desenho dourado: os botões redondos do canto e a moeda. */
 export function Glyph({ name }: { name: keyof typeof GLYPHS }) {
   return (
     <svg className={`glyph ${name}`} viewBox="0 0 15 15" shapeRendering="crispEdges" aria-hidden="true">

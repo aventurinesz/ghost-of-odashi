@@ -987,7 +987,8 @@ button:hover > .glyph.level {
   gap: 4px 12px;
   align-content: start;
   align-items: baseline;
-  min-height: 92px;
+  /* altura da maior descrição, para a tela não pular ao passar de uma coisa para outra */
+  min-height: 236px;
   padding: 10px 14px;
   border: 2px solid #4a3d2a;
   background: #1b1620;
@@ -1009,6 +1010,189 @@ button:hover > .glyph.level {
   font-size: 20px;
   line-height: 1.15;
   text-align: left;
+}
+.bag-about button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 2px solid #96794a;
+  border-radius: 0;
+  background: #2c2229;
+  color: #f0cf8a;
+  font-size: 21px;
+  font-weight: 400;
+}
+.bag-about button:not(:disabled):hover,
+.bag-about button:focus-visible {
+  border-radius: 0;
+  outline: 0;
+  border-color: #f0cf8a;
+  background: #60201f;
+}
+.bag-about button:disabled {
+  border-color: transparent;
+  background: none;
+  color: #6cbcf0;
+  opacity: 1;
+}
+.bag-about small,
+.ware small {
+  grid-column: 1 / -1;
+  color: #a89a80;
+  font-size: 19px;
+  line-height: 1;
+}
+/* a arma em uso tem um ponto azul no canto */
+.slots i {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #0c0a0e;
+  background: #6cbcf0;
+}
+.moves {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  margin: 4px 0 0;
+  color: #cbbfa6;
+  font-size: 19px;
+  line-height: 1.15;
+  text-align: left;
+}
+.moves dt {
+  color: #f0cf8a;
+}
+.moves dd {
+  margin: 0;
+}
+/* ---- moedas ---- */
+.coins {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f0cf8a;
+  font-family: 'Jersey 15', 'Shippori Mincho', sans-serif;
+  font-size: 23px;
+  line-height: 1;
+  text-shadow:
+    2px 0 #0c0a0e,
+    -2px 0 #0c0a0e,
+    0 2px #0c0a0e,
+    0 -2px #0c0a0e;
+}
+.coins .glyph {
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 0 1px #0c0a0e) drop-shadow(0 0 1px #0c0a0e);
+}
+.bars .coins {
+  margin-left: 8px;
+}
+.pause .coins {
+  justify-content: center;
+  margin: -6px 0 -2px;
+  font-size: 27px;
+}
+.coins b {
+  font-weight: 400;
+  animation: coin-in 0.25s;
+}
+@keyframes coin-in {
+  40% {
+    color: #fff;
+    transform: translateY(-3px);
+  }
+}
+/* ---- loja ---- */
+.pause-box.shop {
+  gap: 14px;
+  width: min(760px, 100%);
+  margin: auto;
+}
+.wares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ware {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 4px 14px;
+  padding: 14px;
+  border: 2px solid #4a3d2a;
+  background: #1b1620;
+}
+.ware canvas {
+  grid-row: 1 / 3;
+  width: 80px;
+  height: 80px;
+  border: 2px solid #96794a;
+  background: repeating-linear-gradient(45deg, #2c2229 0 4px, #251c24 4px 8px);
+  image-rendering: pixelated;
+}
+.ware h3 {
+  align-self: end;
+  margin: 0;
+  color: #f0cf8a;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+}
+.ware small {
+  grid-column: 2;
+}
+.pause .ware p {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  color: #cbbfa6;
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: left;
+}
+.ware > button {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 2px solid #96794a;
+  border-radius: 0;
+  background: #2c2229;
+  color: #f4e6c8;
+  font-size: 24px;
+  font-weight: 400;
+}
+.ware > button .glyph {
+  width: 18px;
+  height: 18px;
+}
+.ware > button:not(:disabled):hover,
+.ware > button:focus-visible {
+  border-radius: 0;
+  outline: 0;
+  border-color: #f0cf8a;
+  background: #60201f;
+}
+.ware > button:disabled {
+  border-color: #3a3024;
+  background: #17121a;
+  color: #a89a80;
+  opacity: 1;
+}
+.tools .swap canvas {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
 }
 /* ---- atributos ---- */
 .pause-box.stats {
@@ -1256,8 +1440,15 @@ button:hover > .glyph.level {
   .goal p {
     font-size: 19px;
   }
-  .pause-box.stats {
+  .pause-box.stats,
+  .pause-box.shop {
     padding: 18px 14px 16px;
+  }
+  .wares {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coins {
+    font-size: 20px;
   }
   .stat {
     gap: 7px;

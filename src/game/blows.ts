@@ -1,7 +1,21 @@
 /*
  * OS GOLPES de quem joga. Mude aqui o tempo, o alcance e o dano de cada um.
  */
-import { CUT, CUT_BACK, PALM } from '../pixel/blade';
+import type { WeaponId } from '../art/arsenal';
+import {
+  BASH,
+  BASH_BACK,
+  CHOP,
+  CUT,
+  CUT_BACK,
+  MOON,
+  PALM,
+  SLAM,
+  SWEEP,
+  THRUST,
+  VOLCANO,
+  WHIRL,
+} from '../pixel/moves';
 import { worth } from '../state/stats';
 
 export interface Blow {
@@ -26,9 +40,25 @@ export interface Blow {
 /** os ataques fortes começam nesta posição da lista; os três primeiros são os socos da sequência */
 export const STRONG = 3;
 export const isStrong = (n: number): boolean => n >= STRONG && n < CUT;
-/** AS SEQUÊNCIAS: de mãos vazias e, depois de ganhar a katana, corte, corte e soco de luz */
+/** AS SEQUÊNCIAS: de mãos vazias e com cada arma */
 export const FISTS: readonly number[] = [0, 1, 2];
-export const SWORD: readonly number[] = [CUT, CUT_BACK, PALM];
+export const CHAINS: Record<WeaponId, readonly number[]> = {
+  katana: [CUT, CUT_BACK, PALM],
+  naginata: [THRUST, SWEEP, CHOP],
+  kanabo: [BASH, BASH_BACK, SLAM],
+};
+/** OS CARREGADOS: segurar o ataque por este tempo, em segundos, e soltar */
+export const CHARGE = 0.55;
+export const CHARGED: Record<WeaponId, number> = { katana: MOON, naginata: WHIRL, kanabo: VOLCANO };
+export const isCharged = (n: number): boolean => n === MOON || n === WHIRL || n === VOLCANO;
+/** a Nevasca bate a cada volta: em que partes do golpe */
+export const WHIRL_BEATS: readonly number[] = [0.1, 0.32, 0.54, 0.76];
+/** a Lua Azul voa: velocidade, em pontos por segundo, e por quanto tempo */
+export const MOON_SPEED = 330;
+export const MOON_LIFE = 0.5;
+/** o Vulcão abre rachaduras em linha: a que distâncias, e com que intervalo */
+export const CRACKS: readonly number[] = [40, 68, 96, 124];
+export const CRACK_GAP = 0.085;
 export const BLOWS: readonly Blow[] = [
   /* esquerda e direita: rápidos e baratos */
   {
@@ -171,7 +201,146 @@ export const BLOWS: readonly Blow[] = [
     stop: 0,
     shake: 0,
   },
+  /* Lua Azul, da katana: o corte de perto; a lua que voa está em MOON_HIT */
+  {
+    time: 0.46,
+    step: 190,
+    damage: 32,
+    reach: 46,
+    arc: 0,
+    all: true,
+    push: 200,
+    lift: 110,
+    stop: 0.08,
+    shake: 3,
+  },
+  /* naginata: estocada longa e reta, varrida larga e corte por cima */
+  {
+    time: 0.34,
+    step: 110,
+    damage: 12,
+    reach: 68,
+    arc: 0.82,
+    all: true,
+    push: 120,
+    lift: 60,
+    stop: 0.03,
+    shake: 0,
+  },
+  {
+    time: 0.38,
+    step: 50,
+    damage: 14,
+    reach: 62,
+    arc: -0.1,
+    all: true,
+    push: 150,
+    lift: 80,
+    stop: 0.035,
+    shake: 0,
+  },
+  {
+    time: 0.5,
+    step: 120,
+    damage: 24,
+    reach: 64,
+    arc: 0.45,
+    all: true,
+    push: 210,
+    lift: 130,
+    stop: 0.07,
+    shake: 2.5,
+  },
+  /* Nevasca: este dano a cada volta, em todos em volta */
+  {
+    time: 1,
+    step: 0,
+    damage: 15,
+    reach: 62,
+    arc: -1,
+    all: true,
+    push: 110,
+    lift: 60,
+    stop: 0.025,
+    shake: 1.5,
+  },
+  /* kanabo: duas pancadas pesadas e uma martelada que sacode o chão */
+  {
+    time: 0.5,
+    step: 90,
+    damage: 22,
+    reach: 46,
+    arc: 0.15,
+    all: true,
+    push: 230,
+    lift: 100,
+    stop: 0.07,
+    shake: 1.5,
+  },
+  {
+    time: 0.5,
+    step: 100,
+    damage: 24,
+    reach: 46,
+    arc: 0.15,
+    all: true,
+    push: 240,
+    lift: 110,
+    stop: 0.07,
+    shake: 1.5,
+  },
+  {
+    time: 0.7,
+    step: 130,
+    damage: 44,
+    reach: 52,
+    arc: 0.1,
+    all: true,
+    push: 170,
+    lift: 200,
+    stop: 0.12,
+    shake: 5,
+  },
+  /* Vulcão: a pancada; o fogo que corre pelo chão está em FIRE_HIT */
+  {
+    time: 0.85,
+    step: 150,
+    damage: 46,
+    reach: 54,
+    arc: 0,
+    all: true,
+    push: 200,
+    lift: 210,
+    stop: 0.12,
+    shake: 7,
+  },
 ];
+/** a lua que voa, em cada um por quem passa */
+export const MOON_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 26,
+  reach: 30,
+  arc: -0.9,
+  all: true,
+  push: 200,
+  lift: 100,
+  stop: 0.02,
+  shake: 0,
+};
+/** cada rachadura em fogo; ninguém é queimado duas vezes pelo mesmo golpe */
+export const FIRE_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 30,
+  reach: 30,
+  arc: -1,
+  all: true,
+  push: 150,
+  lift: 210,
+  stop: 0.02,
+  shake: 0,
+};
 
 /** BÔNUS: golpe no ar, golpe saindo do rolamento e ataque forte logo depois de acertar o terceiro soco */
 export const BOOST = { air: 1.25, rush: 1.3, finish: 1.25 };
@@ -188,6 +357,8 @@ export interface Swing {
   strong: boolean;
   /** multiplicador do dano; acima de 1 quando há bônus */
   boost: number;
+  /** quem este golpe já acertou e não acerta outra vez */
+  seen?: Set<object>;
 }
 export type Spot = { x: number; y: number };
 
@@ -199,14 +370,18 @@ export const lessonOf = ({ blow, boost }: Swing): number =>
   Math.max(1, Math.round((blow.damage * boost) / 8));
 
 /** quem o golpe alcança, do mais perto para o mais longe */
-export function caught<T extends Spot>(s: Swing, all: readonly T[]): T[] {
+export function caught<T extends Spot & object>(s: Swing, all: readonly T[]): T[] {
   const { reach, arc } = s.blow,
     far = (o: Spot) => Math.hypot(o.x - s.x, (o.y - 3 - s.y) * 1.1);
-  return all
+  const hit = all
     .filter((o) => {
       const d = far(o);
-      return d < reach && (d < 12 || ((o.x - s.x) * s.dx + (o.y - 3 - s.y) * s.dy) / d >= arc);
+      return (
+        !s.seen?.has(o) && d < reach && (d < 12 || ((o.x - s.x) * s.dx + (o.y - 3 - s.y) * s.dy) / d >= arc)
+      );
     })
     .sort((a, b) => far(a) - far(b))
     .slice(0, s.blow.all ? undefined : 1);
+  hit.forEach((o) => s.seen?.add(o));
+  return hit;
 }

@@ -1,4 +1,5 @@
 import { armed, game, radiant } from '../state/game';
+import { arsenal } from '../state/purse';
 
 const CONTROLS: [string, string][] = [
   ['Setas ou W A S D', 'andar'],
@@ -12,17 +13,22 @@ const CONTROLS: [string, string][] = [
   ['Esc', 'pausa'],
 ];
 
+/** só depois de comprar uma arma */
+const SWAP: [string, string] = ['Q', 'trocar de arma'];
+
 /** Lista das teclas, na dica do começo. */
 export function Controls() {
-  const { quest } = game.use(),
+  const state = game.use(),
+    { quest } = state,
+    many = arsenal(state).length > 1,
     /* o que se aprende na história muda o que as teclas fazem */
     now: Record<string, string> = {
       ...(radiant(quest) && { salto: 'salto; no ar, de novo: salto duplo' }),
-      ...(armed(quest) && { soco: 'katana e soco de luz' }),
+      ...(armed(quest) && { soco: 'arma; segure e solte: golpe carregado' }),
     };
   return (
     <ul className="keys">
-      {CONTROLS.map(([key, what]) => (
+      {[...CONTROLS.slice(0, 4), ...(many ? [SWAP] : []), ...CONTROLS.slice(4)].map(([key, what]) => (
         <li key={key}>
           <b>{key}</b> {now[what] ?? what}
         </li>

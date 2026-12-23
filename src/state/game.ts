@@ -1,3 +1,4 @@
+import type { WeaponId } from '../art/arsenal';
 import { createStore } from './createStore';
 import type { Face } from '../pixel/portrait';
 import type { Save } from './save';
@@ -73,6 +74,13 @@ export interface GameState {
   count: number;
   /** as missões secundárias */
   tasks: Tasks;
+  /** moedas na bolsa */
+  coins: number;
+  /** as armas compradas, e a que está em uso */
+  weapons: WeaponId[];
+  weapon: WeaponId;
+  /** a loja da vendedora está aberta */
+  shop: boolean;
   /** já é noite? Ela chega quando o Ancião volta à praça */
   night: boolean;
   /** com quem já se conversou */
@@ -98,6 +106,10 @@ export const game = createStore<GameState>({
   lesson: 0,
   count: 0,
   tasks: {},
+  coins: 0,
+  weapons: [],
+  weapon: 'katana',
+  shop: false,
   night: false,
   met: [],
   resume: undefined,

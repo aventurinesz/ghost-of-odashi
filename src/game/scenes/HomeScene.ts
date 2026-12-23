@@ -132,6 +132,7 @@ export class HomeScene extends StageScene {
     if (back && game.get().night && game.get().quest === 'free') game.set({ quest: 'return' });
     if (back) return;
     game.set({ quest: 'none', reaped: 0, lesson: 0, count: 0, tasks: {}, night: false, met: [] });
+    game.set({ coins: 0, weapons: [], weapon: 'katana', shop: false });
     stats.set(BEGINNER);
     refill();
   }

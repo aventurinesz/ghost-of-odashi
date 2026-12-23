@@ -55,10 +55,12 @@ export class TitleScene extends StageScene {
       this.leaving = Math.max(0, this.leaving) + dt;
       if (resume && this.leaving >= LEAVE && warm(30)) {
         /* abre o jogo salvo no lugar em que ele parou */
-        const { hero, quest, reaped, lesson, count, tasks, met, place, x, y } = resume;
+        const { hero, quest, reaped, lesson, count, tasks, coins, weapons, weapon, met, place, x, y } =
+          resume;
         audio.loop('home');
         game.set({ mode: 'home', leaving: false, titleReady: false, resume: undefined });
         game.set({ hero, quest, reaped, lesson, count, tasks, met, night: trained(quest) });
+        game.set({ coins, weapons, weapon, shop: false });
         stats.set(resume.stats);
         refill();
         this.scene.start(place, { back: true, at: { x, y } });

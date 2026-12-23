@@ -1,12 +1,33 @@
 import { H, W } from '../art/surface';
 import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
-import { CUT, CUT_BACK, PALM, WAVE, liftWave, palmBlast } from '../pixel/blade';
+import type { WeaponId } from '../art/arsenal';
+import { eruption, gather, impact, liftWave, moon, palmBlast, thump } from '../pixel/bursts';
 import { R, glow, type View } from '../pixel/draw';
+import { MOON, PALM, SLAM, SWEEP, VOLCANO, WAVE, WHIRL, wielded } from '../pixel/moves';
 import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
 import { armed, game, maimed, radiant } from '../state/game';
 import { breathe, spend, type COST } from '../state/vitals';
-import { BLOWS, BOOST, FISTS, STRONG, SWORD, isStrong, type Spot, type Swing } from './blows';
+import {
+  BLOWS,
+  BOOST,
+  CHAINS,
+  CHARGE,
+  CHARGED,
+  CRACKS,
+  CRACK_GAP,
+  FIRE_HIT,
+  FISTS,
+  MOON_HIT,
+  MOON_LIFE,
+  MOON_SPEED,
+  STRONG,
+  WHIRL_BEATS,
+  isCharged,
+  isStrong,
+  type Spot,
+  type Swing,
+} from './blows';
 import { walk, type Act } from './walk';
 import { look, steer, walker, type IsFree, type Walker } from './walker';
 
@@ -58,6 +79,25 @@ function pose(dx: number, dy: number): { facing: Facing; tilt: number } {
   return i < 8 ? { facing: 'down', tilt: 4 - i } : { facing: 'up', tilt: i - 12 };
 }
 
+/** o que um golpe carregado deixa solto no mundo: a lua que voa ou o fogo que corre pelo chão */
+interface Surge {
+  kind: 'moon' | 'fire';
+  /** de onde partiu */
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  /** segundos desde que se soltou */
+  t: number;
+  /** quantas rachaduras já se abriram, e até quantas podem se abrir */
+  open: number;
+  most: number;
+  boost: number;
+  seen: Set<object>;
+}
+/** quanto dura o fogo de cada rachadura */
+const FIRE_SHOWN = 0.6;
+
 interface Dodge {
   /** segundos desde o começo */
   t: number;
@@ -105,7 +145,12 @@ export class Player {
   /** quando o terceiro soco acertou, para o ataque forte que vier em seguida */
   private opened = -9;
   /** clarões de onde os golpes acertaram */
-  private sparks: (Spot & { at: number; strong: boolean })[] = [];
+  private sparks: (Spot & { at: number; strong: boolean; by: WeaponId | undefined; turn: number })[] = [];
+  /** segundos segurando o ataque; 0 quando não se está carregando */
+  private charge = 0;
+  private surges: Surge[] = [];
+  /** onde a martelada bateu no chão */
+  private quake: Spot & { at: number } = { x: 0, y: 0, at: -9 };
   /** o que a tela mostra, para saber para onde o mouse aponta */
   private shown = { ox: 0, oy: 0, scale: 1 };
   /** o que é duro o bastante para um golpe bater e soltar lascas */
@@ -124,7 +169,7 @@ export class Player {
   maimed = maimed(game.get().quest);
   /** com o braço esquerdo feito de luz */
   radiant = radiant(game.get().quest);
-  /** com a katana curta na cintura */
+  /** já tem uma arma */
   armed = armed(game.get().quest);
   /** com um pano enrolado no braço de luz */
   wrapped = false;
@@ -158,6 +203,11 @@ export class Player {
     Object.assign(this.cam, { x, y: y - 20, vx: 0, vy: 0 });
   }
 
+  /** a arma em uso */
+  get weapon(): WeaponId | undefined {
+    return this.armed ? game.get().weapon : undefined;
+  }
+
   /** rolando, nada o acerta */
   get rolling(): boolean {
     return !!this.dodge && this.dodge.t < DODGE_TIME;
@@ -171,14 +221,22 @@ export class Player {
   /** leva um golpe vindo de um lado e é empurrado para o outro */
   hit(dx: number, dy: number): void {
     this.pain = 0.75;
+    this.drop();
     this.body.vx += dx * 190;
     this.body.vy += dy * 150;
     this.jolt(4, 0.22);
     audio.wound();
   }
 
+  /** perde a força que estava juntando */
+  private drop(): void {
+    this.charge = 0;
+    walk.loose();
+  }
+
   /** desmaia: larga o que estava fazendo */
   faint(): void {
+    this.charge = 0;
     this.air = -1;
     this.dodge = undefined;
     this.trail = [];
@@ -229,7 +287,9 @@ export class Player {
     this.t += dt;
     const h = this.body,
       go = (x: number, y: number) => steer(h, x, y, dt, HERO_SPEED, HERO_PACE, this.isFree);
+    this.surging(dt, control);
     if (!control) {
+      this.charge = 0;
       const { facing } = h;
       this.landed += dt;
       this.blow.t += dt;
@@ -244,10 +304,15 @@ export class Player {
     const { x: dx, y: dy } = walk,
       n = Math.hypot(dx, dy) || 1,
       busy = this.hitting,
-      speed = HERO_SPEED * this.slow * (busy && this.air < 0 ? this.stride : 1),
+      speed = HERO_SPEED * this.slow * (busy && this.air < 0 ? this.stride : this.charge ? 0.5 : 1),
       { facing } = h;
     go((dx / n) * speed, (dy / n) * speed);
     this.treading();
+    if (this.charge && !busy && walk.grip?.spot) {
+      /* carregando com o mouse, olha para onde ele aponta */
+      h.facing = pose(...this.toward(walk.grip.spot)).facing;
+      h.turn = 0;
+    }
     if (busy) {
       /* não vira no meio do golpe */
       h.facing = facing;
@@ -288,6 +353,7 @@ export class Player {
 
   /** segundos desde o impacto do ataque forte; negativo quando não houve */
   private get since(): number {
+    if (this.blow.n === SLAM || this.blow.n === VOLCANO) return this.blow.t - BLOWS[this.blow.n]!.time * 0.34;
     return isStrong(this.blow.n) ? this.blow.t - strongAt(this.blow.n) : -1;
   }
 
@@ -324,7 +390,8 @@ export class Player {
 
   /** quanto do passo sobra durante um golpe no chão */
   private get stride(): number {
-    if (!isStrong(this.blow.n)) return 0.45;
+    if (this.blow.n === WHIRL) return 0.8;
+    if (!isStrong(this.blow.n)) return this.since > 0 ? 0.1 : 0.45;
     /* preparando, anda devagar; no impacto, finca os pés */
     return this.since < 0 ? 0.3 : this.since < 0.2 ? 0.05 : 0.45;
   }
@@ -345,11 +412,13 @@ export class Player {
 
   /** leva o corpo junto com o golpe, e mais um pouco se o alvo está logo adiante */
   private lunge(step: number): void {
-    const { dx, dy } = this.blow,
+    const { dx, dy, n } = this.blow,
       o = this.mark(dx, dy),
-      more = o ? cl((o.far - 24) * 10, 0, 280) : 0,
+      /* a lança bate de mais longe */
+      near = BLOWS[n]!.reach > 60 ? 42 : 24,
+      more = o ? cl((o.far - near) * 10, 0, 280) : 0,
       /* encostado no alvo, não há para onde ir */
-      v = o && o.far < 24 ? step * 0.3 : Math.max(step, more);
+      v = o && o.far < near ? step * 0.3 : Math.max(step, more);
     this.body.vx += dx * v;
     this.body.vy += dy * v;
   }
@@ -361,16 +430,9 @@ export class Player {
   }
 
   /** para onde o golpe vai: o ponteiro do mouse, as teclas de andar ou, parado, para onde se olha */
-  private aim(act: Act): [number, number] {
-    const spot = walk.spot(act),
-      { ox, oy, scale } = this.shown;
+  private aim(act: Act, spot = walk.spot(act)): [number, number] {
     let { x: dx, y: dy } = walk;
-    if (spot) {
-      /* mede a partir do meio do corpo */
-      const a = (spot.x / window.innerWidth) * (W / scale) + ox - this.body.x,
-        b = (spot.y / window.innerHeight) * (H / scale) + oy - (this.body.y - 18);
-      if (Math.hypot(a, b) > 6) [dx, dy] = [a, b];
-    }
+    if (spot) [dx, dy] = this.toward(spot);
     if (!dx && !dy) [dx, dy] = this.ahead();
     const n = Math.hypot(dx, dy);
     dx /= n;
@@ -378,6 +440,14 @@ export class Player {
     /* sem o mouse, o golpe se ajeita para o alvo mais próximo daquele lado */
     const o = spot ? undefined : this.mark(dx, dy);
     return o ? [o.dx, o.dy] : [dx, dy];
+  }
+
+  /** de quem joga até um ponto da janela, medido a partir do meio do corpo */
+  private toward(spot: Spot): [number, number] {
+    const { ox, oy, scale } = this.shown,
+      a = (spot.x / window.innerWidth) * (W / scale) + ox - this.body.x,
+      b = (spot.y / window.innerHeight) * (H / scale) + oy - (this.body.y - 18);
+    return Math.hypot(a, b) > 6 ? [a, b] : this.ahead();
   }
 
   /** som de cada passo: são dois por passada */
@@ -396,8 +466,7 @@ export class Player {
       spots = this.swat({ x, y, dx, dy, blow, strong, boost });
     if (spots.length) {
       this.blow.done = true;
-      for (const s of spots)
-        this.sparks.push({ x: s.x - dx * 5, y: s.y, at: this.t, strong: strong || boost > 1 });
+      this.flash(spots, dx, dy, strong || boost > 1, wielded(n));
       this.stop = blow.stop * (boost > 1 ? 1.3 : 1);
       if (n === 2 || n === PALM) this.opened = this.t;
       if (n === PALM) this.jolt(blow.shake, 0.2);
@@ -416,9 +485,95 @@ export class Player {
     audio.knock(strong);
   }
 
+  /** clarões onde o golpe pegou */
+  private flash(spots: Spot[], dx: number, dy: number, strong: boolean, by: WeaponId | undefined): void {
+    const turn = Math.atan2(dy, dx);
+    for (const s of spots)
+      this.sparks.push({ x: s.x - dx * 5, y: s.y, at: this.t, strong, by, turn: turn + Math.random() - 0.5 });
+  }
+
+  /** a lua e o fogo seguem sozinhos, e acertam cada um uma vez só */
+  private surging(dt: number, control: boolean): void {
+    this.surges = this.surges.filter((s) => {
+      s.t += dt;
+      const strike = (x: number, y: number, blow: typeof FIRE_HIT, by: WeaponId) => {
+        if (!control) return;
+        const { dx, dy, boost, seen } = s,
+          spots = this.swat({ x, y, dx, dy, blow, strong: true, boost, seen });
+        if (!spots.length) return;
+        this.flash(spots, dx, dy, true, by);
+        audio.knock(true);
+      };
+      if (s.kind === 'moon') {
+        const x = s.x + s.dx * MOON_SPEED * s.t,
+          y = s.y + s.dy * MOON_SPEED * s.t;
+        strike(x, y, MOON_HIT, 'katana');
+        /* bateu numa parede: se desfaz */
+        if (this.hard(x, y) && s.t < MOON_LIFE * 0.65) s.t = MOON_LIFE * 0.65;
+        return s.t < MOON_LIFE;
+      }
+      while (s.open < s.most && s.t >= s.open * CRACK_GAP) {
+        const [x, y] = this.crack(s, s.open);
+        if (this.hard(x, y)) {
+          s.most = s.open;
+          break;
+        }
+        s.open++;
+        strike(x, y, FIRE_HIT, 'kanabo');
+        this.jolt(3.5, 0.2);
+        audio.flame(s.open);
+      }
+      return s.t < s.most * CRACK_GAP + FIRE_SHOWN;
+    });
+  }
+  private crack(s: Surge, i: number): [number, number] {
+    return [s.x + s.dx * CRACKS[i]!, s.y + s.dy * CRACKS[i]! * 0.9];
+  }
+  private unleash(kind: Surge['kind']): void {
+    const { dx, dy, boost } = this.blow,
+      { x, y } = this.body;
+    this.surges.push({
+      ...{ kind, dx, dy, boost, t: 0, open: 0, most: CRACKS.length, seen: new Set() },
+      x: kind === 'moon' ? x + dx * 18 : x,
+      y: kind === 'moon' ? y + dy * 14 : y,
+    });
+  }
+
+  /** segurando o ataque, a arma junta força; ao soltar, sai o golpe carregado */
+  private charging(dt: number): void {
+    const { weapon } = this;
+    if (!weapon || this.hitting || this.air >= 0) return void (this.charge = 0);
+    if (walk.grip) {
+      const before = this.charge;
+      this.charge += dt;
+      if (before === 0) audio.gather();
+      if (before < CHARGE && this.charge >= CHARGE) audio.ready();
+      return;
+    }
+    const full = this.charge >= CHARGE;
+    this.charge = 0;
+    if (!full) return;
+    if (!spend('charged')) return audio.tired();
+    const n = CHARGED[weapon],
+      [dx, dy] = this.aim('punch', this.pointed),
+      { facing, tilt } = pose(dx, dy);
+    this.blow = { n, t: 0, dx, dy, tilt, boost: 1, done: false };
+    this.owed = 0;
+    this.body.facing = facing;
+    this.body.turn = 0;
+    this.lunge(BLOWS[n]!.step);
+    if (n === WHIRL) audio.whirl();
+    else if (n === MOON) audio.moon();
+    else audio.club(2);
+  }
+  /** para onde o mouse apontava enquanto se carregava */
+  private pointed: Spot | undefined;
+
   /** a estamina dá para esta ação? Se não der, o pedido é esquecido */
-  private can(act: Exclude<keyof typeof COST, 'leap'>): boolean {
-    if (spend(act)) return true;
+  private can(act: 'punch' | 'strong' | 'dodge' | 'jump'): boolean {
+    const { weapon } = this,
+      cost: keyof typeof COST = act === 'punch' && weapon && weapon !== 'katana' ? weapon : act;
+    if (spend(cost)) return true;
     walk.done(act);
     audio.tired();
     return false;
@@ -483,7 +638,24 @@ export class Player {
     const heavy = isStrong(b.n),
       from = heavy ? strongAt(b.n) : reach,
       until = time * (heavy ? ACTIVE.strong : ACTIVE.punch);
-    if (!b.done && b.t >= from && before < until) this.strike(heavy, before < from);
+    if (b.n === WHIRL) {
+      /* um golpe a cada volta; o último joga longe */
+      const beat = WHIRL_BEATS.findIndex((u) => before < u * time && b.t >= u * time);
+      if (beat >= 0) {
+        b.boost = beat === WHIRL_BEATS.length - 1 ? 1.6 : 1;
+        this.strike(true, true);
+      }
+    } else if (!b.done && b.t >= from && before < until) this.strike(heavy || isCharged(b.n), before < from);
+    if (before < from && b.t >= from) {
+      if (b.n === MOON) this.unleash('moon');
+      if (b.n === VOLCANO) this.unleash('fire');
+      if (b.n === SLAM || b.n === VOLCANO) {
+        this.quake = { x: h.x + b.dx * 32, y: h.y + b.dy * 26, at: this.t };
+        audio.boom(b.n === SLAM ? 0.35 : 0.7);
+      }
+    }
+    this.pointed = walk.grip?.spot ?? this.pointed;
+    this.charging(dt);
     /* o ataque forte precisa dos pés no chão */
     const strong = walk.wants('strong', EAGER) && this.air < 0;
     if (this.hitting || (!strong && !walk.wants('punch', EAGER))) return;
@@ -491,10 +663,13 @@ export class Player {
     const [dx, dy] = this.aim(strong ? 'strong' : 'punch'),
       { facing, tilt } = pose(dx, dy);
     walk.done('punch');
+    this.charge = 0;
+    this.pointed = undefined;
     if (strong) walk.done('strong');
     /* emendando os golpes da sequência; o último é o mais forte */
     const rush = !!this.dodge && this.dodge.t < DODGE_TIME + RUSH_UNTIL,
-      chain = this.armed ? SWORD : FISTS,
+      { weapon } = this,
+      chain = weapon ? CHAINS[weapon] : FISTS,
       last = b.t < time + PUNCH_CHAIN ? chain.indexOf(b.n) : -1,
       /* do rolamento já sai o golpe que fecha a sequência */
       n = strong ? this.drawStrong() : chain[rush ? 2 : (last + 1) % 3]!,
@@ -513,7 +688,9 @@ export class Player {
     if (strong) return;
     this.lunge(rush ? RUSH_STEP : BLOWS[n]!.step);
     if (n === PALM) audio.palm();
-    else if (n === CUT || n === CUT_BACK) audio.slice(n === CUT);
+    else if (weapon === 'katana') audio.slice(n === chain[0]);
+    else if (weapon === 'naginata') audio.sweep(chain.indexOf(n));
+    else if (weapon) audio.club(chain.indexOf(n));
     else audio.punch(n);
   }
 
@@ -532,6 +709,7 @@ export class Player {
     ) {
       walk.done('dodge');
       this.blow.t = 9;
+      this.charge = 0;
       /* vai para onde se está andando; parado, vai para onde se está olhando */
       let { x: dx, y: dy } = walk;
       if (!dx && !dy) [dx, dy] = this.ahead();
@@ -613,7 +791,7 @@ export class Player {
       t: this.t,
       maimed: this.maimed,
       radiant: this.radiant,
-      armed: this.armed,
+      weapon: this.weapon,
       wrapped: this.wrapped,
       low: this.low,
       sack: game.get().quest === 'carry',
@@ -622,7 +800,11 @@ export class Player {
       falling: this.air < 0 || this.dropping,
       lifting: !!leap && this.t - leap.at < LEAP_POSE,
       land: Math.max(0, 1 - this.landed / 0.14),
-      punch: this.hitting ? { n, k: spent / BLOWS[n]!.time, tilt } : undefined,
+      punch: this.hitting
+        ? { n, k: spent / BLOWS[n]!.time, tilt }
+        : this.charge > 0.06 && this.weapon
+          ? { n: this.weapon === 'naginata' ? SWEEP : CHARGED[this.weapon], k: 0 }
+          : undefined,
     };
   }
 
@@ -663,7 +845,22 @@ export class Player {
 
   /** a onda do salto duplo e os anéis do soco de luz */
   private force(x: Ctx): void {
-    const { t, wave, blow: b, body: h } = this;
+    const { t, wave, blow: b, body: h, weapon } = this;
+    if (weapon && this.charge > 0.06) gather(x, weapon, h.x, h.y, Math.min(1, this.charge / CHARGE), t);
+    for (const s of this.surges)
+      if (s.kind === 'moon')
+        moon(
+          x,
+          s.x + s.dx * MOON_SPEED * s.t,
+          s.y + s.dy * MOON_SPEED * s.t - 20,
+          s.dx,
+          s.dy,
+          s.t / MOON_LIFE,
+          t,
+        );
+      else
+        for (let i = 0; i < s.open; i++)
+          eruption(x, ...this.crack(s, i), (s.t - i * CRACK_GAP) / FIRE_SHOWN, 0.85 + i * 0.12);
     if (wave) liftWave(x, wave.x, wave.y, (t - wave.at) / WAVE_SHOWN);
     if (b.n === PALM)
       palmBlast(
@@ -727,6 +924,7 @@ export class Player {
         );
       }
     const pose = this.pose(talking);
+    thump(x, this.quake.x, this.quake.y, (t - this.quake.at) / 0.5);
     /* poeira que o ataque forte levanta atrás dos pés */
     if (since > 0 && since < 0.45) {
       const { dx, dy } = this.blow,
@@ -763,9 +961,13 @@ export class Player {
     if (this.pain > 0 && Math.floor(this.pain * 18) % 2) x.globalAlpha = 0.4;
     person(x, who, h.x, h.y, pose);
     x.globalAlpha = 1;
-    /* clarão do impacto: uma estrela que se abre e some depressa */
-    this.sparks = this.sparks.filter((s) => t - s.at < 0.16);
+    /* clarão do impacto: uma estrela que se abre e some depressa; cada arma tem o seu */
+    this.sparks = this.sparks.filter((s) => t - s.at < (s.by ? 0.26 : 0.16));
     for (const s of this.sparks) {
+      if (s.by) {
+        impact(x, s.by, s.x, s.y, s.turn, s.strong, (t - s.at) / 0.26);
+        continue;
+      }
       const u = (t - s.at) / 0.16,
         long = (s.strong ? 15 : 9) * (0.5 + 0.5 * u),
         from = long * u * 0.8;

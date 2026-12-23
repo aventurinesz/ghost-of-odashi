@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { portrait } from '../pixel/portrait';
-import { calm, game } from '../state/game';
+import { armed, calm, game } from '../state/game';
 import { cheapest, stats, worth } from '../state/stats';
 import { vitals } from '../state/vitals';
+import { Coins } from './Coins';
 
 /** o pedaço do retrato que cabe no medalhão: cabelo, rosto e gola */
 const FACE = { x: 7, y: 9, size: 124 };
@@ -67,6 +68,7 @@ function Medal({ life, low }: { life: number; low: boolean }) {
 export function Vitals({ shown }: { shown: boolean }) {
   const { life, stamina, tired } = vitals.use(),
     s = stats.use(),
+    { quest, coins } = game.use(),
     most = worth('life', s.life),
     low = life <= most * 0.25,
     /* a experiência enche até o preço da próxima melhoria; com tudo no máximo, fica cheia */
@@ -88,6 +90,7 @@ export function Vitals({ shown }: { shown: boolean }) {
           value={cost === undefined ? 1 : s.xp}
           full={cost ?? 1}
         />
+        {(coins > 0 || armed(quest)) && <Coins n={coins} />}
       </div>
     </div>
   );

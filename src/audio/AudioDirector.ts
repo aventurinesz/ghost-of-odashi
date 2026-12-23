@@ -98,6 +98,77 @@ class AudioDirector {
     K.pat(0.02, 0.2, first ? 5200 : 6400);
     K.bell(0.02, first ? 103 : 106, 0.012);
   }
+  /** naginata: estocada, varrida e corte por cima */
+  sweep(n: number): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.36 + n * 0.08);
+    K.pat(0.03, 0.16, 7200 - n * 900);
+    K.bell(0.04, [108, 105, 101][n] ?? 105, 0.014);
+  }
+  /** clava: o ar pesado antes da pancada; n: qual da sequência */
+  club(n: number): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.5 + n * 0.06);
+    K.thud(0.13, 0.3 + n * 0.1, 62 - n * 10);
+  }
+  /** a arma começa a juntar força, e fica pronta */
+  gather(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.rumble(0, 0.6, 0.12, 900);
+    [62, 66, 69, 74].forEach((m, i) => K.harp(0.08 + i * 0.12, m, 0.025 + i * 0.008));
+  }
+  ready(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.bell(0, 93, 0.05);
+    K.harp(0, 86, 0.07);
+  }
+  /** Lua Azul */
+  moon(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.6);
+    K.pat(0.1, 0.4, 5200);
+    K.thud(0.12, 0.4, 58);
+    K.bell(0.12, 98, 0.05);
+    [98, 93, 90, 86, 81].forEach((m, i) => K.harp(0.14 + i * 0.05, m, 0.06));
+  }
+  /** Nevasca: a lança corta o ar a cada volta */
+  whirl(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.rumble(0, 1, 0.2, 3400);
+    [0.04, 0.26, 0.48, 0.7].forEach((a, i) => {
+      K.whoosh(a, 0.4 + i * 0.07);
+      K.bell(a + 0.05, 100 + i * 2, 0.02);
+    });
+  }
+  /** Vulcão: uma rachadura se abre; n: qual delas */
+  flame(n: number): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.thud(0, 0.6, 54 - n * 4);
+    K.rumble(0, 0.5, 0.36, 900 + n * 200);
+    K.pat(0, 0.4, 1200);
+  }
+  /** uma moeda entra na bolsa */
+  coin(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.bell(0, 98 + Math.floor(Math.random() * 3), 0.03);
+    K.blip(0.05, 103, 0.035);
+  }
   /** soco com a força do braço de luz */
   palm(): void {
     const { ctx, track: K } = this;

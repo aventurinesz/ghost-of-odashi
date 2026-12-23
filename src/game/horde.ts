@@ -82,7 +82,11 @@ export class Horde {
   private count = 0;
   private t = 0;
 
-  constructor(private readonly isFree: IsFree) {}
+  /** onFell: chamada quando uma cai */
+  constructor(
+    private readonly isFree: IsFree,
+    private readonly onFell: (f: Foe) => void = () => {},
+  ) {}
 
   /** as que estão de pé e atrás de quem joga */
   get hunters(): Foe[] {
@@ -155,6 +159,7 @@ export class Horde {
 
   private fell(f: Foe): void {
     this.fallen++;
+    this.onFell(f);
     this.turn(f, 'melt');
     this.burst(f.x, f.y - 16, 16, 80);
     audio.dissolve();
