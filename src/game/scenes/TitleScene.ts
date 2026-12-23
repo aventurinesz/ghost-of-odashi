@@ -56,7 +56,7 @@ export class TitleScene extends StageScene {
         const { hero, quest, reaped, lesson, met, place, x, y } = resume;
         audio.loop('home');
         game.set({ mode: 'home', leaving: false, titleReady: false, resume: undefined });
-        game.set({ hero, quest, reaped, lesson, met });
+        game.set({ hero, quest, reaped, lesson, met, night: quest === 'free' });
         stats.set(resume.stats);
         refill();
         this.scene.start(place, { back: true, at: { x, y } });

@@ -40,6 +40,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/warm.ts` | Pinta a casa e a vila aos poucos, antes da hora |
 | `src/game/crowd.ts` | Quem está na vila, onde e fazendo o quê |
 | `src/pixel/rice.ts` | Arroz maduro, pedras, lama e a sacola |
+| `src/pixel/night.ts` | A noite na vila: cor do céu, demora do anoitecer e luzes |
 | `src/pixel/village.ts` | A vila vista de cima, construções e colisões |
 | `src/game/Player.ts` | Movimentos e golpes de quem joga, iguais na casa e na vila |
 | `src/pixel/dream.ts` | Tela de escolha de personagem |

@@ -35,6 +35,8 @@ export interface GameState {
   reaped: number;
   /** em que parte da aula do Ancião se está: 0, 1 ou 2 */
   lesson: number;
+  /** já é noite? Ela chega quando o Ancião volta à praça */
+  night: boolean;
   /** com quem já se conversou */
   met: string[];
   /** jogo salvo que vai abrir quando a tela de entrada terminar de sumir */
@@ -56,6 +58,7 @@ export const game = createStore<GameState>({
   quest: 'none',
   reaped: 0,
   lesson: 0,
+  night: false,
   met: [],
   resume: undefined,
 });

@@ -117,7 +117,7 @@ export class HomeScene extends StageScene {
     this.mother = back ? walker(STOVE.x, STOVE.y, 'up') : walker(262, 214, 'left');
     game.set({ near: undefined, free: back });
     if (back) return;
-    game.set({ quest: 'none', reaped: 0, lesson: 0, met: [] });
+    game.set({ quest: 'none', reaped: 0, lesson: 0, night: false, met: [] });
     stats.set(BEGINNER);
     refill();
   }
@@ -320,6 +320,14 @@ export class HomeScene extends StageScene {
     x.translate(-ox, -oy);
     x.drawImage(houseMap(), 0, 0);
     garden(x, t);
+    if (game.get().night) {
+      /* o jardim visto da porta também anoiteceu */
+      x.save();
+      x.globalCompositeOperation = 'multiply';
+      x.fillStyle = '#4a5490';
+      x.fillRect(176, 18, 96, 64);
+      x.restore();
+    }
     floorLight(x, t);
     embers(x, t);
 
@@ -387,7 +395,8 @@ export class HomeScene extends StageScene {
     steam(x, t);
     airLight(x, t);
     x.restore();
-    mood(v, '8,5,14', 0.55, '#ffffff');
+    /* de noite, a luz que entra é a da lua */
+    mood(v, '8,5,14', 0.55, game.get().night ? '#7478b4' : '#ffffff');
     eyelids(this.lids(), v.w, v.h, x);
     showView(v.scale, true);
     /* clareia ao voltar da vila e escurece ao sair */

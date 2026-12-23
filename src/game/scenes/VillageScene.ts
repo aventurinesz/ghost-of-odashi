@@ -7,6 +7,7 @@ import type { Speech } from '../../art/villageScript';
 import { audio } from '../../audio/AudioDirector';
 import { R, mood, openView, pixelPetals, showView } from '../../pixel/draw';
 import type { Prop } from '../../pixel/house';
+import { DUSK, night, type Light } from '../../pixel/night';
 import { person } from '../../pixel/people';
 import {
   COLS,
@@ -84,6 +85,8 @@ export class VillageScene extends StageScene {
   private praise = 0;
   /** o Ancião está nos troncos? */
   private teaching = false;
+  /** quanto já anoiteceu: 0 é dia, 1 é noite fechada */
+  private dusk = 0;
   /** conversa em andamento */
   private chat: { with: Npc; lines: Speech[]; next: number; over: (() => void) | undefined } | undefined;
   /** lugares já colhidos em cada plantação */
@@ -122,6 +125,9 @@ export class VillageScene extends StageScene {
     this.npcs = people(quest);
     this.teaching = quest === 'lesson' || quest === 'train';
     this.praise = 0;
+    /* quem entra com a missão do treino cumprida já encontra o Ancião na praça, e a noite */
+    if (quest === 'free') game.set({ night: true });
+    this.dusk = game.get().night ? 1 : 0;
     this.cut = PADDIES.map((_, n) => new Set(ready || n < reaped ? this.crop(n) : []));
     walk.clear();
     this.player = new Player(HOME_DOOR.x, HOME_DOOR.y + 26, 'down', (x, y) => this.isFree(x, y));
@@ -145,6 +151,7 @@ export class VillageScene extends StageScene {
       near = this.field || this.veil || trouble ? undefined : this.nearest();
     this.unveil(dt);
     if (this.teaching && game.get().quest === 'free') this.sendBack();
+    if (game.get().night) this.dusk = Math.min(1, this.dusk + dt / DUSK);
     this.converse(near);
     this.npcs.forEach((n) => this.live(n, dt));
     if (this.field && !this.chat && !this.veil) this.harvest(dt);
@@ -463,7 +470,8 @@ export class VillageScene extends StageScene {
       return;
     }
     const { name } = HEROES[game.get().hero],
-      text = line.fala.replace('{nome}', name);
+      { night: late } = game.get(),
+      text = line.fala.replace('{nome}', name).replace('Bom dia', late ? 'Boa noite' : 'Bom dia');
     this.mouth = this.t + text.length * PER_LETTER;
     const me = line.quem === 'heroi';
     game.set({
@@ -480,6 +488,8 @@ export class VillageScene extends StageScene {
       steer(b, 0, 0, dt, n.speed, n.pace);
       if (b.moving) return;
       n.route = undefined;
+      /* o Ancião está de volta à praça: começa a anoitecer */
+      game.set({ night: true });
       b.facing = n.rest;
       return;
     }
@@ -644,6 +654,16 @@ export class VillageScene extends StageScene {
     const chip = (t - this.chop.at) / 0.5;
     if (chip < 1) chaff(x, this.chop.x, this.chop.y, chip);
     villageAir(x, t);
+    if (this.dusk) {
+      const h = player.body,
+        lights: Light[] = [[h.x, h.y - 18, 84, 0.7]];
+      if (this.flock.raging) for (const c of this.flock.hens) lights.push([c.x, c.y - 8 - c.z, 26, 0.5]);
+      /* a noite cobre a tela toda; números e balões vêm por cima dela */
+      x.restore();
+      night(v, ox, oy, t, this.dusk, lights);
+      x.save();
+      x.translate(-ox, -oy);
+    }
     this.flock.over(x);
     this.posts.over(x);
     this.npcs.forEach((n) => this.balloon(x, n, t, q));
