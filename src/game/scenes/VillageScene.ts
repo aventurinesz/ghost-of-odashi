@@ -1,0 +1,560 @@
+import { fade } from '../../art/frame';
+import { HEROES } from '../../art/homeScript';
+import { FARMER_TALK } from '../../art/riceScript';
+import { ss, type Ctx } from '../../art/util';
+import type { Speech } from '../../art/villageScript';
+import { audio } from '../../audio/AudioDirector';
+import { R, mood, openView, pixelPetals, showView } from '../../pixel/draw';
+import type { Prop } from '../../pixel/house';
+import {
+  FESTIVAL_PROPS,
+  FESTIVAL_SOLID,
+  burstAt,
+  fireworks,
+  flashAt,
+  night,
+  riverLights,
+  sparkler,
+  strings,
+  type Light,
+} from '../../pixel/festival';
+import { person } from '../../pixel/people';
+import {
+  COLS,
+  PADDIES,
+  ROWS,
+  beside,
+  chaff,
+  isRock,
+  paintCut,
+  spot,
+  standing,
+  startOf,
+  total,
+} from '../../pixel/rice';
+import {
+  HOME_DOOR,
+  VILLAGE,
+  VILLAGE_PROPS,
+  VILLAGE_SOLID,
+  river,
+  villageAir,
+  villageFlow,
+  villageMap,
+} from '../../pixel/village';
+import { calm, game } from '../../state/game';
+import { autosave, saveNow } from '../../state/save';
+import { Player } from '../Player';
+import { crowd, people, type Npc } from '../crowd';
+import { walk } from '../walk';
+import { blocks, look, steer, touches } from '../walker';
+import { StageScene } from './StageScene';
+
+/** quanto tempo a boca mexe por letra da fala */
+const PER_LETTER = 0.03;
+/** distância para conversar */
+const REACH = 40;
+/** duração do escurecer ao trocar de lugar */
+const FADE = 0.35;
+
+/** velocidade dentro da plantação, com os pés na lama */
+const WADE = 74;
+/** de onde o agricultor assiste, em relação ao começo da plantação */
+const BANK = { dx: -46, y: 747 };
+
+/** A vila, em pixel e vista de cima: passear, conversar e voltar para casa. */
+export class VillageScene extends StageScene {
+  private t = 0;
+  private player!: Player;
+  private npcs: Npc[] = [];
+  /** é a noite do festival? */
+  private feast = false;
+  /** conversa em andamento */
+  private chat: { with: Npc; lines: Speech[]; next: number; over: (() => void) | undefined } | undefined;
+  /** lugares já colhidos em cada plantação */
+  private cut: Set<number>[] = [];
+  /** colheita em andamento: qual plantação, onde se está e para onde se vai */
+  private field: { n: number; at: number; to: number | undefined } | undefined;
+  /** último corte, para a palha voar */
+  private chop = { x: 0, y: 0, at: -9 };
+  /** a tela escurece, algo muda de lugar e ela clareia; t em segundos */
+  private veil: { t: number; then: (() => void) | undefined } | undefined;
+  /** até quando a boca de quem fala se mexe */
+  private mouth = 0;
+  /** segundos desde que se escolheu sair; -1 enquanto não */
+  private leaving = -1;
+  /** a porta só funciona depois de soltar a tecla com que se saiu de casa */
+  private armed = false;
+  /** há quanto tempo a tecla para cima está solta */
+  private idle = 0;
+
+  constructor() {
+    super('village');
+  }
+
+  /** at: onde o jogo salvo parou */
+  init({ at }: { at?: { x: number; y: number } } = {}): void {
+    this.t = 0;
+    this.chat = undefined;
+    this.mouth = 0;
+    this.leaving = -1;
+    this.armed = false;
+    this.idle = 0;
+    this.feast = game.get().quest === 'festival';
+    this.npcs = this.feast ? crowd() : people();
+    this.field = this.veil = undefined;
+    this.chop.at = -9;
+    const { quest, reaped, met } = game.get(),
+      ready = quest === 'carry' || quest === 'festival';
+    this.cut = PADDIES.map((_, n) => new Set(ready || n < reaped ? this.crop(n) : []));
+    walk.clear();
+    this.player = new Player(HOME_DOOR.x, HOME_DOOR.y + 26, 'down', (x, y) => this.isFree(x, y));
+    this.player.hard = (x, y) => this.isHard(x, y);
+    if (at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
+      this.player.place(at.x, at.y);
+    this.npcs.forEach((n) => (n.met = met.includes(this.known(n))));
+    /* quando a noite aparece, todos já estão em movimento */
+    if (this.feast) for (let i = 0; i < 90; i++) this.npcs.forEach((n) => this.live(n, 1 / 60));
+    game.set({ free: true, talk: undefined, near: undefined, captionOn: false });
+  }
+
+  protected paint(dt: number): void {
+    this.t += dt;
+    audio.feed();
+    if (this.feast && this.t > 0.6 && burstAt(this.t) !== burstAt(this.t - dt)) audio.boom();
+    const near = this.field || this.veil ? undefined : this.nearest();
+    this.unveil(dt);
+    this.converse(near);
+    this.npcs.forEach((n) => this.live(n, dt));
+    if (this.field && !this.chat && !this.veil) this.harvest(dt);
+    else this.player.update(dt, !this.field && !this.veil && !this.chat && this.leaving < 0);
+    const paddy = this.field && PADDIES[this.field.n];
+    this.player.follow(dt, paddy && { x: paddy.x + paddy.w / 2, y: paddy.y + paddy.h / 2 });
+    this.door(dt);
+    if (!this.chat && !this.veil && !this.field && this.leaving < 0)
+      autosave(dt, 'village', this.player.body);
+    const label =
+      this.chat || this.veil || this.leaving >= 0
+        ? undefined
+        : this.field
+          ? this.restartLabel()
+          : near
+            ? `Conversar: ${near.voice!.name}`
+            : this.atDoor()
+              ? 'Entrar em casa'
+              : undefined;
+    if (game.get().near !== label) game.set({ near: label });
+    this.draw();
+  }
+
+  /** todos os lugares de uma plantação que têm arroz */
+  private crop(n: number): number[] {
+    return Array.from({ length: COLS * ROWS }, (_, i) => i).filter((i) => !isRock(n, i));
+  }
+
+  private get farmer(): Npc {
+    return this.npcs.find((n) => n.who === 'farmer')!;
+  }
+
+  private dim(then: () => void): void {
+    this.veil = { t: 0, then };
+  }
+
+  private unveil(dt: number): void {
+    const v = this.veil;
+    if (!v) return;
+    v.t += dt;
+    if (v.t >= FADE && v.then) {
+      const { then } = v;
+      v.then = undefined;
+      then();
+    }
+    if (v.t >= FADE * 2) this.veil = undefined;
+  }
+
+  /** começa (ou recomeça) uma plantação */
+  private enterField(n: number): void {
+    const start = startOf(n),
+      { x, y } = spot(n, start),
+      { body: h, cam } = this.player,
+      f = this.farmer,
+      p = PADDIES[n]!;
+    this.cut[n] = new Set([start]);
+    this.field = { n, at: start, to: undefined };
+    Object.assign(h, { x, y, vx: 0, vy: 0, facing: 'down', turn: 0 });
+    Object.assign(cam, { x: p.x + p.w / 2, y: p.y + p.h / 2, vx: 0, vy: 0 });
+    /* o agricultor assiste da beirada */
+    f.doing = undefined;
+    f.rest = 'down';
+    Object.assign(f.body, { x: x + BANK.dx, y: BANK.y, facing: 'down' });
+    walk.clear();
+  }
+
+  private canStep(i: number | undefined): i is number {
+    const f = this.field!;
+    return i !== undefined && !isRock(f.n, i) && !this.cut[f.n]!.has(i);
+  }
+
+  private restartLabel(): string | undefined {
+    const f = this.field!;
+    if (this.cut[f.n]!.size < 2) return undefined;
+    const open = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ].some(([dx, dy]) => this.canStep(beside(f.at, dx!, dy!)));
+    return f.to !== undefined || open ? 'Recomeçar' : 'Sem saída! Recomeçar';
+  }
+
+  /** a colheita: um lugar de cada vez, sem voltar para onde já se pisou */
+  private harvest(dt: number): void {
+    const f = this.field!,
+      done = this.cut[f.n]!,
+      { player } = this,
+      h = player.body;
+    if (walk.wants('talk') && done.size > 1) {
+      walk.done('talk');
+      this.dim(() => this.enterField(f.n));
+      return;
+    }
+    if (f.to === undefined) {
+      const { x, y } = walk,
+        side = beside(f.at, x, 0),
+        along = beside(f.at, 0, y);
+      if (x && this.canStep(side)) f.to = side;
+      else if (y && this.canStep(along)) f.to = along;
+      else {
+        player.update(dt, false);
+        if (x || y) h.facing = x ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
+        return;
+      }
+    }
+    const goal = spot(f.n, f.to),
+      there = player.goTo(goal.x, goal.y, dt, WADE);
+    if (!done.has(f.to) && Math.hypot(goal.x - h.x, goal.y - h.y) < 15) {
+      done.add(f.to);
+      this.chop = { ...goal, at: this.t };
+      audio.cut();
+    }
+    if (!there) return;
+    f.at = f.to;
+    f.to = undefined;
+    if (done.size === total(f.n)) this.reaped(f.n);
+  }
+
+  private reaped(n: number): void {
+    audio.success();
+    if (n + 1 < PADDIES.length) {
+      game.set({ reaped: n + 1 });
+      saveNow();
+      this.begin(this.farmer, FARMER_TALK.metade, () => this.dim(() => this.enterField(n + 1)));
+      return;
+    }
+    this.dim(() => {
+      const { body: h, cam } = this.player,
+        f = this.farmer.body;
+      this.field = undefined;
+      Object.assign(h, { x: f.x + 32, y: f.y, vx: 0, vy: 0 });
+      Object.assign(cam, { x: h.x, y: h.y - 20, vx: 0, vy: 0 });
+      this.begin(this.farmer, FARMER_TALK.festival, () => {
+        game.set({ quest: 'carry' });
+        audio.success();
+      });
+    });
+  }
+
+  private farmerLines(): Speech[] {
+    const { quest, reaped } = game.get();
+    /* quem parou entre uma plantação e outra continua da segunda */
+    if (quest === 'go' && reaped) return FARMER_TALK.metade;
+    return quest === 'carry' ? FARMER_TALK.lembrete : FARMER_TALK.pedido;
+  }
+
+  private atDoor(): boolean {
+    const { x, y } = this.player.body;
+    return Math.abs(x - HOME_DOOR.x) < 18 && y < HOME_DOOR.y + 24;
+  }
+
+  private door(dt: number): void {
+    /* uma tecla que continua apertada volta a contar logo em seguida; soltar de verdade demora mais */
+    this.idle = walk.y < 0 ? 0 : this.idle + dt;
+    if (this.idle > 0.3) this.armed = true;
+    if (this.leaving >= 0) {
+      this.leaving += dt;
+      if (this.leaving > FADE) this.scene.start('home', { back: true });
+      return;
+    }
+    if (this.chat || this.veil || this.field || !this.atDoor()) return;
+    const push = this.armed && walk.y < 0 && this.player.body.y < HOME_DOOR.y + 13;
+    if (!push && !walk.wants('talk')) return;
+    walk.done('talk');
+    this.leaving = 0;
+    audio.door();
+  }
+
+  /** quem está perto o bastante para conversar */
+  private nearest(): Npc | undefined {
+    const h = this.player.body,
+      p = PADDIES[0]!,
+      far = (n: Npc) => {
+        const { x, y } = n.body;
+        /* o agricultor no meio do arroz atende quem chega na beirada */
+        if (n.who === 'farmer' && !this.feast)
+          return (
+            8 + Math.hypot(Math.max(p.x - h.x, 0, h.x - p.x - p.w), Math.max(p.y - h.y, 0, h.y - p.y - p.h))
+          );
+        return Math.hypot(x - h.x, (y - h.y) * 1.2) - n.reach;
+      };
+    return this.npcs.filter((n) => n.voice && far(n) < REACH).sort((a, b) => far(a) - far(b))[0];
+  }
+
+  private begin(who: Npc, lines: Speech[], over?: () => void): void {
+    this.chat = { with: who, lines, next: 0, over };
+    who.met = true;
+    const { met } = game.get(),
+      key = this.known(who);
+    if (!met.includes(key)) game.set({ met: [...met, key] });
+    /* os dois se viram um para o outro */
+    const h = this.player.body,
+      dx = who.body.x - h.x,
+      dy = who.body.y - h.y,
+      wide = Math.abs(dx) > Math.abs(dy);
+    h.facing = wide ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+    who.body.facing = wide ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'up' : 'down';
+    h.turn = who.body.turn = 0;
+  }
+
+  private converse(near: Npc | undefined): void {
+    const { player } = this;
+    if (!this.chat) {
+      if (!near || this.leaving >= 0 || player.busy || !walk.wants('talk')) return;
+      walk.done('talk');
+      const v = near.voice!;
+      if (near.who === 'farmer' && !this.feast)
+        this.begin(
+          near,
+          this.farmerLines(),
+          game.get().quest === 'go' ? () => this.dim(() => this.enterField(game.get().reaped)) : undefined,
+        );
+      else this.begin(near, near.met ? v.depois : v.primeira);
+    }
+    const { chat } = this;
+    if (!chat) return;
+    if (game.get().talk) return;
+    const line = chat.lines[chat.next++];
+    if (!line) {
+      chat.with.body.facing = chat.with.rest;
+      this.chat = undefined;
+      walk.clear();
+      chat.over?.();
+      return;
+    }
+    const { name } = HEROES[game.get().hero],
+      text = line.fala.replace('{nome}', name);
+    this.mouth = this.t + text.length * PER_LETTER;
+    const me = line.quem === 'heroi';
+    game.set({
+      talk: { who: me ? name : chat.with.voice!.name, face: me ? game.get().hero : chat.with.who, text },
+    });
+  }
+
+  /** passeio de quem só enfeita a vila */
+  private live(n: Npc, dt: number): void {
+    const { body: b, route } = n;
+    if (!route) return;
+    const [gx, gy] = route[n.leg]!,
+      dx = gx - b.x,
+      dy = gy - b.y,
+      left = Math.hypot(dx, dy),
+      h = this.player.body,
+      /* espera quem joga sair da frente, em vez de atravessar */
+      hx = h.x - b.x,
+      hy = h.y - b.y,
+      inWay = Math.hypot(hx, hy) < 28 && hx * dx + hy * dy > 0;
+    n.wait -= dt;
+    if (left < 10) {
+      n.leg = (n.leg + 1) % route.length;
+      /* só para nas pontas do caminho */
+      if (n.stop && n.leg % 4 === 1) n.wait = n.stop;
+    }
+    if (inWay || n.wait > 0 || left < 0.01) steer(b, 0, 0, dt, n.speed, n.pace);
+    else steer(b, (dx / left) * n.speed, (dy / left) * n.speed, dt, n.speed, n.pace);
+  }
+
+  /** como cada pessoa fica anotada em "com quem já se conversou"; no festival, a conversa é outra */
+  private known(n: Npc): string {
+    return `${this.feast ? 'festival' : 'dia'}-${n.voice?.name ?? ''}`;
+  }
+
+  private solid(x: number, y: number): boolean {
+    return (this.feast ? FESTIVAL_SOLID : VILLAGE_SOLID).some((b) => touches(x, y, b.x, b.y, b.w, b.h));
+  }
+
+  /** dá para bater em paredes, árvores e barracas; na água e no arroz, não */
+  private isHard(x: number, y: number): boolean {
+    return (
+      this.solid(x, y) &&
+      Math.abs(x - river(y)) > 48 &&
+      !PADDIES.some((b) => touches(x, y, b.x, b.y, b.w, b.h))
+    );
+  }
+
+  private isFree(x: number, y: number): boolean {
+    return (
+      !this.solid(x, y) &&
+      /* quem passeia ou dança dá passagem, para ninguém ficar preso na multidão */ !this.npcs.some(
+        (n) => !n.route && blocks(n.body, this.player.body, x, y),
+      )
+    );
+  }
+
+  private drawNpc(n: Npc, speaking: boolean): Prop {
+    const { body: b, who, doing } = n;
+    return {
+      base: b.y,
+      draw: (x, t) => {
+        const beat = doing === 'hoe' ? (t * 0.7) % 1 : (t * 0.8) % 1,
+          swing = Math.sin(beat * Math.PI * 2),
+          s = b.facing === 'left' ? -1 : 1,
+          chatting = doing === 'chat' && Math.floor(t / 2.4 + (who === 'weaver' ? 1 : 0)) % 2 === 0,
+          talking = Math.floor(t * 7) % 2 === 0 && (speaking || chatting),
+          /* na dança, um braço sobe de cada vez, no ritmo do tambor */
+          step = Math.floor(t * 1.1 * 2) % 4,
+          dance = doing === 'dance' && step % 2 === 0,
+          hop = doing === 'cheer' ? Math.max(0, Math.sin(t * 6 + b.x)) * 5 : 0;
+        person(x, who, b.x, b.y, {
+          ...look(b),
+          t,
+          talking,
+          /* os braços acompanham a ferramenta */
+          punch:
+            doing === 'hoe' || doing === 'sweep'
+              ? { n: 0, k: 0.36 + 0.02 * swing }
+              : dance
+                ? { n: step ? 1 : 2, k: 0.62 }
+                : doing === 'sparkle'
+                  ? { n: 0, k: 0.7 }
+                  : undefined,
+          z: hop,
+          falling: hop > 0 && Math.cos(t * 6 + b.x) < 0,
+        });
+        /* cabo da enxada, da vassoura ou da bengala, em pontos soltos do punho até o chão */
+        const stick = (x0: number, y0: number, x1: number, y1: number, c: string) => {
+          for (let i = 0; i <= 26; i++) {
+            const k = i / 26;
+            R(x, '#23131f', b.x + (x0 + (x1 - x0) * k) * s, b.y + y0 + (y1 - y0) * k, 3, 2);
+          }
+          for (let i = 0; i <= 26; i++) {
+            const k = i / 26;
+            R(x, c, b.x + (x0 + (x1 - x0) * k) * s, b.y + y0 + (y1 - y0) * k, 2, 1);
+          }
+        };
+        if (doing === 'cane' && !b.moving) stick(11, -20, 12, 0, '#8f684a');
+        if (doing === 'sweep') {
+          const a = 20 + swing * 7;
+          stick(9, -34, a, -5, '#a87a48');
+          for (let i = 0; i < 5; i++)
+            R(x, i % 2 ? '#8c6c3c' : '#c9ad74', b.x + (a - 4 + i * 2) * s, b.y - 5, 2, 6);
+          for (let i = 0; i < 4; i++)
+            R(
+              x,
+              '#e3bcb8',
+              b.x + (a + 6 + i * 4 + swing * 3) * s,
+              b.y - 1 - ((i * 3 + Math.floor(t * 6)) % 5),
+              2,
+              1,
+            );
+        }
+        if (doing === 'hoe') {
+          const up = Math.max(0, swing) * 30;
+          stick(8, -30, 24, -4 - up, '#8f684a');
+          R(x, '#23131f', b.x + 21 * s, b.y - 5 - up, 9, 5);
+          R(x, '#8d8998', b.x + 22 * s, b.y - 4 - up, 7, 3);
+          if (swing < 0 && swing > -0.6)
+            for (let i = 0; i < 5; i++)
+              R(x, '#c6d8d0', b.x + (20 + i * 3) * s, b.y - 4 + swing * 14 * ((i % 3) + 1) * 0.4, 1, 2);
+        }
+      },
+    };
+  }
+
+  /** balãozinho sobre quem conversa */
+  private balloon(x: Ctx, n: Npc, t: number, q: (n: number) => number): void {
+    const { body: b, who } = n;
+    if (!n.voice || this.chat || this.field) return;
+    const quest = who === 'farmer' && game.get().quest === 'go';
+    const Y = b.y - 66 + q(Math.sin(t * 2.6) * 1.6);
+    R(x, '#23131f', b.x - 9, Y, 18, 11);
+    R(x, '#23131f', b.x - 2, Y + 11, 5, 3);
+    R(x, n.met ? '#b8ab90' : '#f0e2c0', b.x - 8, Y + 1, 16, 9);
+    R(x, n.met ? '#b8ab90' : '#f0e2c0', b.x - 1, Y + 10, 3, 2);
+    if (quest) {
+      /* ponto de exclamação: é com ele que a missão continua */
+      R(x, '#a8412f', b.x - 1, Y + 2, 2, 4);
+      R(x, '#a8412f', b.x - 1, Y + 7, 2, 2);
+    } else for (let i = 0; i < 3; i++) R(x, '#5e1c1b', b.x - 5 + i * 4, Y + 5, 2, 2);
+  }
+
+  private draw(): void {
+    const { t, player } = this,
+      v = openView(180, 228, true),
+      { x } = v,
+      q = (n: number) => Math.round(n * v.scale) / v.scale,
+      { ox, oy } = player.frame(v, VILLAGE),
+      seen = (X: number, Y: number, w: number, h: number) =>
+        X < ox + v.w && X + w > ox && Y < oy + v.h && Y + h > oy,
+      speaker = t < this.mouth ? game.get().talk?.who : undefined,
+      hero = HEROES[game.get().hero].name;
+    x.fillStyle = '#101c1c';
+    x.fillRect(0, 0, v.w, v.h);
+    x.save();
+    x.translate(-ox, -oy);
+    x.drawImage(villageMap(), 0, 0);
+    villageFlow(x, t, oy, v.h);
+    if (this.feast) riverLights(x, t);
+    const things: Prop[] = (this.feast ? FESTIVAL_PROPS : VILLAGE_PROPS).filter((p) => seen(...p.area));
+    PADDIES.forEach((p, n) => {
+      if (!seen(p.x - 10, p.y - 30, p.w + 20, p.h + 40)) return;
+      paintCut(x, n, this.cut[n]!);
+      things.push(...standing(n, this.cut[n]!));
+    });
+    for (const n of this.npcs)
+      if (seen(n.body.x - 40, n.body.y - 80, 80, 90))
+        things.push(this.drawNpc(n, !!speaker && speaker !== hero && this.chat?.with === n));
+    things.push({
+      base: player.body.y,
+      draw: () => player.draw(x, Math.floor(t * 7) % 2 === 0 && speaker === hero),
+    });
+    things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
+    const chip = (t - this.chop.at) / 0.5;
+    if (chip < 1) chaff(x, this.chop.x, this.chop.y, chip);
+    villageAir(x, t);
+    if (this.feast) {
+      const h = player.body,
+        sparks = this.npcs
+          .filter((n) => n.doing === 'sparkle' && seen(n.body.x - 60, n.body.y - 60, 120, 120))
+          .map((n): [number, number] => [n.body.x + (n.body.facing === 'left' ? -13 : 13), n.body.y - 21]),
+        lights: Light[] = [[h.x, h.y - 18, 58, 0.62], ...sparks.map(([X, Y]): Light => [X, Y, 40, 0.75])];
+      /* a noite cobre a tela toda, e o que tem luz própria vem por cima dela */
+      x.restore();
+      night(v, ox, oy, t, lights, calm ? 0 : flashAt(t));
+      x.save();
+      x.translate(-ox, -oy);
+      strings(x, t, seen);
+      sparks.forEach(([X, Y]) => sparkler(x, X, Y, t));
+    }
+    this.npcs.forEach((n) => this.balloon(x, n, t, q));
+    x.restore();
+    pixelPetals(x, v.w, v.h, t, this.feast ? 10 : 22);
+    if (this.feast) fireworks(v, t);
+    mood(v, '20,10,24', 0.42, this.feast ? '#ffffff' : '#fff2dc');
+    showView(v.scale, true);
+    const dark = Math.max(
+      1 - ss(0.05, 0.5, t),
+      this.leaving >= 0 ? ss(0, FADE, this.leaving) : 0,
+      this.veil ? 1 - Math.min(1, Math.abs(this.veil.t - FADE) / FADE) : 0,
+    );
+    if (dark > 0) fade(0x050103, Math.ceil(dark * 8) / 8);
+  }
+}

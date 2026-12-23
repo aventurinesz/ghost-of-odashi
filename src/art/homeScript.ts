@@ -1,0 +1,21 @@
+/* ROTEIRO DO DESPERTAR. Edite aqui os nomes, as descrições e as falas. */
+export const HEROES = {
+  odashi: { name: 'Odashi', about: 'Um menino de cabelos escuros e vestimentas tradicionais.' },
+  atsu: { name: 'Atsu', about: 'Uma menina de cabelos castanhos e vestimentas tradicionais.' },
+} as const;
+
+export const MOTHER_NAME = 'Mãe';
+export const WAKE_NARRATION = 'Era a sua mãe quem contava a história da deusa misteriosa.';
+
+/** Conversa ao acordar, na ordem. quem: 'mae' ou 'heroi'. {nome} vira o nome de quem foi escolhido. */
+export const WAKE_TALK: { quem: 'mae' | 'heroi'; fala: string }[] = [
+  { quem: 'mae', fala: 'Bom dia, {nome}!' },
+  { quem: 'heroi', fala: 'Mãe... eu sonhei com a deusa da sua história.' },
+  { quem: 'mae', fala: 'É mesmo? E do que você se lembra?' },
+  { quem: 'heroi', fala: 'De sakuras que não acabavam mais... e do cabelo dela, azul como o céu.' },
+  { quem: 'heroi', fala: 'Mas o que era aquele orbe vermelho em volta dela?' },
+  { quem: 'mae', fala: 'São trevas. É ali que ela prende as mazelas do mundo.' },
+  { quem: 'heroi', fala: 'E qual é o nome dela?' },
+  { quem: 'mae', fala: 'Você acordou bem na hora em que eu ia dizer... Essa parte fica para outro dia.' },
+  { quem: 'mae', fala: 'Agora, de pé. Vou voltar para a cozinha.' },
+];

@@ -1,0 +1,54 @@
+# Ghost Of Odashi
+
+**[Jogar agora](https://aventurinesz.github.io/ghost-of-odashi/)**
+
+Jogo de navegador feito com **Phaser 4**, **React**, **TypeScript** e **Vite**.
+
+## Rodar
+
+Precisa do Node.js 22 ou mais novo.
+
+```bash
+npm install
+npm run dev      # abre em http://localhost:5173
+npm run build    # confere os tipos e gera a pasta dist
+```
+
+## Onde fica cada coisa
+
+| Pasta | O que tem |
+| --- | --- |
+| `src/art/script.ts` | Textos e tempos da narração |
+| `src/art/film.ts` | As seis partes da cutscene |
+| `src/art/title.ts` | Portão da pétala e tela de entrada |
+| `src/art/homeScript.ts` | Nomes, descrições e falas do despertar |
+| `src/art/villageScript.ts` | Nomes e falas dos moradores que conversam |
+| `src/art/riceScript.ts` | Missão do arroz: falas e desenho das duas plantações |
+| `src/pixel/portrait.ts` | Retratos detalhados de quem conversa |
+| `src/pixel/people.ts` | Odashi, Atsu e a mãe, em pixel |
+| `src/pixel/house.ts` | A casa vista de cima, móveis e colisões |
+| `src/art/goals.ts` | Lembrete do que fazer em cada parte da história |
+| `src/state/save.ts` | O jogo salvo, guardado no navegador |
+| `src/game/warm.ts` | Pinta a vila e o festival aos poucos, antes da hora |
+| `src/art/festivalScript.ts` | Noite do festival: aviso dos dias e falas |
+| `src/game/crowd.ts` | Quem está na vila, onde e fazendo o quê, no dia comum e no festival |
+| `src/pixel/festival.ts` | Barracas, tambor, lanternas, noite e fogos |
+| `src/pixel/rice.ts` | Arroz maduro, pedras, lama e a sacola |
+| `src/pixel/village.ts` | A vila vista de cima, construções e colisões |
+| `src/game/Player.ts` | Movimentos e golpes de quem joga, iguais na casa e na vila |
+| `src/pixel/dream.ts` | Tela de escolha de personagem |
+| `arte-guardada/` | Versão pintada da casa e dos personagens; o jogo não usa |
+| `src/art/goddess.ts`, `orb.ts` | Desenho da divindade e da esfera |
+| `src/art/world.ts`, `forest.ts`, `ground.ts` | Céu, montanhas, sakuras e chão |
+| `src/game/` | Phaser: cenas, pétalas, poeira de luz e brilho |
+| `src/audio/` | Instrumentos sintetizados e as duas músicas |
+| `src/ui/` | React: menu, opções, legendas e controles |
+| `src/state/` | Estado que o Phaser e o React compartilham |
+
+Não há arquivos de imagem nem de som: tudo é desenhado e tocado pelo código.
+
+## Criar uma cena nova
+
+1. Faça uma classe em `src/game/scenes/` que estenda `StageScene` e implemente `paint(segundos)`.
+2. Registre a classe na lista `scene` de `src/game/Director.ts`.
+3. Para abri-la, use `this.scene.start('nome-da-cena')` e acrescente o modo em `src/state/game.ts`.
