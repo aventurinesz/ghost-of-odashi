@@ -1,6 +1,7 @@
 import { game, type Hero, type Quest } from './game';
 import { improved, readStats, stats, type Stats } from './stats';
 
+const PLACES = ['home', 'village', 'grove', 'foot'] as const;
 /** O JOGO SALVO: fica guardado no navegador e é atualizado sozinho enquanto se joga. */
 export interface Save {
   hero: Hero;
@@ -12,7 +13,7 @@ export interface Save {
   stats: Stats;
   /** com quem já se conversou */
   met: string[];
-  place: 'home' | 'village' | 'grove';
+  place: (typeof PLACES)[number];
   x: number;
   y: number;
 }
@@ -31,6 +32,8 @@ const QUESTS: unknown[] = [
   'lost',
   'flee',
   'forge',
+  'starve',
+  'climb',
 ] satisfies Quest[];
 /** de quanto em quanto tempo se salva, em segundos */
 const EVERY = 1;
@@ -44,7 +47,8 @@ export function readSave(): Save | undefined {
       !s ||
       (s.hero !== 'odashi' && s.hero !== 'atsu') ||
       !QUESTS.includes(s.quest) ||
-      (s.place !== 'home' && s.place !== 'village' && s.place !== 'grove') ||
+      !s.place ||
+      !PLACES.includes(s.place) ||
       !Number.isFinite(s.x) ||
       !Number.isFinite(s.y)
     )

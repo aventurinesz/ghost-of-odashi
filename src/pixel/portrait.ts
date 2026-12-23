@@ -1243,6 +1243,70 @@ function* farmer(x: Ctx, m: Mood): Generator<void> {
   cord(x, 'M58 93 C62 96 70 96 74 93', 1.2, '#cf5a44', '#741f1e');
 }
 
+function* crone(x: Ctx, m: Mood): Generator<void> {
+  const T: Tones = ['#4e484c', '#8b8583', '#beb8ae', '#f5f0e4'],
+    skin: Tones = ['#7c4636', '#b57c5e', '#d9a983', '#ebc6a2', '#f8dfc2'];
+  neck(x, skin);
+  yield;
+  robe(x, {
+    cloth: ['#24161f', '#4b303f', '#734e5e', '#a87f88'],
+    bands: [
+      ['#e6dcc4', '#9a8c76'],
+      ['#a08040', '#594320'],
+      ['#3a2a36', '#1d141b'],
+    ],
+    print: petals('#c79aa0', '#e8d08c'),
+  });
+  yield;
+  chignon(x, T, 121, -4);
+  yield;
+  face(
+    x,
+    {
+      shape: WOMAN,
+      skin,
+      iris: ['#1c1416', '#54433a', '#9a8470'],
+      brow: '#a7a09a',
+      browW: 1.7,
+      arch: 2.6,
+      eyeH: 5,
+      eyeW: 11.8,
+      lip: '#b3685a',
+      lipDark: '#5e2c28',
+      mouth: 10.2,
+      smile: 1.5,
+      blush: 0.24,
+      age: 1.1,
+      nose: 1.05,
+    },
+    m,
+  );
+  yield;
+  /* covinhas de quem sorriu muito */
+  for (const [a, s] of [
+    [51, -1],
+    [82, 1],
+  ] as const) {
+    stroke(x, [a, 72, a + s * 2, 75, a + s * 2, 79, a, 82], 0.8, skin[0]!, 0.5, true);
+    stroke(x, [a - s * 2, 68, a, 69.6, a + s * 2, 69.6, a + s * 4, 68], 0.7, skin[0]!, 0.42, true);
+  }
+  for (const k of [61, 64.6, 69.6, 73])
+    stroke(x, [k, 76.6, k + 0.2, 77.6, k, 78, k + 0.2, 78.8], 0.5, skin[0]!, 0.4, true);
+  swept(x, T, 123, -2);
+  yield;
+  /* pente de madeira e um grampo simples */
+  fill(x, 'M56 16.6 C62 11.6 72 11.6 77.6 16.4 L76 21 C71 17.4 62.6 17.4 57.6 21Z', '#1a1014');
+  fill(
+    x,
+    'M57.2 16.8 C62.4 12.8 71.4 12.8 76.4 16.6 L75.2 19.6 C70.6 16.4 63 16.4 58.4 19.6Z',
+    fade(x, 57, 0, 77, 0, [0, '#c08a56'], [0.5, '#8a5834'], [1, '#54321e']),
+  );
+  for (let i = 0; i < 9; i++)
+    line(x, `M${59.6 + i * 1.8} ${18.2 - sin((i / 8) * 3.1) * 2}v1.6`, 0.4, '#3a2014');
+  cord(x, 'M79 13 L94 6', 1.6, '#b98a58', '#5e3c22');
+  bead(x, 94, 6, 2.4, ['#1f3a34', '#3f7a68', '#7dbba0', '#d4f0dc']);
+}
+
 const PEARL: Tones = ['#8f6f86', '#d3a9ac', '#f4d6cc', '#fdeade', '#fffaf4'];
 function* matsumai(x: Ctx, m: Mood): Generator<void> {
   const T: Tones = ['#14366e', '#2c6fb6', '#5bb2ea', '#d2f3ff'];
@@ -1406,6 +1470,7 @@ function* matsumai(x: Ctx, m: Mood): Generator<void> {
 }
 
 const SITTERS: Partial<Record<Face, Sitter>> = {
+  crone: { back: ['#3a221c', '#b0774a'], paint: crone },
   matsumai: { back: ['#101c44', '#6fb8e6'], paint: matsumai },
   odashi: { back: ['#1d2a3c', '#5b7590'], paint: odashi },
   atsu: { back: ['#3a1f2a', '#a06a62'], paint: atsu },

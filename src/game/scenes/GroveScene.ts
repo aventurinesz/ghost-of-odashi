@@ -1,5 +1,6 @@
-import { ATTACK_TALK, TO_BE_CONTINUED } from '../../art/attackScript';
+import { ATTACK_TALK } from '../../art/attackScript';
 import { fade } from '../../art/frame';
+import { HOURS_LATER } from '../../art/hermitScript';
 import { DAZE, SPIRIT_TALK } from '../../art/spiritScript';
 import { cl, lerp, ss } from '../../art/util';
 import { audio } from '../../audio/AudioDirector';
@@ -21,6 +22,7 @@ import {
   trail,
 } from '../../pixel/grove';
 import type { SceneSpeech } from '../../art/villageScript';
+import { START } from '../../pixel/foothill';
 import type { Prop } from '../../pixel/house';
 import { burst, healing, matsumai, type Spirit } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
@@ -31,12 +33,11 @@ import { game } from '../../state/game';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
-import { Voices, wait, type Script } from '../stage';
+import { Voices, stroll, wait, type Script } from '../stage';
 import { walk } from '../walk';
-import { look, steer, walker, type Walker } from '../walker';
+import { look, walker, type Walker } from '../walker';
 import { StageScene } from './StageScene';
 
-export const GROVE_OVER = 'grove-over';
 interface Mother {
   body: Walker;
   kneel: boolean;
@@ -223,13 +224,7 @@ export class GroveScene extends StageScene {
 
   /** a mãe anda até um ponto; se ele fica fora do mapa, ela some por ali */
   private *go(x: number, y: number, speed: number): Script {
-    const m = this.mother!.body;
-    for (let dt = 0; ; dt = yield) {
-      const left = Math.hypot(x - m.x, y - m.y);
-      if (left < 4) break;
-      steer(m, ((x - m.x) / left) * speed, ((y - m.y) / left) * speed, dt, speed, 1.4);
-    }
-    for (let i = 0; i < 10; i++) steer(m, 0, 0, yield, speed, 1.4);
+    yield* stroll(this.mother!.body, x, y, speed);
   }
 
   /** anda livre até uma altura do mapa; each roda a cada quadro, e back é dito a quem volta */
@@ -394,17 +389,18 @@ export class GroveScene extends StageScene {
     saveAt('grove', { x: h.x, y: h.y });
   }
 
-  /** a caminho das montanhas; a história, por enquanto, para no fim da trilha */
+  /** a caminho das montanhas: horas de trilha, que passam com a tela escura */
   private *road(): Script {
     yield* this.roam(END, SPIRIT_TALK.volta);
     saveAt('grove', { x: trail(END + 60), y: END + 60 });
-    game.set({ caption: TO_BE_CONTINUED });
+    game.set({ caption: HOURS_LATER });
     yield* wait(1.8, (u) => (this.dark = u));
     game.set({ captionOn: true });
-    yield* wait(4);
+    yield* wait(3.2);
     game.set({ captionOn: false });
-    yield* wait(1.2);
-    this.game.events.emit(GROVE_OVER);
+    yield* wait(0.8);
+    saveAt('foot', START);
+    this.scene.start('foot', {});
     for (;;) yield;
   }
 

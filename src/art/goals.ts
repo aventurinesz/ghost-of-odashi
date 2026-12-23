@@ -11,6 +11,8 @@ export const GOALS: Partial<Record<Quest, string>> = {
   attack: 'Ajude a vila',
   flee: 'Fuja pelo bosque',
   forge: 'Vá até a vila dos ferreiros, nas montanhas',
+  starve: 'Peça ajuda na casinha',
+  climb: 'Suba os degraus da montanha',
 };
 /** no treino, quando a experiência já basta para uma melhoria */
 export const SPEND = 'Melhore um atributo';

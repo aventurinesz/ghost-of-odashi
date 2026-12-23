@@ -3,6 +3,8 @@ import { sakuraTree } from '../pixel/draw';
 import { PROPS, houseMap } from '../pixel/house';
 import { sittings } from '../pixel/portrait';
 import { breed } from '../pixel/beasts';
+import { FOOT_PROPS, stepFoot } from '../pixel/foothill';
+import { ROOM_PROPS, stepRoom } from '../pixel/hut';
 import { GROVE_PROPS, stepGrove } from '../pixel/grove';
 import { summon } from '../pixel/matsumai';
 import { kindle } from '../pixel/ruin';
@@ -37,6 +39,16 @@ function* everything(): Generator<void> {
   while (!stepGrove()) yield;
   yield* summon();
   for (const p of GROVE_PROPS.slice(-60)) {
+    p.draw(x, 0);
+    yield;
+  }
+  while (!stepFoot()) yield;
+  for (const p of FOOT_PROPS) {
+    p.draw(x, 0);
+    yield;
+  }
+  while (!stepRoom()) yield;
+  for (const p of ROOM_PROPS) {
     p.draw(x, 0);
     yield;
   }

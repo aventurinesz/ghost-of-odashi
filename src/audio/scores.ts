@@ -404,6 +404,47 @@ function roadTurn(K: Instruments, turn: number): void {
   }
 }
 
+/* ---------- junto do fogo da velha senhora: koto sem pressa e uma flauta baixa ---------- */
+const HEARTH: Note[][] = [
+  [
+    [0, 62],
+    [1.5, 66],
+    [3, 69],
+    [4, 71],
+    [6, 69],
+    [8, 66],
+    [9.5, 64],
+    [11, 62],
+    [12, 64],
+    [14, 57],
+  ],
+  [
+    [0, 69],
+    [1.5, 71],
+    [3, 74],
+    [4, 71],
+    [6, 66],
+    [8, 69],
+    [9.5, 66],
+    [11, 64],
+    [12, 62],
+  ],
+];
+function hearthTurn(K: Instruments, turn: number): void {
+  HEARTH[turn % 2]!.forEach(([a, m]) => K.koto(a, m, 0.17));
+  [
+    [50, 57, 66],
+    [55, 59, 66],
+    [47, 54, 62],
+    [45, 57, 64],
+  ].forEach((c, i) => K.pad(i * 4 - (i ? 0.4 : 0), i * 4 + 5, c, 0.016));
+  if (turn % 2) {
+    K.flute(4, 3, 74, 0.024);
+    K.flute(8.5, 2.4, 69, 0.024);
+    K.flute(12, 3, 66, 0.024);
+  }
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -412,7 +453,7 @@ interface Loop {
   intro: (K: Instruments) => void;
   turn: (K: Instruments, turn: number) => void;
 }
-export type LoopName = 'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove' | 'spirit' | 'road';
+export type LoopName = 'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove' | 'spirit' | 'road' | 'hearth';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -422,4 +463,5 @@ export const LOOPS: Record<LoopName, Loop> = {
   grove: { length: 16, wait: 1.5, intro: (K) => K.wind([[3, 380]], [[4, 0.02]]), turn: groveTurn },
   spirit: { length: 16, wait: 1.2, intro: () => {}, turn: spiritTurn },
   road: { length: 16, wait: 0.8, intro: (K) => K.wind([[3, 420]], [[4, 0.012]]), turn: roadTurn },
+  hearth: { length: 16, wait: 0.8, intro: () => {}, turn: hearthTurn },
 };

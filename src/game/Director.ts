@@ -7,12 +7,14 @@ import { refill } from '../state/vitals';
 import { ChooseScene } from './scenes/ChooseScene';
 import { CutsceneScene, FILM_OVER } from './scenes/CutsceneScene';
 import { GateScene } from './scenes/GateScene';
-import { GROVE_OVER, GroveScene } from './scenes/GroveScene';
+import { FootScene } from './scenes/FootScene';
+import { GroveScene } from './scenes/GroveScene';
 import { HomeScene } from './scenes/HomeScene';
 import { TitleScene } from './scenes/TitleScene';
 import { VillageScene } from './scenes/VillageScene';
+import { STORY_OVER } from './stage';
 
-const SCENES = ['gate', 'title', 'cutscene', 'choose', 'home', 'village', 'grove'];
+const SCENES = ['gate', 'title', 'cutscene', 'choose', 'home', 'village', 'grove', 'foot'];
 
 /** Cria o jogo do Phaser e conduz a passagem entre as cenas. É só com ele que a interface fala. */
 export class Director {
@@ -33,10 +35,19 @@ export class Director {
       render: { antialias: true, powerPreference: 'high-performance' },
       audio: { noAudio: true },
       input: { keyboard: false, mouse: false, touch: false },
-      scene: [GateScene, TitleScene, CutsceneScene, ChooseScene, HomeScene, VillageScene, GroveScene],
+      scene: [
+        GateScene,
+        TitleScene,
+        CutsceneScene,
+        ChooseScene,
+        HomeScene,
+        VillageScene,
+        GroveScene,
+        FootScene,
+      ],
     });
     this.phaser.events.on(FILM_OVER, () => this.openChoose());
-    this.phaser.events.on(GROVE_OVER, () => this.openTitle());
+    this.phaser.events.on(STORY_OVER, () => this.openTitle());
     this.watcher = new ResizeObserver(() => this.fit());
     this.watcher.observe(parent);
     settings.subscribe(() => this.fit());
@@ -107,7 +118,7 @@ export class Director {
     const { mode, paused } = game.get(),
       { scene } = this.phaser;
     if (mode !== 'home' || on === paused) return;
-    for (const k of ['home', 'village', 'grove']) {
+    for (const k of ['home', 'village', 'grove', 'foot']) {
       if (on && scene.isActive(k)) scene.pause(k);
       if (!on && scene.isPaused(k)) scene.resume(k);
     }

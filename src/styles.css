@@ -764,6 +764,11 @@ kbd {
 .hint.gone {
   opacity: 0;
 }
+/* dá lugar às legendas, que aparecem no mesmo canto */
+.hint.aside {
+  opacity: 0;
+  transition-delay: 0s;
+}
 .to-menu {
   position: absolute;
   top: 2vh;

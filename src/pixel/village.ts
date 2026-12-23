@@ -424,7 +424,7 @@ interface House {
   /** cor do pano na porta: só lojas têm */
   noren?: string;
 }
-function house(x: Ctx, { X, base, w, thatch, door, noren }: House): void {
+export function house(x: Ctx, { X, base, w, thatch, door, noren }: House): void {
   const top = base - 54,
     mid = X + w / 2;
   shadow(x, mid + 6, base, w / 2 + 14, 9, 0.4);

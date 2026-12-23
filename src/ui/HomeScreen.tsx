@@ -41,7 +41,7 @@ const ACTS: [Act, string][] = [
 ];
 /** Falas, dica de controles e botões de andar para telas de toque. */
 export function HomeScreen({ director }: { director: Director }) {
-  const { talk, free, near, paused, quest } = game.use(),
+  const { talk, free, near, paused, quest, captionOn } = game.use(),
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
@@ -136,7 +136,7 @@ export function HomeScreen({ director }: { director: Director }) {
       )}
       {playing && (
         <>
-          <div className={`hint pixel-box ${walked ? 'gone' : ''}`}>
+          <div className={`hint pixel-box ${walked ? 'gone' : ''} ${captionOn ? 'aside' : ''}`}>
             <Controls />
           </div>
           <WalkPad onWalk={() => setWalked(true)} />

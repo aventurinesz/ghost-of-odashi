@@ -106,6 +106,8 @@ export class Player {
   maimed = maimed(game.get().quest);
   /** com o braço esquerdo feito de luz */
   radiant = radiant(game.get().quest);
+  /** com um pano enrolado no braço de luz */
+  wrapped = false;
   /** de joelhos */
   low = false;
   /** quanto da velocidade normal: 1 é o passo inteiro */
@@ -550,6 +552,7 @@ export class Player {
       t: this.t,
       maimed: this.maimed,
       radiant: this.radiant,
+      wrapped: this.wrapped,
       low: this.low,
       sack: game.get().quest === 'carry',
       roll: d && d.t < DODGE_TIME ? d.t / DODGE_TIME : undefined,
@@ -570,6 +573,11 @@ export class Player {
       X = h.x + side,
       Y = h.y - 21 - z,
       beat = 1 + 0.12 * Math.sin(t * 3.1) + 0.05 * Math.sin(t * 11);
+    if (this.wrapped) {
+      /* só um resto de luz atravessa o pano */
+      glow(x, X, Y, 24, '90,170,255', 0.2 * beat);
+      return;
+    }
     glow(x, X, Y, 46, '70,150,255', 0.42 * beat);
     glow(x, X, Y, 17, '170,225,255', 0.4 * beat);
     person(x, game.get().hero, h.x, h.y, { ...pose, glowing: true });
@@ -608,6 +616,7 @@ export class Player {
         ghost: true,
         maimed: this.maimed,
         radiant: this.radiant,
+        wrapped: this.wrapped,
       });
     }
     x.globalAlpha = 1;

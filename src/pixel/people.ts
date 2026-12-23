@@ -17,7 +17,8 @@ export type Who =
   | 'neighbor'
   | 'carpenter'
   | 'weaver'
-  | 'kid';
+  | 'kid'
+  | 'crone';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 type Side = 'down' | 'up' | 'side';
 
@@ -60,6 +61,8 @@ type Look = {
   beard?: boolean;
   /** lenço amarrado na cabeça */
   scarf?: boolean;
+  /** rugas no rosto */
+  aged?: boolean;
 };
 
 const base = {
@@ -272,6 +275,18 @@ const LOOKS = {
       },
     ),
   },
+  crone: {
+    legs: 17,
+    body: 'mother',
+    aged: true,
+    colors: dressed(
+      'mother',
+      ['#4a3140', '#6e4a58', '#936c74'],
+      ['#5a4420', '#8f7034'],
+      ['#3a2a36', '#584150', '#77606c'],
+      GRAY,
+    ),
+  },
 } as Record<Who, Look>;
 
 export interface Pose {
@@ -307,6 +322,8 @@ export interface Pose {
   maimed?: boolean;
   /** com o braço esquerdo feito de luz */
   radiant?: boolean;
+  /** o braço de luz está coberto por um pano */
+  wrapped?: boolean;
   /** desenha só o que é feito de luz, para brilhar por cima da noite */
   glowing?: boolean;
 }
@@ -386,6 +403,8 @@ interface Frame {
   gone: Gone;
   /** qual braço é feito de luz, contado como o que falta */
   light: Gone;
+  /** esse braço está enrolado em um pano */
+  wrap: boolean;
 }
 
 /**
@@ -561,9 +580,10 @@ function tumble(
   f: number,
   gone: Gone,
   light: Gone,
+  wrap = false,
   glowing = false,
 ): HTMLCanvasElement {
-  const key = `${who}${side}${f}/${gone}${light}`,
+  const key = `${who}${side}${f}/${gone}${light}${wrap}`,
     known = rolls.get(key);
   if (known && glowing) {
     let bright = rollLights.get(key);
@@ -577,7 +597,9 @@ function tumble(
     { E, P, D, limb } = brush(() => x, C),
     boy = who === 'odashi',
     { hip, chest, head, hand, knee, foot, spin } = tumbleAt(f / (TURNS - 1)),
-    a = (spin * Math.PI) / 180;
+    a = (spin * Math.PI) / 180,
+    hand3: Shade = wrap ? 't' : '3',
+    limb2: Shade = wrap ? 't' : '2';
   x.translate(CX, FOOT);
 
   if (side === 'side') {
@@ -610,9 +632,9 @@ function tumble(
           h = at(hand, dx),
           e: [number, number] = [(s[0] + h[0]) / 2 - 1, (s[1] + h[1]) / 2 + 1.4];
         const bright = light === (near ? -1 : 1);
-        E(bright ? '3' : 's', h[0], h[1], 1.8, 1.8);
-        seg(bright ? '2' : near ? 'w' : 'W', e, 1.9, h, 1.4);
-        if (bright) limb('4', e[0], e[1], 0.6, h[0], h[1], 0.6);
+        E(bright ? hand3 : 's', h[0], h[1], 1.8, 1.8);
+        seg(bright ? limb2 : near ? 'w' : 'W', e, 1.9, h, 1.4);
+        if (bright && !wrap) limb('4', e[0], e[1], 0.6, h[0], h[1], 0.6);
         seg(near ? 'r' : 'R', s, 2.6, e, 2.8);
         if (near) limb('q', s[0] - 1, s[1] - 1, 0.7, e[0] - 1, e[1] - 1.4, 0.7);
       };
@@ -703,8 +725,8 @@ function tumble(
           () => {
             const ex = s * 8.6,
               ey = (y(chest) + y(hand)) / 2 + 1;
-            E(light === s ? '3' : 's', s * 7.6, y(hand), 1.8, 1.8);
-            limb(light === s ? '2' : lit ? 'w' : 'W', ex, ey, 2, s * 7.6, y(hand) - 0.6, 1.6);
+            E(light === s ? hand3 : 's', s * 7.6, y(hand), 1.8, 1.8);
+            limb(light === s ? limb2 : lit ? 'w' : 'W', ex, ey, 2, s * 7.6, y(hand) - 0.6, 1.6);
             limb(lit ? 'r' : 'R', s * 5.6, y(chest), 2.8, ex, ey + 0.6, 2.9);
             E(lit ? 'r' : 'R', ex, ey, 2.9, 2.4);
             E(lit ? 'r' : 'R', s * 5.4, y(chest), 2.9, 2.9);
@@ -767,13 +789,13 @@ function tumble(
     ]);
     parts.sort((m, n) => m[0] - n[0]).forEach(([, draw]) => draw());
   }
-  crisp(c, light ? C : LOOKS[who].colors);
+  crisp(c, light && !wrap ? C : LOOKS[who].colors);
   rolls.set(key, c);
-  return glowing ? tumble(who, side, f, gone, light, true) : c;
+  return glowing ? tumble(who, side, f, gone, light, wrap, true) : c;
 }
 
 function build(who: Who, o: Frame): Sprite {
-  const { legs, colors, body = who, hat, beard, scarf } = LOOKS[who],
+  const { legs, colors, body = who, hat, beard, scarf, aged } = LOOKS[who],
     C: Record<Shade, string> = { ...colors, ...LIGHT },
     c = sheet(CW, CH),
     { side, low } = o,
@@ -1005,6 +1027,20 @@ function build(who: Who, o: Frame): Sprite {
       /* a manga acaba no meio do braço; dali em diante, só luz */
       const mx = (ax + ex) / 2,
         my = (ay + ey) / 2 + 0.6;
+      if (o.wrap) {
+        /* um pano claro dá voltas do cotovelo até a mão, com uma ponta solta */
+        E('t', hx, hy + 0.6, 2.1, 2.1);
+        limb('t', mx, my, 2.5, ex, ey, 2.5);
+        limb('t', ex, ey, 2.5, hx, hy, 2);
+        for (const k of [0.15, 0.5, 0.85]) {
+          const a = ex + (hx - ex) * k,
+            b = ey + (hy - ey) * k;
+          limb('T', a - 2, b - 0.6, 0.45, a + 2, b + 0.6, 0.45);
+        }
+        limb('t', hx, hy, 0.8, hx - 1 + drift * 0.7, hy + 6, 0.5);
+        limb(lit ? 'r' : 'R', ax, ay, 2.5, mx, my, 3);
+        return;
+      }
       E('3', hx, hy + 0.6, 2.1, 2.1);
       limb('2', mx, my, 2.4, ex, ey, 2.3);
       E('2', ex, ey, 2.3, 2.3);
@@ -1175,7 +1211,8 @@ function build(who: Who, o: Frame): Sprite {
           const hy = sh + 5 + e * (up ? 1 : 8),
             hx = s * (4.6 - e * 1.6) + o.tilt * e * 8;
           arm(s * 6, sh + 2.4, s * (8.4 - e * 1.6) + o.tilt * e * 3, sh + 6.6 + e * 2, hx, hy, s < 0);
-          if (e > 0.4) E(o.light === s ? '3' : 's', hx, hy + 0.8, 1.7 + e * 1.1, 1.8 + e * 0.9);
+          if (e > 0.4)
+            E(o.light === s ? (o.wrap ? 't' : '3') : 's', hx, hy + 0.8, 1.7 + e * 1.1, 1.8 + e * 0.9);
         } else
           arm(
             s * 6,
@@ -1470,6 +1507,19 @@ function build(who: Who, o: Frame): Sprite {
     D('w', a - 4, hc - 2, 3, 1);
     if (!away) D('w', 2, hc - 2, 3, 1);
   }
+  if (aged && side !== 'up') {
+    /* marcas da idade ao lado da boca e debaixo dos olhos */
+    if (away) {
+      D('S', 2, hc + 4, 1, 2);
+      D('S', 3, hc + 3, 2, 1);
+      D('H', 3, hc - 1, 3, 1);
+    } else
+      for (const s of [-1, 1]) {
+        D('S', s < 0 ? -3 : 2, hc + 4, 1, 2);
+        D('S', s < 0 ? -5 : 3, hc + 3, 2, 1);
+        D('H', s < 0 ? -5 : 2, hc - 1, 3, 1);
+      }
+  }
   if (scarf) {
     P(
       't',
@@ -1494,8 +1544,8 @@ function build(who: Who, o: Frame): Sprite {
     limb('w', -10, hc - 3, 0.5, -3, hc - 9, 0.5);
   }
   crisp(c, colors);
-  crisp(upper, o.light ? C : colors);
-  return { legs: c, top: upper, light: o.light ? onlyLight(upper) : undefined };
+  crisp(upper, o.light && !o.wrap ? C : colors);
+  return { legs: c, top: upper, light: o.light && !o.wrap ? onlyLight(upper) : undefined };
 }
 
 /** momento do ataque forte em que o braço dispara */
@@ -1623,7 +1673,7 @@ function force(x: Ctx, side: Side, sh: number, k: number, n: number, tilt: numbe
 }
 
 function sprite(who: Who, o: Frame): Sprite {
-  const key = `${who}${o.side}${o.f}/${o.amp}${o.shut}${o.low}${o.talk}${o.cook}/${o.air}${o.blow}${o.reach}/${o.tilt}/${o.gone}${o.light}`;
+  const key = `${who}${o.side}${o.f}/${o.amp}${o.shut}${o.low}${o.talk}${o.cook}/${o.air}${o.blow}${o.reach}/${o.tilt}/${o.gone}${o.light}${o.wrap}`;
   let c = cache.get(key);
   if (!c) cache.set(key, (c = build(who, o)));
   return c;
@@ -1647,6 +1697,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     side = facing === 'left' || facing === 'right' ? 'side' : facing,
     gone = o.maimed ? goneAt(facing) : 0,
     light = o.radiant ? goneAt(facing) : 0,
+    wrap = !!o.wrapped,
     glowing = !!o.glowing,
     /* girando, o corpo ainda não aponta para o alvo */
     tilt = (facing === ahead && punch?.tilt) || 0,
@@ -1689,6 +1740,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       cook: o.cooking ? floor(t * 14) % 12 : -1,
       gone,
       light,
+      wrap,
     }),
     /* menor passo possível na tela: um pixel de verdade */
     fine = x.getTransform().a || 1,
@@ -1711,7 +1763,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
   if (facing === 'left') x.scale(-1, 1);
   if (roll !== undefined) {
     x.drawImage(
-      tumble(who, side, Math.min(TURNS - 1, floor(roll * TURNS)), gone, light, glowing),
+      tumble(who, side, Math.min(TURNS - 1, floor(roll * TURNS)), gone, light, wrap, glowing),
       -CX,
       -FOOT,
     );
@@ -1801,6 +1853,7 @@ export function sleeper(x: Ctx, who: Who, X: number, Y: number, asleep: boolean)
       reach: 0,
       gone: 0,
       light: 0,
+      wrap: false,
     }).top,
     face = FOOT - 26;
   x.drawImage(c, 0, 0, CW, face + 16, floor(X) - CX, floor(Y) - face, CW, face + 16);

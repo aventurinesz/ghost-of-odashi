@@ -1,8 +1,10 @@
+import { HERMIT_NAME } from '../art/hermitScript';
 import { HEROES, MOTHER_NAME } from '../art/homeScript';
 import { SPIRIT_NAME, UNKNOWN } from '../art/spiritScript';
 import type { SceneSpeech } from '../art/villageScript';
 import { game } from '../state/game';
 import { walk } from './walk';
+import { steer, type Walker } from './walker';
 
 /*
  * CENAS DIRIGIDAS: um roteiro que anda sozinho. Cada `yield` espera o próximo quadro e recebe quantos
@@ -21,10 +23,23 @@ export function* wait(seconds: number, during?: (u: number) => void): Script {
   }
 }
 
-/** Uma conversa entre quem joga e a mãe, ou a deusa, dentro de uma cena dirigida. */
+/** avisa que a história, por enquanto, acabou */
+export const STORY_OVER = 'story-over';
+
+/** leva alguém em linha reta até um ponto, e espera que pare */
+export function* stroll(w: Walker, x: number, y: number, speed: number): Script {
+  for (let dt = 0; ; dt = yield) {
+    const left = Math.hypot(x - w.x, y - w.y);
+    if (left < 4) break;
+    steer(w, ((x - w.x) / left) * speed, ((y - w.y) / left) * speed, dt, speed, 1.4);
+  }
+  for (let i = 0; i < 10; i++) steer(w, 0, 0, yield, speed, 1.4);
+}
+
+/** Uma conversa entre quem joga e outra pessoa, ou a deusa, dentro de uma cena dirigida. */
 export class Voices {
   /** quem está falando, enquanto a boca se mexe */
-  speaker: 'mother' | 'hero' | 'matsumai' | undefined;
+  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | undefined;
   private left = 0;
 
   /** quake: o que fazer nas falas em que a terra treme */
@@ -37,13 +52,19 @@ export class Voices {
         { name } = HEROES[hero],
         text = fala
           .replace('{nome}', name)
-          .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA');
+          .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA')
+          .replaceAll('{meu jovem}', hero === 'odashi' ? 'meu rapaz' : 'minha menina')
+          .replaceAll('{Obrigado}', hero === 'odashi' ? 'Obrigado' : 'Obrigada');
       if (estrondo) this.quake();
-      this.speaker = quem === 'heroi' ? 'hero' : quem === 'morador' ? 'mother' : 'matsumai';
+      this.speaker = (
+        { heroi: 'hero', morador: 'mother', deusa: 'matsumai', voz: 'matsumai', senhora: 'crone' } as const
+      )[quem];
       this.left = text.length * PER_LETTER;
       game.set({
         talk: {
-          who: { heroi: name, morador: MOTHER_NAME, deusa: SPIRIT_NAME, voz: UNKNOWN }[quem],
+          who: { heroi: name, morador: MOTHER_NAME, deusa: SPIRIT_NAME, voz: UNKNOWN, senhora: HERMIT_NAME }[
+            quem
+          ],
           face: this.speaker === 'hero' ? hero : this.speaker,
           text,
         },

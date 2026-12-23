@@ -120,7 +120,7 @@ function* paint(): Generator<void> {
 
 /** samambaia com o pé em (X, Y) */
 const ferns: (HTMLCanvasElement | undefined)[] = [];
-function fern(kind: number): HTMLCanvasElement {
+export function fern(kind: number): HTMLCanvasElement {
   const known = ferns[kind];
   if (known) return known;
   const c = sheet(40, 28),
@@ -140,7 +140,7 @@ function fern(kind: number): HTMLCanvasElement {
 }
 /** pedra com musgo */
 const rocks: (HTMLCanvasElement | undefined)[] = [];
-function rock(kind: number): HTMLCanvasElement {
+export function rock(kind: number): HTMLCanvasElement {
   const known = rocks[kind];
   if (known) return known;
   const w = 26 + kind * 9,

@@ -7,7 +7,7 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros */
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir */
 export type Quest =
   | 'none'
   | 'go'
@@ -21,14 +21,16 @@ export type Quest =
   | 'attack'
   | 'lost'
   | 'flee'
-  | 'forge';
+  | 'forge'
+  | 'starve'
+  | 'climb';
 /** a missão do treino já acabou? */
 export const trained = (q: Quest): boolean =>
-  ['free', 'return', 'told', 'attack', 'lost', 'flee', 'forge'].includes(q);
+  ['free', 'return', 'told', 'attack', 'lost', 'flee', 'forge', 'starve', 'climb'].includes(q);
 /** já perdeu o braço? */
 export const maimed = (q: Quest): boolean => q === 'lost' || q === 'flee';
 /** já tem o braço de luz? */
-export const radiant = (q: Quest): boolean => q === 'forge';
+export const radiant = (q: Quest): boolean => ['forge', 'starve', 'climb'].includes(q);
 /** o arroz já foi entregue? */
 export const delivered = (q: Quest): boolean => q !== 'none' && q !== 'go' && q !== 'carry';
 

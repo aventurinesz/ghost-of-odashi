@@ -267,6 +267,25 @@ class AudioDirector {
     this.track.whoosh(0, 0.1);
     this.track.pat(0.2, 0.3, 700);
   }
+  /** três batidas na porta de madeira */
+  rap(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    for (const a of [0, 0.24, 0.48]) {
+      K.thud(a, 0.5, 130);
+      K.pat(a, 0.4, 900);
+    }
+  }
+  /** um gole */
+  sip(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.05);
+    K.pat(0.34, 0.2, 420);
+    K.pat(0.5, 0.14, 340);
+  }
   /** voz de quem fala: cada nome tem a sua altura */
   voice(who: string): void {
     if (!this.ctx || !this.track) return;
