@@ -183,7 +183,7 @@ export function* paintLand({ land, low, road, stair }: Painted): Generator<void,
 }
 
 /** uma pedra em que se sobe: topo nevado e face de rocha; ou um caixote */
-function paintRise(x: Ctx, { x: X, y: Y, w, h, high, look }: Rise): void {
+export function paintRise(x: Ctx, { x: X, y: Y, w, h, high, look }: Rise): void {
   shadow(x, X + w / 2 + 3, Y + h + high, w / 2 + 6, 6, 0.42);
   if (look === 'crate') {
     for (let i = 0; i * 7 < w; i++)

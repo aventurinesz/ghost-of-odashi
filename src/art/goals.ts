@@ -18,6 +18,10 @@ export const GOALS: Partial<Record<Quest, string>> = {
   blade: 'Corte, corte e soco de luz nos troncos',
   job: 'Fale com a chefe dos caçadores, no portão',
   hunt: 'Cace javalis na montanha',
+  hunter: 'Volte para casa e durma',
+  called: 'Siga a luz azul',
+  travel: 'Toque no fragmento de luz e viaje até a cidade',
+  city: 'Fale com o comandante da guarda, no quartel',
 };
 /** no treino, quando a experiência já basta para uma melhoria */
 export const SPEND = 'Melhore um atributo';

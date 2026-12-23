@@ -2,6 +2,7 @@ import { fade } from '../../art/frame';
 import { HERMIT_NAME, HERMIT_TALK, WEARY } from '../../art/hermitScript';
 import { cl, lerp, sin, ss, type Ctx } from '../../art/util';
 import type { SceneSpeech } from '../../art/villageScript';
+import { YURAI_TALK, type Port } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import { glow, mood, openView, showView } from '../../pixel/draw';
 import {
@@ -18,19 +19,21 @@ import {
   footOpen,
   openDoor,
 } from '../../pixel/foothill';
+import { FRAGMENTS, column, fragment, fragmentAir, shardBox } from '../../pixel/fragment';
 import type { Prop } from '../../pixel/house';
 import { FIRE, ROOM, ROOM_PROPS, SEAT, bowl, fallenCloth, roomAir, roomFire, roomMap } from '../../pixel/hut';
 import { burst } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
 import { person } from '../../pixel/people';
 import { swoon } from '../../pixel/swoon';
-import { game } from '../../state/game';
+import { game, since, travels } from '../../state/game';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
 import { Voices, stroll, wait, type Script } from '../stage';
 import { walk } from '../walk';
 import { blocks, look, touches, walker, type Walker } from '../walker';
+import { Warp, ask, chosen, landing } from '../warp';
 import { StageScene } from './StageScene';
 
 /** com fome e sede, anda mais devagar; quanto da visão isso leva */
@@ -42,6 +45,8 @@ const REACH = 40;
 const DARK = 0.84;
 const DAWN = 0.5;
 const DAY = 0.14;
+const SHARD = fragment(FRAGMENTS.foot);
+const SHARD_SOLID = shardBox(FRAGMENTS.foot);
 
 /** O pé da montanha: a chegada com fome, a casinha da velha senhora e a conversa sobre o braço de luz. */
 export class FootScene extends StageScene {
@@ -71,18 +76,27 @@ export class FootScene extends StageScene {
   private cloth: number | undefined;
   /** segundos desde o clarão do braço */
   private blast: number | undefined;
+  private warp = new Warp();
+  /** os fragmentos de luz já despertaram? */
+  private lit = false;
 
   constructor() {
     super('foot');
   }
 
-  init({ at }: { at?: { x: number; y: number } } = {}): void {
-    const fed = game.get().quest === 'climb',
+  init({ at, warp }: { at?: { x: number; y: number }; warp?: boolean } = {}): void {
+    const { quest } = game.get(),
+      fed = since(quest, 'climb'),
+      lit = travels(quest),
+      solid = lit ? [...FOOT_SOLID, SHARD_SOLID] : FOOT_SOLID,
       free = (x: number, y: number) =>
         footOpen(x, y) &&
-        !FOOT_SOLID.some((b) => touches(x, y, b.x, b.y, b.w, b.h)) &&
+        !solid.some((b) => touches(x, y, b.x, b.y, b.w, b.h)) &&
         !(this.host && blocks(this.host, this.player.body, x, y));
     this.t = 0;
+    this.lit = lit;
+    this.warp = new Warp();
+    if (warp) at = landing('foot');
     this.control = this.led = this.inside = this.hostLow = false;
     this.dark = 1;
     this.gloom = fed ? DAY : DARK;
@@ -92,7 +106,7 @@ export class FootScene extends StageScene {
     this.host = fed ? walker(DOOR.x, DOOR.y + 1, 'down') : undefined;
     walk.clear();
     this.player = new Player(START.x, START.y, 'up', free);
-    this.player.hard = (x, y) => !footOpen(x, y) || FOOT_SOLID.some((b) => touches(x, y, b.x, b.y, b.w, b.h));
+    this.player.hard = (x, y) => !footOpen(x, y) || solid.some((b) => touches(x, y, b.x, b.y, b.w, b.h));
     if (at && free(at.x, at.y)) this.player.place(at.x, Math.max(END + 30, at.y));
     else if (fed) this.player.place(DOOR.x, DOOR.y + 40);
     this.player.slow = fed ? 1 : WEAK_PACE;
@@ -101,7 +115,8 @@ export class FootScene extends StageScene {
     refill();
     audio.mood('road');
     game.set({ talk: undefined, near: undefined, captionOn: false, free: false, night: false });
-    this.script = this.story(fed);
+    game.set({ travel: undefined, going: undefined });
+    this.script = this.story(fed, !!warp);
   }
 
   protected paint(dt: number): void {
@@ -115,11 +130,16 @@ export class FootScene extends StageScene {
     if (this.inside) this.drawRoom();
     else this.drawOutside();
     if (this.dark > 0) fade(0x050103, Math.ceil(this.dark * 16) / 16);
+    this.warp.over();
   }
 
   /* ---------- o roteiro ---------- */
-  private *story(fed: boolean): Script {
-    yield* wait(1.2, (u) => (this.dark = 1 - u));
+  private *story(fed: boolean, warp: boolean): Script {
+    if (warp) {
+      this.player.body.facing = 'down';
+      this.dark = 0;
+      yield* this.warp.arrive();
+    } else yield* wait(1.2, (u) => (this.dark = 1 - u));
     if (!fed) {
       yield* this.arrive();
       yield* this.meet();
@@ -154,12 +174,16 @@ export class FootScene extends StageScene {
   /** perto da porta, mostra o que dá para fazer; true quando quem joga pede */
   private asks(label: string): boolean {
     const { body: h, busy } = this.player,
-      close = Math.hypot(h.x - DOOR.x, (h.y - DOOR.y - 6) * 1.1) < REACH,
-      near = close ? label : undefined;
+      { foot } = FRAGMENTS,
+      door = Math.hypot(h.x - DOOR.x, (h.y - DOOR.y - 6) * 1.1) < REACH,
+      shard = !door && this.lit && Math.hypot(h.x - foot.x, h.y - foot.y - 12) < 34,
+      near = door ? label : shard ? 'Viajar pela luz' : undefined;
     if (game.get().near !== near) game.set({ near });
-    if (!close || busy || !walk.wants('talk')) return false;
+    if (!near || busy || !walk.wants('talk')) return false;
     walk.done('talk');
-    return true;
+    /* a escolha do destino abre por cima, sem interromper o passeio */
+    if (shard) ask('foot').next();
+    return door;
   }
 
   /** leva quem joga até um ponto */
@@ -344,19 +368,35 @@ export class FootScene extends StageScene {
     const { player, voices } = this,
       h = player.body;
     while (h.y > END) {
-      let talk = false;
+      let talk = false,
+        to: Port | undefined;
       yield* this.roam(
         HERMIT_TALK.volta,
-        () => (talk = this.asks(`Conversar: ${HERMIT_NAME}`)) || h.y <= END,
+        () => !!(to = chosen()) || (talk = this.asks(`Conversar: ${HERMIT_NAME}`)) || h.y <= END,
       );
+      if (to) return yield* this.depart(to);
       if (!talk) break;
       h.facing = Math.abs(h.x - DOOR.x) > 22 ? (h.x > DOOR.x ? 'left' : 'right') : 'up';
       h.turn = 0;
-      yield* voices.say(HERMIT_TALK.depois);
+      if (!this.lit) yield* voices.say(HERMIT_TALK.depois);
+      else if (game.get().met.includes('high-crone')) yield* voices.say(YURAI_TALK.senhoraDepois);
+      else {
+        yield* voices.say(YURAI_TALK.senhora);
+        game.set({ met: [...game.get().met, 'high-crone'] });
+        saveAt('foot', h);
+      }
     }
     saveAt('foot', { x: h.x, y: END + 50 });
     yield* wait(1.4, (u) => (this.dark = u));
     this.scene.start('smiths', {});
+    for (;;) yield;
+  }
+
+  private *depart(to: Port): Script {
+    this.player.body.facing = 'down';
+    yield* this.warp.depart();
+    saveAt(to, landing(to));
+    this.scene.start(to, { warp: true });
     for (;;) yield;
   }
 
@@ -413,6 +453,7 @@ export class FootScene extends StageScene {
     );
     /* a porta faz parte da parede: fica atrás de quem está na frente dela */
     things.push({ base: DOOR.y - 3, draw: () => openDoor(x, this.door) }, ...this.people(x));
+    if (this.lit) things.push(SHARD);
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
     const lights: Light[] = [[h.x, h.y - 18, 74, 0.4]];
@@ -421,6 +462,8 @@ export class FootScene extends StageScene {
     x.save();
     x.translate(-ox, -oy);
     footAir(x, t, cl((DARK - gloom) / (DARK - DAY)));
+    if (this.lit) fragmentAir(x, FRAGMENTS.foot, t);
+    column(x, h.x, h.y, this.warp.beam, t);
     player.shine(x);
     x.restore();
     mood(v, '6,6,16', lerp(0.3, 0.6, gloom), '#f2ecf4');

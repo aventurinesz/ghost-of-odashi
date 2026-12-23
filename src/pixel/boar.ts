@@ -122,12 +122,12 @@ function drawn(gait: Gait, f: number) {
   return d;
 }
 
-/** desenha o javali com os pés em (X, Y); s: 1 olha para a direita; fade: quanto já sumiu */
+/** desenha o javali com os pés em (X, Y); s: 1 olha para a direita; fade: quanto já sumiu; breath: respiração de quem dorme, em volta de 1 */
 export function boar(
   x: Ctx,
   X: number,
   Y: number,
-  o: { s: number; gait: Gait; step: number; z: number; white: boolean; fade: number },
+  o: { s: number; gait: Gait; step: number; z: number; white: boolean; fade: number; breath?: number },
 ): void {
   const f = o.gait === 'hurt' || o.gait === 'down' ? 0 : floor(abs(o.step) * BEATS) % BEATS,
     d = drawn(o.gait, f);
@@ -147,7 +147,7 @@ export function boar(
   x.save();
   x.globalAlpha = 1 - o.fade;
   x.translate(Math.round(X), Math.round(Y - o.z));
-  x.scale(o.s, 1);
+  x.scale(o.s, o.breath ?? 1);
   x.drawImage(c, -CX, -FOOT);
   x.restore();
 }

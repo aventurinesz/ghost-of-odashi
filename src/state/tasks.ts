@@ -1,10 +1,11 @@
+import type { CityTask } from '../art/cityScript';
 import { TASKS } from '../art/smithScript';
 import { game } from './game';
 import { earn } from './purse';
 import { learn } from './stats';
 
-/* MISSÕES SECUNDÁRIAS: quanto já se fez de cada uma. Os textos ficam em art/smithScript.ts. */
-export type TaskId = 'cat' | 'hammers' | 'herbs' | 'beasts' | 'bounty';
+/* MISSÕES SECUNDÁRIAS: quanto já se fez de cada uma. Os textos ficam em art/smithScript.ts e art/cityScript.ts. */
+export type TaskId = 'cat' | 'hammers' | 'herbs' | 'beasts' | 'bounty' | CityTask;
 /** de 0 ao total enquanto se cumpre; -1 depois de entregue; ausente quando ninguém pediu ainda */
 export type Tasks = Partial<Record<TaskId, number>>;
 export const TASK_IDS = Object.keys(TASKS) as TaskId[];

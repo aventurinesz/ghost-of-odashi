@@ -47,6 +47,13 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/pixel/forgetown.ts`, `peak.ts`, `den.ts` | Desenho da vila dos ferreiros, da montanha e da casa do ferreiro |
 | `src/pixel/highland.ts`, `boar.ts` | Neve, névoa, gatinho e martelos; javalis |
 | `src/pixel/highfolk.ts`, `easel.ts` | Retratos dos moradores da montanha e as ferramentas de pintar retratos |
+| `src/art/yuraiScript.ts` | A voz na noite, Matsumai na mina e a viagem pela luz: todas as falas |
+| `src/art/cityScript.ts` | A cidade do grande shogunato: falas, caçadas aos Yurais e missões dos moradores |
+| `src/game/scenes/CityScene.ts` | A cidade: a chegada, as caçadas, a noite e os moradores |
+| `src/game/wisp.ts`, `warp.ts` | A luz que guia até a mina; a partida e a chegada pelos fragmentos |
+| `src/ui/TravelPanel.tsx`, `src/pixel/portIcon.ts` | Tela de viagem e o desenho de cada destino |
+| `src/pixel/city.ts`, `cityHouses.ts`, `cityBits.ts` | Desenho da cidade: mapa, construções e objetos |
+| `src/pixel/cityfolk.ts`, `fragment.ts` | Retratos dos moradores da cidade; os fragmentos de luz azul |
 | `src/pixel/beasts.ts` | Desenho das criaturas |
 | `src/pixel/ruin.ts`, `wrecks.ts` | Fogo, fumaça e o que o ataque destrói |
 | `src/pixel/grove.ts` | Desenho do bosque |

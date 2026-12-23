@@ -57,6 +57,8 @@ interface Tag {
 
 export class Boars {
   readonly all: Boar[];
+  /** todos dormindo: não veem ninguém e ninguém os acorda */
+  asleep = false;
   private tags: Tag[] = [];
   private dust: { x: number; y: number; vx: number; t: number }[] = [];
   private count = 0;
@@ -89,6 +91,7 @@ export class Boars {
   }
 
   get standing(): Boar[] {
+    if (this.asleep) return [];
     return this.all.filter((b) => b.state !== 'down' && b.state !== 'gone');
   }
 
@@ -142,6 +145,7 @@ export class Boars {
     for (const d of this.dust) d.x += d.vx * dt;
     for (const b of this.all) {
       b.t += dt;
+      if (this.asleep) continue;
       b.flash -= dt;
       b.z = Math.max(0, b.z + b.vz * dt);
       b.vz = b.z > 0 ? b.vz - 420 * dt : 0;
@@ -234,7 +238,9 @@ export class Boars {
         draw: (x) => {
           const gait: Gait =
             b.state === 'graze'
-              ? 'walk'
+              ? this.asleep
+                ? 'down'
+                : 'walk'
               : b.state === 'daze'
                 ? 'hurt'
                 : (b.state as Exclude<State, 'gone' | 'graze' | 'daze'>);
@@ -245,6 +251,7 @@ export class Boars {
             z: b.z,
             white: b.flash > 0,
             fade: b.state === 'down' ? cl((b.t - 0.6) / 0.7) : 0,
+            breath: this.asleep ? 1 + 0.045 * Math.sin(b.t * 1.7) : 1,
           });
         },
       }));
@@ -256,6 +263,20 @@ export class Boars {
       const u = d.t / 0.5;
       R(x, `rgba(240,246,250,${(0.8 * (1 - u)).toFixed(2)})`, d.x, d.y - u * 9, 3 - u, 3 - u);
     }
+    if (this.asleep)
+      for (const b of this.all)
+        for (let i = 0; i < 2; i++) {
+          /* zzz */
+          const u = (b.t * 0.32 + i / 2) % 1,
+            k = u < 0.45 ? 4 : 6,
+            X = Math.floor(b.x + b.s * (22 + u * 14)),
+            Y = Math.floor(b.y - 20 - u * 26);
+          x.globalAlpha = Math.sin(u * Math.PI);
+          R(x, '#dce8f8', X, Y, k, 1);
+          for (let j = 1; j < k - 1; j++) R(x, '#dce8f8', X + k - 1 - j, Y + j, 1, 1);
+          R(x, '#dce8f8', X, Y + k - 1, k, 1);
+          x.globalAlpha = 1;
+        }
     for (const b of this.all) {
       if (b.state === 'warn') {
         const Y = b.y - 52 - (b.t < 0.15 ? b.t * 30 : 4);

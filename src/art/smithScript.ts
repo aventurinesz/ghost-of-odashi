@@ -4,6 +4,7 @@
  * "Obrigado" ou "Obrigada"; {o}, "o" ou "a"; {a}, um "a" no fim só para a menina.
  */
 import type { TaskId } from '../state/tasks';
+import { CITY_TASKS } from './cityScript';
 import type { SceneSpeech } from './villageScript';
 
 /** quem conversa na vila; a chave é a mesma do desenho da pessoa */
@@ -124,6 +125,10 @@ export const SMITH_TALK = {
     },
     { quem: 'smith', fala: 'Diga que fui eu que mandei. Ou melhor... não diga.' },
   ],
+  viagem: [
+    { quem: 'smith', fala: 'Você sumiu de noite e apareceu num clarão azul! Eu caí da cama. Duas vezes.' },
+    { quem: 'smith', fala: 'Uma cidade grande, é? Leve um casaco. E traga um balde novo, se achar.' },
+  ],
   depois: [{ quem: 'smith', fala: 'A casa é sua, {nome}. Só olhe onde pisa. Eu nunca olho.' }],
   cacador: [
     { quem: 'smith', fala: 'Caçador{a} da montanha! E com uma lâmina minha! Vou chorar em cima da bigorna.' },
@@ -195,9 +200,12 @@ export const SMITH_TALK = {
     { quem: 'hunter', fala: 'É seu. Bem-vind{o}, caçador{a} da montanha.' },
     {
       quem: 'hunter',
-      fala: 'Venha falar comigo quando quiser outra caçada. E ajude o povo da vila, se puder.',
+      fala: 'Quando quiser outra caçada, fale comigo. Mas hoje, não.',
     },
+    { quem: 'hunter', fala: 'Olhe o céu: já está escurecendo. Vá para casa e durma.' },
+    { quem: 'hunter', fala: 'Caçador cansado vira caça. Isso é uma ordem.' },
   ],
+  descanse: [{ quem: 'hunter', fala: 'Ainda de pé? Para casa! A caçada fica para amanhã.' }],
   caçada: [{ quem: 'hunter', fala: 'Tenho uma caçada nova: quatro javalis na trilha de cima. Pode ir.' }],
   caçadaFim: [
     { quem: 'hunter', fala: 'Quatro javalis. Trabalho limpo. Hoje tem ensopado para a vila toda.' },
@@ -353,5 +361,7 @@ export const TASKS: Record<
     xp: 30,
     coins: 40,
   },
+  /* as da cidade grande ficam em cityScript.ts */
+  ...CITY_TASKS,
 };
 export const TASK_DONE = 'Missão cumprida';

@@ -1,8 +1,10 @@
 import { fade } from '../../art/frame';
 import { TASK_DONE, TASKS } from '../../art/smithScript';
 import type { Ctx } from '../../art/util';
+import type { Port } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
-import { mood, openView, showView, type View } from '../../pixel/draw';
+import { mood, openView, pixelPetals, showView, type View } from '../../pixel/draw';
+import { FRAGMENTS, column } from '../../pixel/fragment';
 import { fog, kitten, lostHammer, snowfall } from '../../pixel/highland';
 import type { Box, Prop } from '../../pixel/house';
 import { night, type Light } from '../../pixel/night';
@@ -16,6 +18,7 @@ import { Voices, wait, type Script } from '../stage';
 import { footing, passes, type Land } from '../terrain';
 import { walk } from '../walk';
 import { touches } from '../walker';
+import { Warp, ask, chosen, landing } from '../warp';
 import { StageScene } from './StageScene';
 
 /** a que distância se pega uma coisa do chão */
@@ -56,10 +59,12 @@ export interface Look {
   /** no chão, embaixo de todos */
   ground?: (x: Ctx) => void;
   snow: number;
+  /** pétalas no vento, no lugar da neve */
+  petals?: number;
 }
 
 /**
- * Base dos lugares do alto da montanha: fendas em que se cai, pedras em que se sobe saltando, coisas para
+ * Base dos lugares do alto da montanha e da cidade: fendas em que se cai, pedras em que se sobe saltando, coisas para
  * recolher, avisos na tela e pequenos roteiros que tomam o comando por um instante.
  */
 export abstract class HighScene extends StageScene {
@@ -79,8 +84,9 @@ export abstract class HighScene extends StageScene {
   protected inside = false;
   /** último lugar firme, para onde se volta depois de cair */
   private safe = { x: 0, y: 0, level: 0 };
+  protected warp = new Warp();
 
-  protected abstract readonly place: Extract<Save['place'], 'smiths' | 'peak'>;
+  protected abstract readonly place: Extract<Save['place'], 'smiths' | 'peak' | 'city'>;
   protected abstract land(): Land;
   /** construções, árvores e pessoas paradas */
   protected abstract blocked(x: number, y: number): boolean;
@@ -100,6 +106,7 @@ export abstract class HighScene extends StageScene {
     this.dark = 1;
     this.led = false;
     this.aim = this.script = undefined;
+    this.warp = new Warp();
     walk.clear();
     this.player = new Player(x, y, facing, (a, b) => this.free(a, b));
     this.player.hard = (a, b) => this.blocked(a, b);
@@ -110,6 +117,7 @@ export abstract class HighScene extends StageScene {
     this.keep();
     refill();
     game.set({ talk: undefined, near: undefined, captionOn: false, free: false, night: false });
+    game.set({ travel: undefined, going: undefined });
   }
 
   protected paint(dt: number): void {
@@ -128,6 +136,7 @@ export abstract class HighScene extends StageScene {
     this.player.follow(dt, this.aim);
     this.draw();
     if (this.dark > 0) fade(0x050103, Math.ceil(this.dark * 16) / 16);
+    this.warp.over();
   }
 
   /* ---------- quem comanda ---------- */
@@ -152,6 +161,8 @@ export abstract class HighScene extends StageScene {
     const { player } = this,
       h = player.body;
     if (!game.get().free) game.set({ free: true });
+    const to = chosen();
+    if (to) return this.act(this.depart(to));
     if (player.tier === 0 && !this.inside) {
       if (this.steady(h.x, h.y)) this.keep();
       this.collect();
@@ -187,6 +198,24 @@ export abstract class HighScene extends StageScene {
   }
   protected *veil(to: 0 | 1, seconds = 0.8): Script {
     yield* wait(seconds, (u) => (this.dark = to ? u : 1 - u));
+  }
+
+  /* ---------- a viagem pela luz ---------- */
+  protected journey(from: Port): Offer {
+    const { x, y } = FRAGMENTS[from];
+    return { x, y: y + 12, reach: 34, label: 'Viajar pela luz', act: () => ask(from) };
+  }
+  protected *depart(to: Port): Script {
+    this.player.body.facing = 'down';
+    yield* this.warp.depart();
+    saveAt(to, landing(to));
+    this.scene.start(to, { warp: true });
+    for (;;) yield;
+  }
+  /** chega pela luz: a tela clareia em vez de sair do preto */
+  protected *emerge(): Script {
+    this.dark = 0;
+    yield* this.warp.arrive();
   }
 
   /* ---------- avisos e missões ---------- */
@@ -373,9 +402,11 @@ export abstract class HighScene extends StageScene {
     x.save();
     x.translate(-ox, -oy);
     look.air(x);
+    column(x, h.x, h.y, this.warp.beam, t);
     player.shine(x);
     x.restore();
-    snowfall(x, v.w, v.h, t, ox, oy, look.snow);
+    if (look.snow) snowfall(x, v.w, v.h, t, ox, oy, look.snow);
+    if (look.petals) pixelPetals(x, v.w, v.h, t, look.petals);
     this.close(v, look.gloom);
   }
   protected close(v: View, gloom: number): void {

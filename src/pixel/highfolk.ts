@@ -38,7 +38,7 @@ import {
 
 /* ---------- panos, peles e marcas ---------- */
 /** faixa amarrada na testa, com o nó e as pontas do lado esquerdo */
-function headband(x: Ctx, c: string, light: string, dark: string): void {
+export function headband(x: Ctx, c: string, light: string, dark: string): void {
   for (const d of ['M40 44 C33 46 28 52 22 50', 'M40 45 C34 51 32 58 25 62']) {
     line(x, d, 6, '#1a1014');
     line(x, d, 4.8, dark);
@@ -79,10 +79,10 @@ function scarf(x: Ctx, T: Tones, dots?: string): void {
   line(x, 'M39.6 50 C44 40.4 53 37.4 65 37 C77 37.4 86 40.4 89.6 50', 1.4, T[1]!);
 }
 /** raiz escura do cabelo, para a pele não aparecer entre as mechas */
-const roots = (x: Ctx, c: string) =>
+export const roots = (x: Ctx, c: string) =>
   fill(x, 'M41.6 56 C36 30 47 15.6 66 15.6 C86 15.6 96 30 90 56 C86 42 78 31 66 29 C54 31 46 42 41.6 56Z', c);
 /** fuligem ou terra no rosto */
-function smudge(x: Ctx, X: number, Y: number, r: number, q: number): void {
+export function smudge(x: Ctx, X: number, Y: number, r: number, q: number): void {
   for (let i = 0; i < 9; i++) {
     const a = X + (hash(i, X) - 0.5) * r * 2,
       b = Y + (hash(i, Y) - 0.5) * r;
@@ -106,7 +106,7 @@ function smudge(x: Ctx, X: number, Y: number, r: number, q: number): void {
   }
 }
 /** barba por fazer */
-function stubble(x: Ctx, c: string, n: number): void {
+export function stubble(x: Ctx, c: string, n: number): void {
   inside(x, MAN, () => {
     for (let i = 0; i < n; i++) {
       const X = 43 + hash(i, 6) * 43,

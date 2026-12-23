@@ -1,7 +1,8 @@
 import { PAY } from '../../art/arsenal';
-import { TO_BE_CONTINUED } from '../../art/attackScript';
+import { HEROES } from '../../art/homeScript';
 import { CRASH, FOLK, NEXT_MORNING, PASS, PLACE_NAME, SMITH_TALK, type FolkId } from '../../art/smithScript';
 import { sin, type Ctx } from '../../art/util';
+import { LEADING, MIDNIGHT, WHISPERS, YURAI_TALK } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import { CUT, CUT_BACK, PALM } from '../../pixel/moves';
 import {
@@ -16,7 +17,8 @@ import {
   denFire,
   denMap,
 } from '../../pixel/den';
-import { R, mood, openView, showView } from '../../pixel/draw';
+import { R, glow, mood, openView, showView } from '../../pixel/draw';
+import { END } from '../../pixel/foothill';
 import {
   ANVILS,
   CAMPFIRE,
@@ -38,11 +40,12 @@ import {
   townGate,
   townMap,
 } from '../../pixel/forgetown';
+import { FRAGMENTS, fragment, fragmentAir, shardBox } from '../../pixel/fragment';
 import { kitten } from '../../pixel/highland';
 import type { Prop } from '../../pixel/house';
 import { night } from '../../pixel/night';
-import { person, type Facing } from '../../pixel/people';
-import { game, since } from '../../state/game';
+import { person, sleeper, type Facing } from '../../pixel/people';
+import { game, since, travels } from '../../state/game';
 import { FOR_SALE, arsenal, earn } from '../../state/purse';
 import { PRACTICE, learn } from '../../state/stats';
 import { tasks } from '../../state/tasks';
@@ -52,6 +55,8 @@ import { Posts } from '../posts';
 import { wait, type Script } from '../stage';
 import type { Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
+import { landing } from '../warp';
+import { Wisp } from '../wisp';
 import { HighScene, bumps, hammersAt, type Item, type Offer } from './HighScene';
 
 /** quantos combos completos o ferreiro quer ver, e quantos javalis a chefe pede */
@@ -63,6 +68,28 @@ const HIRED = 60;
 /** quanto escurece: no fim da tarde, na chegada, e de dia */
 const DUSK = 0.42;
 const DAY = 0.08;
+/** a noite em que a luz chama: ao mandar para casa, e depois que todos dormem */
+const EVENING = 0.6;
+const NIGHT = 0.86;
+/** por onde a luz sai de casa e sobe até o portão da montanha */
+const OUT: [number, number][] = [
+  [226, 152],
+  [196, 212],
+  [160, 222],
+];
+const UPHILL: [number, number][] = [
+  [752, 646],
+  [655, 640],
+  [655, 500],
+  [667, 430],
+  [640, 300],
+  [640, 180],
+  [640, 96],
+];
+const SHARD = fragment(FRAGMENTS.smiths);
+const SHARD_SOLID = [shardBox(FRAGMENTS.smiths)];
+/** a cama em que quem joga dorme */
+const BED = { x: 267, y: 186 };
 
 interface Local {
   who: FolkId | 'striker';
@@ -106,23 +133,39 @@ export class TownScene extends HighScene {
   private chain = 0;
   /** quando os baldes saíram voando */
   private mess: number | undefined;
+  private gloom = DAY;
+  /** a luz que guia, na noite do chamado, e quanto ela já entrou pelo furo do telhado */
+  private wisp: Wisp | undefined;
+  private lure = 0;
+  /** deitado na cama; shut: de olhos fechados */
+  private abed: { shut: boolean } | undefined;
 
   constructor() {
     super('smiths');
   }
 
-  init({ at, top }: { at?: { x: number; y: number }; top?: boolean } = {}): void {
+  init({ at, top, warp }: { at?: { x: number; y: number }; top?: boolean; warp?: boolean } = {}): void {
     if (game.get().quest === 'climb') game.set({ quest: 'cross' });
     const { quest } = game.get();
     this.inside = this.morning = this.hosting = false;
     this.away = quest === 'cross';
     this.fallen = quest === 'smith';
     this.chain = 0;
-    this.mess = undefined;
+    this.mess = this.abed = undefined;
+    this.lure = 0;
+    this.gloom =
+      quest === 'cross' || quest === 'smith'
+        ? DUSK
+        : quest === 'hunter'
+          ? EVENING
+          : quest === 'called'
+            ? NIGHT
+            : DAY;
     this.people();
     this.posts = new Posts((s) => learn(lessonOf(s) * PRACTICE), TOWN_POSTS);
-    const spot = top ? { x: GATE.x, y: TOWN_TOP + 34 } : (at ?? TOWN_START);
-    this.enter(spot.x, spot.y, top ? 'down' : 'up');
+    const spot = warp ? landing('smiths') : top ? { x: GATE.x, y: TOWN_TOP + 34 } : (at ?? TOWN_START);
+    this.enter(spot.x, spot.y, top || warp ? 'down' : 'up');
+    this.wisp = quest === 'called' ? new Wisp(UPHILL, spot) : undefined;
     this.said = PASS.filter(([y]) => spot.y < y - 40).length;
     this.player.swat = (s) => {
       if (this.inside) return [];
@@ -131,11 +174,24 @@ export class TownScene extends HighScene {
       return hits;
     };
     this.player.targets = () => (this.inside ? [] : this.posts.all);
-    audio.mood(quest === 'cross' ? 'road' : 'forge');
-    this.act(this.veil(0, 1.1));
+    audio.mood(quest === 'cross' ? 'road' : quest === 'called' ? 'dream' : 'forge');
+    this.act(warp ? this.appear() : this.veil(0, 1.1));
+  }
+
+  /** chega pela luz; na primeira vez, mal acredita */
+  private *appear(): Script {
+    yield* this.emerge();
+    if (this.met('high-warp')) return;
+    this.meet('high-warp');
+    if (game.get().quest === 'travel') yield* this.voices.say(YURAI_TALK.chegada);
+    this.store();
   }
 
   /* ---------- as pessoas ---------- */
+  /** está à vista? na noite do chamado, todos dormem */
+  private present(n: Local): boolean {
+    return game.get().quest !== 'called' && !(n === this.smith && this.away);
+  }
   private people(): void {
     const { quest } = game.get(),
       [a, b] = ANVILS as [[number, number], [number, number]];
@@ -195,6 +251,9 @@ export class TownScene extends HighScene {
         if (quest === 'hunter' && !this.met('high-proud')) {
           this.meet('high-proud');
           yield* voices.say(T.cacador);
+        } else if (travels(quest) && !this.met('high-trip')) {
+          this.meet('high-trip');
+          yield* voices.say(T.viagem);
         } else yield* voices.say(T.depois);
         if (since(quest, 'job') && !tasks.asked('hammers')) {
           yield* voices.say(T.martelos);
@@ -279,13 +338,14 @@ export class TownScene extends HighScene {
       earn(PAY.hired);
       audio.success();
       this.store();
-      /* o fim da história, por enquanto; as missões da vila e as caçadas continuam */
-      return this.tell(TO_BE_CONTINUED, 5);
+      return;
     }
     if (tasks.ready('bounty')) {
       yield* voices.say(T.caçadaFim);
       return this.deliver('bounty');
     }
+    /* a noite está caindo: nada de caçada hoje */
+    if (quest === 'hunter') return yield* voices.say(T.descanse);
     yield* voices.say(T.caçada);
     if (!tasks.open('bounty')) this.take('bounty');
   }
@@ -362,6 +422,7 @@ export class TownScene extends HighScene {
     yield* this.veil(1);
 
     this.inside = this.hosting = false;
+    this.gloom = DAY;
     this.aim = undefined;
     smith.rest = 'left';
     Object.assign(smith.body, walker(COACH.x, COACH.y, 'left'));
@@ -421,7 +482,7 @@ export class TownScene extends HighScene {
     audio.door();
     yield* this.veil(1, 0.4);
     this.inside = true;
-    this.morning = true;
+    this.morning = this.gloom < 0.3;
     this.player.place(DEN_EXIT.x, DEN_EXIT.y - 12);
     this.player.body.facing = 'up';
     yield* this.veil(0, 0.4);
@@ -432,7 +493,12 @@ export class TownScene extends HighScene {
     this.inside = false;
     this.move(DEN_DOOR.x, DEN_DOOR.y + 14);
     this.player.body.facing = 'down';
+    if (game.get().quest === 'called') this.wisp = new Wisp(UPHILL);
     yield* this.veil(0, 0.4);
+    if (this.wisp && !this.met('high-wisp')) {
+      this.meet('high-wisp');
+      this.tell(LEADING);
+    }
   }
   private *rest(): Script {
     yield* this.veil(1, 0.9);
@@ -440,6 +506,42 @@ export class TownScene extends HighScene {
     audio.mend();
     yield* wait(1);
     yield* this.veil(0, 0.9);
+  }
+
+  /** dorme; no meio da noite, uma voz e uma luz azul que entra pelo furo do telhado */
+  private *sleep(): Script {
+    const { player } = this,
+      h = player.body,
+      { name } = HEROES[game.get().hero],
+      [first, second] = WHISPERS as [string, string];
+    yield* this.veil(1, 1);
+    refill();
+    this.gloom = NIGHT;
+    this.abed = { shut: true };
+    player.place(BED.x, BED.y + 20);
+    this.aim = { x: 226, y: 186 };
+    Object.assign(player.cam, this.aim);
+    yield* wait(0.8);
+    this.tell(MIDNIGHT, 2.6);
+    yield* wait(3);
+    audio.mood('dream');
+    yield* this.veil(0, 1.8);
+    yield* wait(1);
+    this.tell(first.replace('{nome}', name), 2.8);
+    yield* wait(2, (u) => (this.lure = 0.5 * u));
+    yield* wait(1.4);
+    audio.arrive();
+    this.tell(second.replace('{nome}', name), 3);
+    yield* wait(1.6, (u) => (this.lure = 0.5 + 0.5 * u));
+    this.abed.shut = false;
+    yield* wait(1.8);
+    this.abed = undefined;
+    player.place(236, 216);
+    h.facing = 'left';
+    this.wisp = new Wisp(OUT);
+    yield* this.voices.say(YURAI_TALK.acordar);
+    game.set({ quest: 'called', count: 0 });
+    this.store();
   }
 
   /* ---------- o que se pode fazer ---------- */
@@ -451,9 +553,11 @@ export class TownScene extends HighScene {
     const open = since(game.get().quest, 'hunt');
     return (
       bumps(TOWN_SOLID, x, y) ||
+      (travels(game.get().quest) && bumps(SHARD_SOLID, x, y)) ||
       (!open && y < GATE.y && y > GATE.y - 30 && Math.abs(x - GATE.x) < 30) ||
       this.folk.some(
-        (n) => !(n === this.smith && (this.fallen || this.away)) && blocks(n.body, this.player.body, x, y),
+        (n) =>
+          this.present(n) && !(n === this.smith && this.fallen) && blocks(n.body, this.player.body, x, y),
       )
     );
   }
@@ -468,12 +572,22 @@ export class TownScene extends HighScene {
 
   protected offers(): Offer[] {
     const { quest } = game.get();
-    if (this.inside) return [{ ...DEN_BED, reach: 40, label: 'Descansar', act: () => this.rest() }];
+    if (this.inside) {
+      const late = quest === 'hunter';
+      return [
+        {
+          ...DEN_BED,
+          reach: 40,
+          label: late ? 'Dormir' : 'Descansar',
+          act: () => (late ? this.sleep() : this.rest()),
+        },
+      ];
+    }
     const out: Offer[] = [];
     for (const n of this.folk) {
       if (n.who === 'striker') continue;
       const { who } = n;
-      if (n === this.smith && this.away) continue;
+      if (!this.present(n)) continue;
       out.push({
         x: n.body.x,
         y: n.body.y,
@@ -498,6 +612,7 @@ export class TownScene extends HighScene {
         label: 'Abrir o portão',
         act: () => this.voices.say(SMITH_TALK.portao),
       });
+    if (travels(quest)) out.push(this.journey('smiths'));
     if (tasks.open('cat') && !tasks.ready('cat'))
       out.push({ ...CAT_SPOT, reach: 26, label: 'Pegar o gatinho', act: () => this.rescue() });
     return out;
@@ -510,8 +625,19 @@ export class TownScene extends HighScene {
     yield* wait(0.5);
   }
   private *turnBack(): Script {
-    yield* this.voices.say(SMITH_TALK.sul);
+    const { quest } = game.get();
+    if (travels(quest)) {
+      /* o pé da montanha fica logo ali embaixo */
+      yield* this.veil(1, 0.6);
+      this.scene.start('foot', { at: { x: 470, y: END + 50 } });
+      for (;;) yield;
+    }
+    yield* this.voices.say(quest === 'called' ? YURAI_TALK.chamado : SMITH_TALK.sul);
     yield* this.lead(this.player.body.x, TOWN_BACK - 34, 80);
+  }
+  private *tired(): Script {
+    yield* this.voices.say(YURAI_TALK.cansado);
+    yield* this.lead(GATE.x, TOWN_TOP + 44, 80);
   }
   private *leave(): Script {
     yield* this.veil(1, 0.6);
@@ -529,7 +655,7 @@ export class TownScene extends HighScene {
     }
     this.posts.update(dt);
     if (player.busy) return;
-    if (h.y < TOWN_TOP) return this.act(this.leave());
+    if (h.y < TOWN_TOP) return this.act(quest === 'hunter' ? this.tired() : this.leave());
     if (h.y > TOWN_BACK) return this.act(this.turnBack());
     if (quest === 'cross') {
       const next = PASS[this.said];
@@ -543,6 +669,10 @@ export class TownScene extends HighScene {
   }
 
   protected stir(dt: number): void {
+    const { quest } = game.get();
+    this.wisp?.update(dt, this.player.body);
+    /* a noite cai devagar, a caminho de casa */
+    if (quest === 'hunter' && this.gloom < EVENING) this.gloom += dt * 0.045;
     for (const n of this.folk) {
       const { body: b, route } = n;
       if (!route) {
@@ -576,7 +706,7 @@ export class TownScene extends HighScene {
       this.lastBeat = beat;
       const { x, y } = this.player.body,
         near = 1 - Math.min(1, Math.hypot(x - 392, y - 440) / 300);
-      if (near > 0.05 && !this.inside) audio.anvil(near * near);
+      if (near > 0.05 && !this.inside && quest !== 'called') audio.anvil(near * near);
     }
   }
   private lastBeat = 0;
@@ -684,13 +814,13 @@ export class TownScene extends HighScene {
     const { t } = this,
       { quest } = game.get();
     if (this.inside) return this.drawDen();
-    const early = quest === 'cross' || quest === 'smith',
-      gloom = early ? DUSK : DAY,
+    const { gloom, wisp } = this,
+      open = travels(quest),
       more: Prop[] = [townGate(since(quest, 'hunt')), ...this.posts.props()];
     for (const n of this.folk) {
-      if (n === this.smith && this.away) continue;
-      more.push(this.drawn(n));
+      if (this.present(n)) more.push(this.drawn(n));
     }
+    if (open) more.push(SHARD);
     if (!tasks.ready('cat')) {
       const back = tasks.over('cat'),
         [X, Y] = back ? [246, 396] : [CAT_SPOT.x, CAT_SPOT.y];
@@ -700,13 +830,15 @@ export class TownScene extends HighScene {
       {
         map: townMap(),
         props: TOWN_PROPS,
-        lights: TOWN_LIGHTS,
+        lights: wisp ? [...TOWN_LIGHTS, wisp.light()] : TOWN_LIGHTS,
         gloom,
         snow: 60,
         air: (x) => {
           townAir(x, t, gloom);
           this.posts.over(x);
           this.flying(x);
+          if (open) fragmentAir(x, FRAGMENTS.smiths, t);
+          wisp?.draw(x, t);
         },
       },
       more,
@@ -714,11 +846,12 @@ export class TownScene extends HighScene {
   }
 
   private drawDen(): void {
-    const { t, player, morning } = this,
+    const { t, player, morning, abed, lure, wisp } = this,
       v = openView(180, 228, true),
       { x } = v,
       { ox, oy } = player.frame(v, DEN),
-      things: Prop[] = [...DEN_PROPS, { base: player.body.y, draw: () => this.hero(x) }];
+      things: Prop[] = [...DEN_PROPS];
+    if (!abed) things.push({ base: player.body.y, draw: () => this.hero(x) });
     if (this.hosting) things.push(this.drawn(this.smith));
     x.fillStyle = '#0c080b';
     x.fillRect(0, 0, v.w, v.h);
@@ -726,13 +859,23 @@ export class TownScene extends HighScene {
     x.translate(-ox, -oy);
     x.drawImage(denMap(), 0, 0);
     denFire(x, t);
+    if (abed) {
+      sleeper(x, game.get().hero, BED.x, BED.y, abed.shut);
+      /* o cobertor, por cima dele */
+      x.drawImage(denMap(), 245, 192, 45, 38, 245, 192, 45, 38);
+    }
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
     night(v, ox, oy, t, morning ? 0.24 : 0.6, [[DEN_FIRE.x, DEN_FIRE.y, 175, 0.95]], [[226, 90, 70, 0.4]]);
     x.save();
     x.translate(-ox, -oy);
     denAir(x, t, morning);
-    player.shine(x);
+    if (lure > 0) {
+      glow(x, 226, 70, 150, '70,150,255', 0.5 * lure);
+      glow(x, 226, 142, 90, '90,180,255', (0.5 + 0.08 * sin(t * 3)) * lure);
+    }
+    wisp?.draw(x, t);
+    if (!abed) player.shine(x);
     x.restore();
     mood(v, '10,5,8', 0.45, '#fff4ea');
     showView(v.scale, true);

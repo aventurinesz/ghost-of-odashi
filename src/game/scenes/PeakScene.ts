@@ -1,6 +1,10 @@
 import { PAY } from '../../art/arsenal';
 import { PEAK_NAME, SMITH_TALK, TASKS } from '../../art/smithScript';
+import { cl, ss } from '../../art/util';
+import { ASLEEP, YURAI_TALK } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
+import { glow } from '../../pixel/draw';
+import { MINE_FRAGMENT, fragment, fragmentAir, shardBox } from '../../pixel/fragment';
 import { snowFlower } from '../../pixel/highland';
 import {
   BOAR_SPOTS,
@@ -16,7 +20,9 @@ import {
   peakAir,
   peakMap,
 } from '../../pixel/peak';
+import { burst, healing, matsumai, type Spirit } from '../../pixel/matsumai';
 import { game } from '../../state/game';
+import { learn } from '../../state/stats';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
 import { Boars } from '../boars';
@@ -25,11 +31,28 @@ import { Coins } from '../coins';
 import { Horde } from '../horde';
 import { wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
+import { Wisp } from '../wisp';
 import { HighScene, bumps, hammersAt, type Item, type Offer } from './HighScene';
 
 /** quantos javalis a chefe pede na primeira caçada */
 const BOARS = 3;
 const DAY = 0.12;
+const NIGHT = 0.88;
+/** por onde a luz leva, da entrada da trilha até o pátio da mina */
+const TO_MINE: [number, number][] = [
+  [450, 1160],
+  [450, 1060],
+  [430, 960],
+  [425, 900],
+  [400, 800],
+  [660, 780],
+  [726, 784],
+  [768, 800],
+];
+/** experiência por se tornar caçador de Yurais */
+const SWORN = 60;
+const PASSAGE = fragment(MINE_FRAGMENT);
+const PASSAGE_SOLID = [shardBox(MINE_FRAGMENT)];
 /** quantas criaturas ficam de pé ao mesmo tempo na mina */
 const AT_ONCE = 2;
 /** de onde elas saem, em volta do pátio */
@@ -51,6 +74,13 @@ export class PeakScene extends HighScene {
   private risen = 0;
   private counted = 0;
   private gap = 0;
+  /** a noite do chamado: a luz que guia, a deusa, a energia que ela dá, os clarões e a passagem */
+  private called = false;
+  private wisp: Wisp | undefined;
+  private spirit: Spirit | undefined;
+  private energy = { k: 0, bind: 0 };
+  private blasts: { x: number; y: number; t: number; size: number }[] = [];
+  private open = false;
 
   constructor() {
     super('peak');
@@ -69,12 +99,18 @@ export class PeakScene extends HighScene {
     this.horde = new Horde(open, (f) => this.coins.drop(f, PAY[f.kind]));
     this.coins = new Coins();
     this.calmDown();
+    this.called = this.boars.asleep = game.get().quest === 'called';
+    this.open = false;
+    this.spirit = undefined;
+    this.energy = { k: 0, bind: 0 };
+    this.blasts = [];
     const { x, y } = at ?? PEAK_START;
     this.enter(x, y, 'up');
+    this.wisp = this.called ? new Wisp(TO_MINE, { x, y }) : undefined;
     this.player.swat = (s) => [...this.boars.struck(s), ...this.horde.struck(s)];
     this.player.targets = () => [...this.boars.standing, ...this.horde.standing];
-    audio.mood('hunt');
-    if (!at) this.tell(PEAK_NAME, 3);
+    audio.mood(this.called ? 'dream' : 'hunt');
+    if (!at) this.tell(this.called ? ASLEEP : PEAK_NAME, this.called ? 5 : 3);
     this.act(this.veil(0, 1));
   }
 
@@ -82,15 +118,105 @@ export class PeakScene extends HighScene {
     return PEAK_LAND;
   }
   protected blocked(x: number, y: number): boolean {
-    return bumps(PEAK_SOLID, x, y);
+    return bumps(PEAK_SOLID, x, y) || (this.open && bumps(PASSAGE_SOLID, x, y));
   }
   protected items(): readonly Item[] {
     return ITEMS;
   }
   protected offers(): Offer[] {
-    return [];
+    const { spirit } = this;
+    if (!this.open || !spirit) return [];
+    return [
+      {
+        x: MINE_FRAGMENT.x,
+        y: MINE_FRAGMENT.y + 8,
+        reach: 40,
+        label: 'Tocar no fragmento',
+        act: () => this.touch(),
+      },
+      {
+        x: spirit.x,
+        y: spirit.y,
+        reach: 44,
+        label: 'Conversar: Matsumai',
+        act: () => this.voices.say(YURAI_TALK.espera),
+      },
+    ];
   }
-  protected override stir(): void {}
+
+  /* ---------- o chamado de Matsumai ---------- */
+  private flash(x: number, y: number, size: number): void {
+    this.blasts.push({ x, y, t: 0, size });
+  }
+  private *meeting(): Script {
+    const { player, voices } = this,
+      h = player.body,
+      T = YURAI_TALK;
+    game.set({ captionOn: false });
+    this.aim = { x: MINE.x - 2, y: MINE.y - 14 };
+    yield* this.lead(814, 806, 62);
+    h.facing = 'left';
+    yield* wait(0.5);
+    yield* voices.say(T.encontro);
+
+    /* a chama vira a deusa */
+    const g: Spirit = (this.spirit = { x: 766, y: 802, here: 0, cast: false });
+    this.wisp = undefined;
+    audio.mood('spirit');
+    audio.arrive();
+    this.flash(g.x, g.y - 34, 1.2);
+    player.jolt(3, 0.5);
+    yield* wait(2.4, (u) => (g.here = ss(0, 1, u)));
+    yield* wait(0.3);
+    yield* voices.say(T.feliz);
+    yield* voices.say(T.yurais);
+    yield* voices.say(T.poder);
+
+    /* a energia corre para o braço, que responde */
+    g.cast = true;
+    yield* wait(0.5);
+    audio.mend();
+    yield* wait(1.4, (u) => (this.energy.k = cl(u * 2)));
+    yield* wait(1.8, (u) => (this.energy.bind = ss(0, 1, u)));
+    audio.awaken();
+    player.jolt(6, 0.8);
+    this.flash(h.x, h.y - 22, 1.5);
+    yield* wait(0.9, (u) => (this.energy.k = 1 - u));
+    this.energy = { k: 0, bind: 0 };
+    g.cast = false;
+    yield* wait(0.4);
+    yield* voices.say(T.fragmentos);
+    yield* voices.say(T.cacador);
+    learn(SWORN);
+    audio.success();
+    yield* wait(0.7);
+
+    this.open = true;
+    this.flash(MINE_FRAGMENT.x, MINE_FRAGMENT.y - 24, 1);
+    audio.arrive();
+    player.jolt(3, 0.4);
+    yield* wait(1.2);
+    yield* voices.say(T.adeus);
+  }
+  /** a primeira viagem: amanhece na vila */
+  private *touch(): Script {
+    const { spirit } = this;
+    this.face(MINE_FRAGMENT.x, MINE_FRAGMENT.y);
+    yield* wait(0.8, (u) => {
+      if (spirit) spirit.here = 1 - u;
+    });
+    this.spirit = undefined;
+    game.set({ quest: 'travel' });
+    yield* this.depart('smiths');
+  }
+  private *stay(): Script {
+    yield* this.voices.say(YURAI_TALK.chamado);
+    yield* this.lead(this.player.body.x, PEAK_BACK - 40, 80);
+  }
+  protected override stir(dt: number): void {
+    this.wisp?.update(dt, this.player.body);
+    this.blasts = this.blasts.filter((b) => (b.t += dt) < 1.4);
+  }
 
   /* ---------- a caçada ---------- */
   private hunted(): void {
@@ -185,6 +311,12 @@ export class PeakScene extends HighScene {
   protected play(): void {
     const { player } = this,
       h = player.body;
+    if (this.called) {
+      if (player.busy) return;
+      if (h.y > PEAK_BACK) return this.act(this.stay());
+      if (!this.spirit && Math.hypot(h.x - MINE.x, h.y - MINE.y) < 58) this.act(this.meeting());
+      return;
+    }
     if (this.ambush && !this.hunting && !player.busy) return this.act(this.won());
     if (this.hunting && !this.ambush && !player.busy && Math.hypot(h.x - MINE.x, h.y - MINE.y) < 70)
       return this.act(this.surprise());
@@ -210,23 +342,37 @@ export class PeakScene extends HighScene {
   }
 
   protected draw(): void {
-    const { t, boars, horde, coins } = this;
+    const { t, boars, horde, coins, called, wisp, spirit, energy, open } = this,
+      h = this.player.body,
+      lights = [...PEAK_LIGHTS, ...horde.lights()];
+    if (wisp) lights.push(wisp.light());
+    if (open) lights.push([MINE_FRAGMENT.x, MINE_FRAGMENT.y - 20, 90, 0.8]);
+    if (spirit) lights.push([spirit.x + 10, spirit.y - 24, 130, 0.9 * spirit.here]);
+    if (called) for (const b of boars.all) lights.push([b.x, b.y - 10, 44, 0.42]);
     this.scenery(
       {
         map: peakMap(),
         props: PEAK_PROPS,
-        lights: [...PEAK_LIGHTS, ...horde.lights()],
-        gloom: DAY,
-        snow: 110,
+        lights,
+        gloom: called ? NIGHT : DAY,
+        snow: called ? 50 : 110,
         ground: (x) => horde.ground(x),
         air: (x) => {
           peakAir(x, t);
           boars.over(x);
           horde.over(x);
           coins.over(x);
+          wisp?.draw(x, t);
+          if (open) fragmentAir(x, MINE_FRAGMENT, t);
+          if (spirit) {
+            glow(x, spirit.x + 18, spirit.y - 6, 120, '60,130,230', 0.34 * spirit.here);
+            matsumai(x, spirit, t, Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'matsumai');
+            healing(x, { x: spirit.x + 19, y: spirit.y - 48 }, h, energy.k, energy.bind, t);
+          }
+          for (const b of this.blasts) burst(x, b.x, b.y, b.t / 1.4, b.size);
         },
       },
-      [...boars.props(), ...horde.props(), ...coins.props()],
+      [...boars.props(), ...horde.props(), ...coins.props(), ...(open ? [PASSAGE] : [])],
     );
   }
 }

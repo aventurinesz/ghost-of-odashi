@@ -3,7 +3,7 @@ import { arsenal } from '../state/purse';
 import { WEAPONS, type WeaponId } from './arsenal';
 
 /** O INVENTÁRIO: o que quem joga carrega em cada parte da história. Nomes e descrições ficam aqui. */
-export type ItemId = WeaponId | 'cloth' | 'rice' | 'hammer' | 'herb' | 'cat';
+export type ItemId = WeaponId | 'cloth' | 'rice' | 'hammer' | 'herb' | 'cat' | 'sheet' | 'meal';
 export const ITEMS: Record<ItemId, { name: string; about: string; tag?: string }> = {
   /* os nomes e as histórias das armas ficam em arsenal.ts */
   ...WEAPONS,
@@ -28,6 +28,12 @@ export const ITEMS: Record<ItemId, { name: string; about: string; tag?: string }
     about: 'Um gatinho ronronando no seu ombro. A menina espera por ele.',
     tag: 'Missão',
   },
+  sheet: {
+    name: 'Folha de música',
+    about: 'Um pedaço da canção que o vento levou. São cinco.',
+    tag: 'Missão',
+  },
+  meal: { name: 'Tigela de lámen', about: 'Ainda está fervendo. Um guarda espera por ela.', tag: 'Missão' },
 };
 
 export interface Carried {
@@ -47,6 +53,8 @@ export function carried({
     { id: 'hammer', count: tasks.hammers ?? 0 },
     { id: 'herb', count: tasks.herbs ?? 0 },
     { id: 'cat', count: tasks.cat ?? 0 },
+    { id: 'sheet', count: tasks.sheets ?? 0 },
+    { id: 'meal', count: (tasks.meals ?? -1) < 0 ? 0 : 3 - tasks.meals! },
   ];
   return all.filter((i) => i.count > 0);
 }

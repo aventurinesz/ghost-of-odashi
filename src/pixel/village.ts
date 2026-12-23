@@ -543,7 +543,7 @@ export function chochin(x: Ctx, cx: number, Y: number): void {
   R(x, INK, cx - 2, Y + 14, 5, 2);
 }
 
-function bench(x: Ctx, X: number, base: number, w: number): void {
+export function bench(x: Ctx, X: number, base: number, w: number): void {
   shadow(x, X + w / 2 + 2, base, w / 2 + 4, 4);
   for (const a of [X + 3, X + w - 7]) wood(x, a, base - 9, 4, 9, DARK, a);
   form(x, X, base - 15, w, 9, RED, (_, v, i) => cl(0.9 - v * 0.7 + (hash(i >> 2, 1) - 0.5) * 0.1, 0, 0.99));
@@ -555,7 +555,7 @@ function bench(x: Ctx, X: number, base: number, w: number): void {
 }
 
 /** guarda-sol vermelho de papel, aberto sobre o banco */
-function parasol(x: Ctx, cx: number, base: number): void {
+export function parasol(x: Ctx, cx: number, base: number): void {
   wood(x, cx - 1, base - 56, 3, 56, DARK, 2);
   form(x, cx - 34, base - 72, 68, 26, RED, (u, v) => {
     if (v < u * u * 0.8 || v > 0.86 + 0.14 * abs(sin(u * 9.4))) return -1;

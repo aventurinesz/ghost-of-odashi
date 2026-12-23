@@ -4,6 +4,7 @@ import { PROPS, houseMap } from '../pixel/house';
 import { sittings } from '../pixel/portrait';
 import { breed } from '../pixel/beasts';
 import { litter } from '../pixel/boar';
+import { CITY_PROPS, stepCity } from '../pixel/city';
 import { DEN_PROPS, stepDen } from '../pixel/den';
 import { TOWN_PROPS, stepTown, townGate } from '../pixel/forgetown';
 import { PEAK_PROPS, stepPeak } from '../pixel/peak';
@@ -72,6 +73,12 @@ const PLACES: Record<Place, () => Generator<void>> = {
     yield* breed();
     yield* until(stepPeak);
     yield* each(PEAK_PROPS);
+  },
+  *city() {
+    yield* until(stepCity);
+    yield* each(CITY_PROPS);
+    yield* breed();
+    yield* kindle();
   },
 };
 const ORDER = Object.keys(PLACES) as Place[];

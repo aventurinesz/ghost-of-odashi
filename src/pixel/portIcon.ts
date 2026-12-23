@@ -1,0 +1,109 @@
+import type { Port } from '../art/yuraiScript';
+import { abs, cl, floor, hash, sin, type Ctx } from '../art/util';
+import { INK, R, form, tone, turned, type Tones } from './draw';
+
+/** AS PAISAGENS da tela de viagem: 96 por 60 pontos cada uma. */
+export const VIEW = { w: 96, h: 60 };
+const SKY: Record<Port, Tones> = {
+  foot: ['#5a6f96', '#7f97b8', '#b3c3d4', '#ecdcd0'],
+  smiths: ['#1f2a4c', '#3a4470', '#6e5a80', '#c07a70'],
+  city: ['#2a2550', '#5a3f78', '#a85c86', '#f0a08a'],
+};
+const ROCK: Tones = ['#20242e', '#3a404c', '#5a616b', '#8a8c8b'];
+const TILE: Tones = ['#1f2530', '#2e3745', '#414d5d', '#596777', '#7d8b97'];
+
+/** uma serra: altura em cada coluna, com neve no alto */
+function ridge(x: Ctx, high: (i: number) => number, T: Tones, snow: number): void {
+  for (let i = 0; i < VIEW.w; i++) {
+    const top = floor(high(i));
+    for (let j = top; j < VIEW.h; j++) {
+      const face = high(i + 2) - high(i) > 0 ? 0.28 : 0.72;
+      R(
+        x,
+        j - top < snow + hash(i, 3) * 4
+          ? tone(['#a9b8cb', '#d3dee6', '#f4f8fa'], face + 0.2, i, j)
+          : tone(T, cl(face - (j - top) * 0.006, 0, 0.99), i, j),
+        i,
+        j,
+        1,
+        1,
+      );
+    }
+  }
+}
+const roof = (x: Ctx, X: number, Y: number, w: number, h: number, T: Tones): void =>
+  form(x, X - w / 2, Y, w, h, T, (u, v, i) =>
+    abs(u) > 0.5 + v * 0.5 ? -1 : cl(0.92 - v * 0.6 - (i % 4 ? 0 : 0.22), 0, 0.99),
+  );
+function shard(x: Ctx, X: number, Y: number): void {
+  for (let r = 11; r > 2; r -= 2) {
+    x.fillStyle = 'rgba(110,190,255,.12)';
+    x.beginPath();
+    x.arc(X, Y - 6, r, 0, 7);
+    x.fill();
+  }
+  for (let j = 0; j < 12; j++) {
+    const w = j < 4 ? j * 1.2 + 1 : (12 - j) * 0.7;
+    R(x, '#2a6fd4', X - w / 2, Y - 13 + j, w + 1, 1);
+    R(x, '#e6faff', X - w / 4, Y - 13 + j, w / 2, 1);
+  }
+}
+
+export function paintPort(x: Ctx, id: Port): void {
+  const { w, h } = VIEW;
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) R(x, tone(SKY[id], cl((j / h) * 1.2, 0, 0.99), i, j), i, j, 1, 1);
+  if (id === 'foot') {
+    ridge(x, (i) => 12 + abs(i - 62) * 0.75 + sin(i * 0.6) * 2, ROCK, 9);
+    ridge(x, (i) => 45 + sin(i * 0.09) * 3, ['#28382f', '#4c6046', '#677650'], 0);
+    form(x, 22, 38, 26, 12, ['#5a4632', '#8a6e4c', '#c0a074'], (u, v) =>
+      cl(0.8 - u * 0.3 - v * 0.3, 0, 0.99),
+    );
+    R(x, INK, 32, 42, 6, 8);
+    R(x, '#ffb45c', 33, 43, 4, 7);
+    roof(x, 35, 27, 38, 13, ['#3a2a1c', '#705638', '#a88a5c']);
+    for (let i = 0; i < 9; i++) R(x, 'rgba(240,240,240,.5)', 42 + sin(i) * 2 + i * 0.6, 26 - i * 2, 3, 2);
+    shard(x, 70, 52);
+  } else if (id === 'smiths') {
+    for (let i = 0; i < 24; i++) R(x, '#fff', hash(i, 1) * w, hash(i, 2) * 22, 1, 1);
+    ridge(x, (i) => 8 + abs(i - 20) * 0.6 + sin(i * 0.7) * 2, ROCK, 12);
+    ridge(x, (i) => 47 + sin(i * 0.11) * 2, ['#8d9ca6', '#b2c0cc', '#eef3f6'], 3);
+    form(x, 28, 34, 42, 17, ['#2a1c16', '#4a3424', '#6a4c34'], (_, v, i) => (i % 6 ? 0.7 - v * 0.3 : 0.1));
+    form(x, 41, 38, 16, 13, ['#c8401c', '#f5862c', '#ffc95c', '#fff3b8'], (u, v) =>
+      v < 0.5 - Math.sqrt(1 - u * u) * 0.5 ? -1 : cl(0.4 + v * 0.55, 0, 0.99),
+    );
+    roof(x, 49, 21, 58, 15, TILE);
+    for (let i = 0; i < 44; i++) R(x, '#f4f8fa', 27 + i, 20, 1, 3 + floor(hash(i >> 1, 4) * 4));
+    for (let i = 0; i < 12; i++) R(x, '#ffb03c', 40 + hash(i, 5) * 20, 34 - hash(i, 6) * 26, 1, 1);
+    shard(x, 82, 53);
+  } else {
+    ridge(x, (i) => 34 + sin(i * 0.08 + 2) * 5, ['#2c2448', '#3e3058', '#54406a'], 0);
+    form(x, 22, 42, 52, 14, ROCK, (u, v, i, j) =>
+      abs(u) > 0.82 + v * 0.18
+        ? -1
+        : cl(0.7 - u * 0.2 - ((i + (j >> 2) * 3) % 7 && j % 4 ? 0 : 0.3), 0, 0.99),
+    );
+    for (const [Y, a] of [
+      [34, 40],
+      [23, 30],
+      [12, 20],
+    ] as const) {
+      form(x, 48 - a * 0.36, Y + 3, a * 0.72, 9, ['#a89a88', '#dcd2c0', '#f6f0e4'], (u) =>
+        cl(0.8 - u * 0.4, 0, 0.99),
+      );
+      for (let i = -1; i <= 1; i++) R(x, '#ffc060', 47 + i * a * 0.2, Y + 7, 2, 3);
+      roof(x, 48, Y - 2, a, 7, TILE);
+    }
+    for (const s of [-5, 5]) R(x, '#f0cf6a', 47 + s, 8, 2, 3);
+    for (const [X, Y, r] of [
+      [10, 46, 13],
+      [88, 48, 12],
+    ] as const) {
+      R(x, '#3a2420', X - 1, Y, 3, 14);
+      turned(x, X, Y - r * 0.7, r * 2, r * 1.4, ['#8a4a5c', '#c98a93', '#f2c4cc', '#fff0f2'], (v) =>
+        sin(0.2 + v * 2.7),
+      );
+    }
+    shard(x, 24, 56);
+  }
+}

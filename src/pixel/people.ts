@@ -30,7 +30,15 @@ export type Who =
   | 'girl'
   | 'refugee'
   | 'trader'
-  | 'striker';
+  | 'striker'
+  | 'captain'
+  | 'monk'
+  | 'cook'
+  | 'bard'
+  | 'gardener'
+  | 'guard'
+  | 'noble'
+  | 'lady';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 type Side = 'down' | 'up' | 'side';
 
@@ -83,6 +91,12 @@ type Look = {
   soot?: boolean;
   /** rugas no rosto */
   aged?: boolean;
+  /** armadura de lâminas, com ombreiras */
+  armor?: boolean;
+  /** careca: as cores do cabelo são as da pele */
+  bald?: boolean;
+  /** colar de contas grandes */
+  beads?: boolean;
 };
 
 const base = {
@@ -417,6 +431,115 @@ const LOOKS = {
       ['#4a3020', '#6e4a30'],
       ['#26262c', '#3e3e46', '#5a5a64'],
       { x: '#d8c8a4' },
+    ),
+  },
+  /* A CIDADE DO GRANDE SHOGUNATO */
+  captain: {
+    legs: 21,
+    body: 'odashi',
+    armor: true,
+    aged: true,
+    colors: dressed(
+      'odashi',
+      ['#2c2834', '#4a4658', '#767288'],
+      ['#4a1614', '#7a2a24'],
+      ['#241a34', '#3a2a52', '#584474'],
+      { k: '#1c1b20', h: '#35343c', H: '#66646e', L: '#a8a6ae', x: '#d04a34', y: '#e0b244' },
+    ),
+  },
+  monk: {
+    legs: 18,
+    body: 'mother',
+    bald: true,
+    beads: true,
+    aged: true,
+    colors: dressed(
+      'mother',
+      ['#93500e', '#cf8420', '#f0b450'],
+      ['#4a1c2c', '#7a3c50'],
+      ['#84460c', '#b87018', '#dc9a38'],
+      {
+        k: '#c48c68',
+        h: '#e6b48e',
+        H: '#f2cca6',
+        L: '#fde4c6',
+        x: '#6a3418',
+        y: '#a45c34',
+        w: '#f6efe0',
+        W: '#c4b496',
+      },
+    ),
+  },
+  cook: {
+    legs: 18,
+    body: 'odashi',
+    band: true,
+    apron: true,
+    colors: dressed(
+      'odashi',
+      ['#1f4a78', '#3a76ac', '#74a8d4'],
+      ['#7a1e1a', '#b8392c'],
+      ['#26262c', '#3e3e46', '#5a5a64'],
+      { i: '#e4dac4', x: '#f6efe0', k: '#1c1412', h: '#342624', H: '#5a4844' },
+    ),
+  },
+  bard: {
+    legs: 20,
+    body: 'atsu',
+    colors: dressed(
+      'atsu',
+      ['#642a5c', '#a4508a', '#dc88b0'],
+      ['#8a641c', '#e0b850'],
+      ['#4a2050', '#74386e', '#a05c94'],
+      { k: '#12202e', h: '#234056', H: '#3e6c86', L: '#84c0d0', x: '#ffd0dc' },
+    ),
+  },
+  gardener: {
+    legs: 18,
+    body: 'atsu',
+    hat: true,
+    apron: true,
+    colors: dressed(
+      'atsu',
+      ['#2c5424', '#4c7e38', '#84b05c'],
+      ['#8a5e26', '#b88a44'],
+      ['#3a2a1e', '#5a4430', '#7c6248'],
+      { y: '#dcb868', i: '#8a5a36' },
+    ),
+  },
+  guard: {
+    legs: 20,
+    body: 'odashi',
+    hat: true,
+    armor: true,
+    colors: dressed(
+      'odashi',
+      ['#26303e', '#42526a', '#6e8298'],
+      ['#1c2430', '#343f50'],
+      ['#1c2c48', '#2f466c', '#4c6894'],
+      { y: '#76879a', x: '#5a88c8', w: '#c8bca4', W: '#8a7e6a' },
+    ),
+  },
+  noble: {
+    legs: 21,
+    body: 'odashi',
+    colors: dressed(
+      'odashi',
+      ['#3c1a4a', '#5e3270', '#8a5a9c'],
+      ['#8a6a1c', '#d0a43c'],
+      ['#1e2436', '#323c58', '#525f82'],
+      { k: '#14141a', h: '#26262e', H: '#42424e' },
+    ),
+  },
+  lady: {
+    legs: 22,
+    body: 'mother',
+    colors: dressed(
+      'mother',
+      ['#7a2c3c', '#b85464', '#e08c90'],
+      ['#2c4a5c', '#4c7c90'],
+      ['#6a2638', '#a04658', '#cc747c'],
+      { k: '#141018', h: '#26202a', H: '#463c4c', x: '#ffd0dc' },
     ),
   },
 } as Record<Who, Look>;
@@ -931,7 +1054,22 @@ function tumble(
 }
 
 function build(who: Who, o: Frame): Sprite {
-  const { legs, colors, body = who, hat, beard, scarf, aged, band, apron, fur, soot } = LOOKS[who],
+  const {
+      legs,
+      colors,
+      body = who,
+      hat,
+      beard,
+      scarf,
+      aged,
+      band,
+      apron,
+      fur,
+      soot,
+      armor,
+      bald,
+      beads,
+    } = LOOKS[who],
     C: Record<Shade, string> = { ...colors, ...LIGHT },
     c = sheet(CW, CH),
     { side, low } = o,
@@ -1660,7 +1798,7 @@ function build(who: Who, o: Frame): Sprite {
       D('x', -5, hc - 9, 2, 3);
     }
   }
-  if (mom) {
+  if (mom && !bald) {
     /* coque com um palito de metal */
     const a = side === 'side' ? -4 : 0;
     E('k', a, hc - 8, 4.4, 3.4);
@@ -1716,6 +1854,41 @@ function build(who: Who, o: Frame): Sprite {
     D('W', away ? 5 : 3, hc + 4, 2, 1);
     D('W', away ? 1 : -4, hc + 4, 1, 1);
   }
+  if (armor) {
+    /* peitoral de lâminas e ombreiras, costurados com cordões */
+    const w = away ? 4.8 : 6.4;
+    P('R', [-w, sh + 1.6], [w, sh + 1.6], [w - 0.6, wy - 3], [-w + 0.6, wy - 3]);
+    P('r', [-w, sh + 1.6], [w - 3, sh + 1.6], [w - 3.4, wy - 3], [-w + 0.6, wy - 3]);
+    for (let j = sh + 4; j < wy - 3; j += 3) limb('x', -w + 0.6, j, 0.5, w - 0.6, j, 0.5);
+    /* saiote */
+    for (let i = -1; i <= 1; i++) {
+      const a = i * w * 0.72;
+      P(i < 1 ? 'r' : 'R', [a - 2.2, wy + 0.6], [a + 2.2, wy + 0.6], [a + 2.8, wy + 7], [a - 2.8, wy + 7]);
+      limb('x', a - 2.2, wy + 3.4, 0.5, a + 2.2, wy + 3.4, 0.5);
+      limb('q', a - 2.4, wy + 6.4, 0.5, a + 2.4, wy + 6.4, 0.5);
+    }
+    for (const s of away ? [0] : [1, -1]) {
+      const a = s * 8.4,
+        lit = s < 1;
+      P(
+        lit ? 'r' : 'R',
+        [a - 3.2 + s * 0.6, sh - 0.4],
+        [a + 3 - s * 0.6, sh - 0.4],
+        [a + 3.6, sh + 8],
+        [a - 3.6, sh + 8],
+      );
+      limb('q', a - 2.8, sh + 0.2, 0.6, a + 2.6, sh + 0.2, 0.6);
+      for (const j of [2.8, 5.4]) limb('x', a - 3, sh + j, 0.5, a + 3, sh + j, 0.5);
+      limb('y', a - 3.4, sh + 7.8, 0.5, a + 3.4, sh + 7.8, 0.5);
+    }
+  }
+  if (beads)
+    for (let i = 0; i < 9; i++) {
+      const u = i / 8,
+        r = away ? 4 : 6;
+      if (side === 'up' && i % 8) continue;
+      E(i % 2 ? 'x' : 'y', (u - 0.5) * 2 * r + away, sh - 0.4 + sin(u * Math.PI) * 7, 1.2, 1.2);
+    }
   if (scarf) {
     P(
       't',

@@ -1,4 +1,5 @@
 import { GOALS, HUNTED, ROUNDS, SPEND } from '../art/goals';
+import { HUNTS } from '../art/cityScript';
 import { TASKS } from '../art/smithScript';
 import { LESSONS } from '../art/trainingScript';
 import { PADDIES } from '../pixel/rice';
@@ -15,7 +16,18 @@ export function Goal({ shown }: { shown: boolean }) {
     rich = quest === 'train' && s.xp >= cost,
     hunted = quest === 'hunt' && done >= ROUNDS,
     side = TASK_IDS.filter((id) => (tasks[id] ?? -1) >= 0),
-    text = rich ? SPEND : hunted ? HUNTED : quest === 'lesson' ? LESSONS[lesson]?.objetivo : GOALS[quest];
+    /* entre uma caçada e outra, na cidade */
+    orders =
+      quest === 'yurai' &&
+      HUNTS.some((id) => tasks[id] !== -1) &&
+      !HUNTS.some((id) => (tasks[id] ?? -1) >= 0),
+    text = rich
+      ? SPEND
+      : hunted
+        ? HUNTED
+        : quest === 'lesson'
+          ? LESSONS[lesson]?.objetivo
+          : GOALS[orders ? 'city' : quest];
   if (!text && !side.length) return null;
   const count: [number, number] | undefined =
     quest === 'go'

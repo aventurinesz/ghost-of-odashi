@@ -532,6 +532,71 @@ function huntTurn(K: Instruments, turn: number): void {
   K.flute(turn % 2 ? 10 : 12, 3, turn % 2 ? 81 : 74, 0.03);
 }
 
+/* ---------- a cidade do grande shogunato: koto cheio, tambores de festa e flauta clara ---------- */
+const CAPITAL: Note[][] = [
+  [
+    [0, 74],
+    [0.5, 76],
+    [1, 78],
+    [2, 81],
+    [3, 78],
+    [3.5, 76],
+    [4, 74],
+    [5, 71],
+    [6, 74],
+    [7, 76],
+    [8, 78],
+    [8.5, 81],
+    [9, 83],
+    [10, 81],
+    [11, 78],
+    [12, 76],
+    [13, 74],
+    [13.5, 71],
+    [14, 69],
+  ],
+  [
+    [0, 81],
+    [1, 83],
+    [1.5, 81],
+    [2, 78],
+    [3, 76],
+    [4, 78],
+    [4.5, 81],
+    [5, 86],
+    [6, 83],
+    [7, 81],
+    [8, 78],
+    [9, 76],
+    [9.5, 74],
+    [10, 76],
+    [11, 78],
+    [12, 74],
+    [14, 69],
+    [15, 71],
+  ],
+];
+function cityTurn(K: Instruments, turn: number): void {
+  CAPITAL[turn % 2]!.forEach(([a, m]) => {
+    K.koto(a, m, 0.17);
+    if (a % 2 === 0) K.koto(a + 0.02, m - 12, 0.1);
+  });
+  [
+    [50, 57, 62, 66],
+    [55, 59, 62, 67],
+    [47, 54, 62, 66],
+    [45, 52, 57, 61],
+  ].forEach((c, i) => K.pad(i * 4 - (i ? 0.4 : 0), i * 4 + 5, c, 0.015));
+  for (let i = 0; i < 32; i++) {
+    const v = [3, 0, 1, 0, 2, 0, 1, 1][i % 8]!;
+    if (v) K.thud(i * 0.5, 0.06 * v, v === 3 ? 48 : 64);
+  }
+  K.flute(turn % 2 ? 2 : 4, 1.7, 86, 0.026);
+  K.flute(turn % 2 ? 4 : 6, 1.7, 83, 0.026);
+  K.flute(12, 3, turn % 2 ? 78 : 81, 0.026);
+  if (turn % 2 === 0) K.bell(15, 86, 0.014);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -541,7 +606,18 @@ interface Loop {
   turn: (K: Instruments, turn: number) => void;
 }
 export type LoopName =
-  'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove' | 'spirit' | 'road' | 'hearth' | 'forge' | 'hunt';
+  | 'title'
+  | 'dream'
+  | 'home'
+  | 'siege'
+  | 'numb'
+  | 'grove'
+  | 'spirit'
+  | 'road'
+  | 'hearth'
+  | 'forge'
+  | 'hunt'
+  | 'city';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -554,4 +630,5 @@ export const LOOPS: Record<LoopName, Loop> = {
   hearth: { length: 16, wait: 0.8, intro: () => {}, turn: hearthTurn },
   forge: { length: 16, wait: 0.8, intro: (K) => K.wind([[2, 420]], [[4, 0.01]]), turn: forgeTurn },
   hunt: { length: 16, wait: 1, intro: (K) => K.wind([[2, 380]], [[4, 0.02]]), turn: huntTurn },
+  city: { length: 16, wait: 0.8, intro: () => {}, turn: cityTurn },
 };

@@ -298,12 +298,10 @@ export function rift(x: Ctx, X: number, Y: number, size: number, u: number, t: n
 /** pinta adiantado os desenhos, um por vez, para não travar na hora do ataque */
 export function* breed(): Generator<void> {
   for (const kind of ['imp', 'oni', 'brute'] as const) {
-    /* a gigante quase não anda: basta um quadro */
-    for (let f = 0; f < BEATS; f++)
-      if (kind !== 'brute' || f === 2) {
-        drawn(kind, 'walk', f);
-        yield;
-      }
+    for (let f = 0; f < BEATS; f++) {
+      drawn(kind, 'walk', f);
+      yield;
+    }
     for (const mode of ['wind', 'claw', 'hurt', 'roar'] as const) {
       drawn(kind, mode, 0);
       yield;

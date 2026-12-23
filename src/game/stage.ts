@@ -1,3 +1,4 @@
+import { CITY_FOLK, type CityId } from '../art/cityScript';
 import { HERMIT_NAME } from '../art/hermitScript';
 import { HEROES, MOTHER_NAME } from '../art/homeScript';
 import { FOLK, type FolkId } from '../art/smithScript';
@@ -11,6 +12,10 @@ import { steer, type Walker } from './walker';
  * CENAS DIRIGIDAS: um roteiro que anda sozinho. Cada `yield` espera o próximo quadro e recebe quantos
  * segundos se passaram.
  */
+/** todos os que têm nome próprio de ofício, na vila dos ferreiros e na cidade */
+const NAMED = { ...FOLK, ...CITY_FOLK };
+type NamedId = FolkId | CityId;
+
 export type Script = Generator<void, void, number>;
 
 /** quanto tempo a boca mexe por letra da fala */
@@ -37,7 +42,7 @@ export function* stroll(w: Walker, x: number, y: number, speed: number): Script 
 /** Uma conversa entre quem joga e outra pessoa, ou a deusa, dentro de uma cena dirigida. */
 export class Voices {
   /** quem está falando, enquanto a boca se mexe */
-  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | FolkId | undefined;
+  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | NamedId | undefined;
   private left = 0;
 
   /** quake: o que fazer nas falas em que a terra treme */
@@ -57,8 +62,8 @@ export class Voices {
           .replaceAll('{a}', hero === 'odashi' ? '' : 'a');
       if (estrondo) this.quake();
       const speaker = (this.speaker =
-        quem in FOLK
-          ? (quem as FolkId)
+        quem in NAMED
+          ? (quem as NamedId)
           : (
               {
                 heroi: 'hero',
@@ -67,7 +72,7 @@ export class Voices {
                 voz: 'matsumai',
                 senhora: 'crone',
               } as const
-            )[quem as Exclude<typeof quem, FolkId>]);
+            )[quem as Exclude<typeof quem, NamedId>]);
       this.left = text.length * PER_LETTER;
       game.set({
         talk: {
@@ -77,7 +82,7 @@ export class Voices {
             deusa: SPIRIT_NAME,
             voz: UNKNOWN,
             senhora: HERMIT_NAME,
-            ...FOLK,
+            ...NAMED,
           }[quem],
           face: speaker === 'hero' ? hero : speaker,
           text,

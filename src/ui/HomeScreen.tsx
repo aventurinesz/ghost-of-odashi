@@ -16,6 +16,7 @@ import { PauseMenu } from './PauseMenu';
 import { ShopPanel } from './ShopPanel';
 import { StatsPanel } from './StatsPanel';
 import { Talk } from './Talk';
+import { TravelPanel } from './TravelPanel';
 import { Vitals } from './Vitals';
 import { WalkPad } from './WalkPad';
 
@@ -39,7 +40,7 @@ const ACT_KEYS: Record<string, Act | undefined> = {
   e: 'talk',
   enter: 'talk',
 };
-type Sheet = 'stats' | 'bag' | 'shop';
+type Sheet = 'stats' | 'bag' | 'shop' | 'travel';
 const ACTS: [Act, string][] = [
   ['strong', 'Forte'],
   ['jump', 'Salto'],
@@ -56,7 +57,7 @@ function change(): void {
 /** Falas, dica de controles e botões de andar para telas de toque. */
 export function HomeScreen({ director }: { director: Director }) {
   const state = game.use(),
-    { talk, free, near, paused, quest, captionOn, shop, weapon } = state,
+    { talk, free, near, paused, quest, captionOn, shop, travel, weapon } = state,
     many = arsenal(state).length > 1,
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
@@ -75,13 +76,17 @@ export function HomeScreen({ director }: { director: Director }) {
   );
   const closeSheet = useCallback(() => {
     setSheet(undefined);
-    game.set({ shop: false });
+    game.set({ shop: false, travel: undefined });
     director.pauseGame(false);
   }, [director]);
   /* a vendedora abriu a barraca */
   useEffect(() => {
     if (shop && playing) openSheet('shop');
   }, [shop, playing, openSheet]);
+  /* tocou em um fragmento de luz */
+  useEffect(() => {
+    if (travel && playing) openSheet('travel');
+  }, [travel, playing, openSheet]);
 
   useEffect(() => {
     if (!playing) return;
@@ -207,6 +212,8 @@ export function HomeScreen({ director }: { director: Director }) {
         <BagPanel onClose={closeSheet} />
       ) : paused && sheet === 'shop' ? (
         <ShopPanel onClose={closeSheet} />
+      ) : paused && sheet === 'travel' ? (
+        <TravelPanel onClose={closeSheet} />
       ) : paused ? (
         <PauseMenu director={director} />
       ) : (
