@@ -1,11 +1,12 @@
 import { H, W } from '../art/surface';
 import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
+import { CUT, CUT_BACK, PALM, WAVE, liftWave, palmBlast } from '../pixel/blade';
 import { R, glow, type View } from '../pixel/draw';
 import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
-import { game, maimed, radiant } from '../state/game';
+import { armed, game, maimed, radiant } from '../state/game';
 import { breathe, spend, type COST } from '../state/vitals';
-import { BLOWS, BOOST, STRONG, type Spot, type Swing } from './blows';
+import { BLOWS, BOOST, FISTS, STRONG, SWORD, isStrong, type Spot, type Swing } from './blows';
 import { walk, type Act } from './walk';
 import { look, steer, walker, type IsFree, type Walker } from './walker';
 
@@ -23,6 +24,14 @@ const TRAIL = 0.16;
 /** SALTO: duração (segundos) e altura (pontos) */
 const JUMP_TIME = 0.52;
 const JUMP_HIGH = 24;
+const JUMP_UP = (4 * JUMP_HIGH) / JUMP_TIME;
+const GRAVITY = (2 * JUMP_UP) / JUMP_TIME;
+/** SALTO DUPLO: o empurrão da onda do braço de luz, e quanto tempo o braço fica apontado para baixo */
+const LEAP_UP = 215;
+const LEAP_POSE = 0.26;
+/** quanto tempo os clarões da onda e do soco de luz ficam na tela */
+const WAVE_SHOWN = 0.45;
+const PALM_SHOWN = 0.36;
 /** SOCOS: tempo para emendar o próximo da sequência, em segundos */
 const PUNCH_CHAIN = 0.4;
 /** um botão apertado até este tempo antes da hora ainda vale, em milésimos de segundo */
@@ -76,6 +85,15 @@ export class Player {
   private trail: Echo[] = [];
   /** segundos desde que saiu do chão; -1 com os pés nele */
   private air = -1;
+  /** o arco do salto: de que altura e com que impulso começou, e em que instante do ar */
+  private arc = { z: 0, up: 0, at: 0 };
+  /** a onda do salto duplo: de onde saiu, e quando; undefined enquanto não se usou neste salto */
+  private leap: { x: number; y: number; at: number } | undefined;
+  private wave: { x: number; y: number; at: number } | undefined;
+  /** chamada quando os pés tocam o chão depois de um salto */
+  onLand: () => void = () => {};
+  /** caindo num buraco: de 0, na beirada, a 1, sumido lá embaixo */
+  sunk = 0;
   /** segundos desde a última aterrissagem */
   private landed = 9;
   /** golpe atual ou o último dado, com o tempo desde o começo */
@@ -106,6 +124,8 @@ export class Player {
   maimed = maimed(game.get().quest);
   /** com o braço esquerdo feito de luz */
   radiant = radiant(game.get().quest);
+  /** com a katana curta na cintura */
+  armed = armed(game.get().quest);
   /** com um pano enrolado no braço de luz */
   wrapped = false;
   /** de joelhos */
@@ -170,6 +190,24 @@ export class Player {
     this.side = [12, 24, 36].every((d) => this.isFree(x + d, y)) ? 1 : -1;
     walk.clear();
     audio.faint();
+  }
+
+  /** até onde este salto sobe: 0 com os pés no chão, 1 no ar, 2 depois da onda do braço de luz */
+  get tier(): number {
+    return this.air < 0 ? 0 : this.leap ? 2 : 1;
+  }
+
+  /** no ar, já descendo? */
+  get dropping(): boolean {
+    return this.air >= 0 && this.arc.up < GRAVITY * (this.air - this.arc.at);
+  }
+
+  /** altura dos pés, em pontos */
+  get height(): number {
+    if (this.air < 0) return 0;
+    const { z, up, at } = this.arc,
+      s = this.air - at;
+    return Math.max(0, z + up * s - (GRAVITY * s * s) / 2);
   }
 
   /** no meio de um salto, rolamento ou golpe */
@@ -250,7 +288,7 @@ export class Player {
 
   /** segundos desde o impacto do ataque forte; negativo quando não houve */
   private get since(): number {
-    return this.blow.n >= STRONG ? this.blow.t - strongAt(this.blow.n) : -1;
+    return isStrong(this.blow.n) ? this.blow.t - strongAt(this.blow.n) : -1;
   }
 
   /** canto do mapa que aparece no alto da tela, à esquerda */
@@ -281,12 +319,12 @@ export class Player {
   }
 
   private get heavy(): boolean {
-    return this.hitting && this.blow.n >= STRONG;
+    return this.hitting && isStrong(this.blow.n);
   }
 
   /** quanto do passo sobra durante um golpe no chão */
   private get stride(): number {
-    if (this.blow.n < STRONG) return 0.45;
+    if (!isStrong(this.blow.n)) return 0.45;
     /* preparando, anda devagar; no impacto, finca os pés */
     return this.since < 0 ? 0.3 : this.since < 0.2 ? 0.05 : 0.45;
   }
@@ -361,7 +399,8 @@ export class Player {
       for (const s of spots)
         this.sparks.push({ x: s.x - dx * 5, y: s.y, at: this.t, strong: strong || boost > 1 });
       this.stop = blow.stop * (boost > 1 ? 1.3 : 1);
-      if (n === 2) this.opened = this.t;
+      if (n === 2 || n === PALM) this.opened = this.t;
+      if (n === PALM) this.jolt(blow.shake, 0.2);
       audio.knock(strong || boost > 1);
       return;
     }
@@ -378,7 +417,7 @@ export class Player {
   }
 
   /** a estamina dá para esta ação? Se não der, o pedido é esquecido */
-  private can(act: keyof typeof COST): boolean {
+  private can(act: Exclude<keyof typeof COST, 'leap'>): boolean {
     if (spend(act)) return true;
     walk.done(act);
     audio.tired();
@@ -389,22 +428,41 @@ export class Player {
     this.landed += dt;
     if (this.air >= 0) {
       this.air += dt;
-      if (this.air >= JUMP_TIME) {
+      if (this.air > this.arc.at && this.height <= 0) {
         this.air = -1;
+        this.leap = undefined;
         this.landed = 0;
         audio.land();
-      }
+        this.onLand();
+      } else if (this.radiant && !this.wrapped && !this.leap && walk.wants('jump')) this.leaping();
     }
     if (this.air < 0 && !this.rolling && !this.heavy && walk.wants('jump') && this.can('jump')) {
       walk.done('jump');
       this.air = 0;
+      this.arc = { z: 0, up: JUMP_UP, at: 0 };
       audio.jump();
     }
   }
 
+  /** no ar, o braço de luz solta uma onda para baixo, que empurra para cima e acerta quem estiver em volta */
+  private leaping(): void {
+    walk.done('jump');
+    if (!spend('leap')) {
+      audio.tired();
+      return;
+    }
+    const { x, y } = this.body,
+      [dx, dy] = this.ahead(),
+      z = this.height;
+    this.arc = { z, up: LEAP_UP, at: this.air };
+    this.leap = this.wave = { x, y: y - z, at: this.t };
+    this.swat({ x, y, dx, dy, blow: BLOWS[WAVE]!, strong: false, boost: 1 });
+    audio.leap();
+  }
+
   /** sorteia um ataque forte, sem repetir o que acabou de sair */
   private drawStrong(): number {
-    const kinds = BLOWS.map((_, i) => i).filter((n) => n >= STRONG && n !== this.lastStrong);
+    const kinds = BLOWS.map((_, i) => i).filter((n) => isStrong(n) && n !== this.lastStrong);
     return (this.lastStrong = kinds[Math.floor(Math.random() * kinds.length)]!);
   }
 
@@ -415,14 +473,14 @@ export class Player {
       back = this.stop > 0 ? 0 : Math.min(this.owed, dt);
     this.owed -= back;
     b.t += dt + back;
-    if (b.n >= STRONG && before < strongAt(b.n) && b.t >= strongAt(b.n)) {
+    if (isStrong(b.n) && before < strongAt(b.n) && b.t >= strongAt(b.n)) {
       /* o golpe dispara e leva o corpo junto */
       this.lunge(BLOWS[b.n]!.step);
       audio.strong(b.n - STRONG);
     }
     const { time } = BLOWS[b.n]!,
       reach = time * 0.34;
-    const heavy = b.n >= STRONG,
+    const heavy = isStrong(b.n),
       from = heavy ? strongAt(b.n) : reach,
       until = time * (heavy ? ACTIVE.strong : ACTIVE.punch);
     if (!b.done && b.t >= from && before < until) this.strike(heavy, before < from);
@@ -434,11 +492,12 @@ export class Player {
       { facing, tilt } = pose(dx, dy);
     walk.done('punch');
     if (strong) walk.done('strong');
-    /* emendando os golpes: esquerda, direita e o último de baixo para cima */
+    /* emendando os golpes da sequência; o último é o mais forte */
     const rush = !!this.dodge && this.dodge.t < DODGE_TIME + RUSH_UNTIL,
-      next = b.n < 2 && b.t < time + PUNCH_CHAIN ? b.n + 1 : 0,
-      /* do rolamento já sai o golpe de baixo para cima */
-      n = strong ? this.drawStrong() : rush ? 2 : next,
+      chain = this.armed ? SWORD : FISTS,
+      last = b.t < time + PUNCH_CHAIN ? chain.indexOf(b.n) : -1,
+      /* do rolamento já sai o golpe que fecha a sequência */
+      n = strong ? this.drawStrong() : chain[rush ? 2 : (last + 1) % 3]!,
       boost = Math.max(
         rush ? BOOST.rush : 1,
         this.air >= 0 ? BOOST.air : 1,
@@ -453,7 +512,9 @@ export class Player {
     h.turn = 0;
     if (strong) return;
     this.lunge(rush ? RUSH_STEP : BLOWS[n]!.step);
-    audio.punch(n);
+    if (n === PALM) audio.palm();
+    else if (n === CUT || n === CUT_BACK) audio.slice(n === CUT);
+    else audio.punch(n);
   }
 
   /** começa ou continua a esquiva; false quando ela não está acontecendo */
@@ -544,7 +605,7 @@ export class Player {
   /** como o corpo está agora, para person() */
   private pose(talking = false): Pose {
     const d = this.dodge,
-      u = this.air / JUMP_TIME,
+      { leap } = this,
       { n, t: spent, tilt } = this.blow;
     return {
       ...look(this.body),
@@ -552,12 +613,14 @@ export class Player {
       t: this.t,
       maimed: this.maimed,
       radiant: this.radiant,
+      armed: this.armed,
       wrapped: this.wrapped,
       low: this.low,
       sack: game.get().quest === 'carry',
       roll: d && d.t < DODGE_TIME ? d.t / DODGE_TIME : undefined,
-      z: this.air >= 0 ? 4 * JUMP_HIGH * u * (1 - u) : 0,
-      falling: u > 0.5,
+      z: this.height,
+      falling: this.air < 0 || this.dropping,
+      lifting: !!leap && this.t - leap.at < LEAP_POSE,
       land: Math.max(0, 1 - this.landed / 0.14),
       punch: this.hitting ? { n, k: spent / BLOWS[n]!.time, tilt } : undefined,
     };
@@ -565,7 +628,7 @@ export class Player {
 
   /** o braço de luz, por cima da noite */
   shine(x: Ctx): void {
-    if (!this.radiant || this.lying) return;
+    if (!this.radiant || this.lying || this.sunk) return;
     const { t, body: h } = this,
       pose = this.pose(),
       { z = 0 } = pose,
@@ -595,9 +658,36 @@ export class Player {
       );
     }
     x.globalAlpha = 1;
+    this.force(x);
+  }
+
+  /** a onda do salto duplo e os anéis do soco de luz */
+  private force(x: Ctx): void {
+    const { t, wave, blow: b, body: h } = this;
+    if (wave) liftWave(x, wave.x, wave.y, (t - wave.at) / WAVE_SHOWN);
+    if (b.n === PALM)
+      palmBlast(
+        x,
+        h.x + b.dx * 14,
+        h.y - 25 - this.height + b.dy * 10,
+        b.dx,
+        b.dy,
+        (b.t - BLOWS[PALM]!.time * 0.3) / PALM_SHOWN,
+      );
   }
 
   draw(x: Ctx, talking = false): void {
+    if (this.sunk > 0) {
+      /* cai no buraco: encolhe e some na sombra */
+      const k = 1 - 0.65 * this.sunk;
+      x.save();
+      x.globalAlpha = 1 - this.sunk;
+      x.translate(this.body.x, this.body.y + 34 * this.sunk);
+      x.scale(k, k);
+      person(x, game.get().hero, 0, 0, { ...this.pose(), z: 6, falling: true, ghost: true });
+      x.restore();
+      return;
+    }
     if (this.lying) {
       this.drawLying(x, this.lying.fall, this.lying.shut);
       return;

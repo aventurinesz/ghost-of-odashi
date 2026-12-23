@@ -89,6 +89,84 @@ class AudioDirector {
     this.track.thud(0.04, weight, tone);
     this.track.thud(0.05, 0.16, tone * 2.2);
   }
+  /** corte da katana: o primeiro desce, o segundo sobe */
+  slice(first: boolean): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.34);
+    K.pat(0.02, 0.2, first ? 5200 : 6400);
+    K.bell(0.02, first ? 103 : 106, 0.012);
+  }
+  /** soco com a força do braço de luz */
+  palm(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.4);
+    K.thud(0.1, 0.55, 46);
+    K.rumble(0.1, 0.4, 0.22, 2400);
+    [81, 88, 93].forEach((m, i) => K.harp(0.09 + i * 0.03, m, 0.07));
+  }
+  /** a onda do salto duplo */
+  leap(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.34);
+    K.thud(0, 0.4, 64);
+    [74, 81, 86, 93].forEach((m, i) => K.harp(i * 0.035, m, 0.06));
+  }
+  /** martelada numa bigorna; v: de 0, longe, a 1, aqui do lado */
+  anvil(v: number): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.pat(0, 0.3 * v, 4200);
+    K.bell(0, 96, 0.03 * v);
+    K.bell(0.01, 103, 0.014 * v);
+  }
+  /** uma pilha de baldes e ferramentas vem abaixo */
+  crash(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.rumble(0, 0.7, 0.4, 1600);
+    [0, 0.13, 0.22, 0.4, 0.62, 0.8, 0.94].forEach((a, i) => {
+      K.pat(a, 0.7 - i * 0.08, 1400 + ((i * 7) % 4) * 900);
+      K.bell(a, 86 + ((i * 5) % 12), 0.05 - i * 0.005);
+    });
+  }
+  /** caiu num buraco */
+  plunge(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.3);
+    [81, 77, 72, 66, 60].forEach((m, i) => K.blip(i * 0.07, m, 0.06));
+  }
+  /** javali: bufa antes de correr */
+  snort(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.snarl(0, 0.24, 84, 0.12);
+    K.pat(0.16, 0.3, 500);
+    K.pat(0.36, 0.3, 420);
+  }
+  meow(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    [79, 84, 86, 84, 80].forEach((m, i) => K.blip(i * 0.06, m, 0.07));
+  }
+  /** achou alguma coisa */
+  pick(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    [81, 86, 93].forEach((m, i) => K.harp(i * 0.07, m, 0.09));
+  }
   jump(): void {
     if (!this.ctx || !this.track) return;
     this.track.base = this.ctx.currentTime;

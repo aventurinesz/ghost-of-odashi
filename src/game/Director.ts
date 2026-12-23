@@ -10,11 +10,14 @@ import { GateScene } from './scenes/GateScene';
 import { FootScene } from './scenes/FootScene';
 import { GroveScene } from './scenes/GroveScene';
 import { HomeScene } from './scenes/HomeScene';
+import { PeakScene } from './scenes/PeakScene';
 import { TitleScene } from './scenes/TitleScene';
+import { TownScene } from './scenes/TownScene';
 import { VillageScene } from './scenes/VillageScene';
-import { STORY_OVER } from './stage';
 
-const SCENES = ['gate', 'title', 'cutscene', 'choose', 'home', 'village', 'grove', 'foot'];
+/** os lugares em que se joga; só neles há pausa */
+const PLACES = ['home', 'village', 'grove', 'foot', 'smiths', 'peak'];
+const SCENES = ['gate', 'title', 'cutscene', 'choose', ...PLACES];
 
 /** Cria o jogo do Phaser e conduz a passagem entre as cenas. É só com ele que a interface fala. */
 export class Director {
@@ -44,10 +47,11 @@ export class Director {
         VillageScene,
         GroveScene,
         FootScene,
+        TownScene,
+        PeakScene,
       ],
     });
     this.phaser.events.on(FILM_OVER, () => this.openChoose());
-    this.phaser.events.on(STORY_OVER, () => this.openTitle());
     this.watcher = new ResizeObserver(() => this.fit());
     this.watcher.observe(parent);
     settings.subscribe(() => this.fit());
@@ -118,7 +122,7 @@ export class Director {
     const { mode, paused } = game.get(),
       { scene } = this.phaser;
     if (mode !== 'home' || on === paused) return;
-    for (const k of ['home', 'village', 'grove', 'foot']) {
+    for (const k of PLACES) {
       if (on && scene.isActive(k)) scene.pause(k);
       if (!on && scene.isPaused(k)) scene.resume(k);
     }

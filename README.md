@@ -37,6 +37,16 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/stage.ts` | Cenas dirigidas: esperar, falar e passar adiante |
 | `src/game/scenes/GroveScene.ts` | O bosque: a despedida da mãe, a fuga e o encontro com Matsumai |
 | `src/game/scenes/FootScene.ts` | O pé da montanha: a chegada, a refeição e a conversa sobre o braço |
+| `src/art/smithScript.ts` | A vila dos ferreiros: todas as falas e as missões secundárias |
+| `src/game/scenes/TownScene.ts` | A vila dos ferreiros: a chegada, a katana, o trabalho e os vizinhos |
+| `src/game/scenes/PeakScene.ts` | A montanha dos caçadores: a caçada e a mina |
+| `src/game/scenes/HighScene.ts` | O que os dois lugares têm em comum: fendas, pedras altas, coisas para recolher |
+| `src/game/terrain.ts` | Fendas e pedras: onde dá para chegar com um salto ou com o salto duplo |
+| `src/game/boars.ts` | Os javalis: vida, velocidade e dano |
+| `src/state/tasks.ts` | Quanto já se fez de cada missão secundária |
+| `src/pixel/forgetown.ts`, `peak.ts`, `den.ts` | Desenho da vila dos ferreiros, da montanha e da casa do ferreiro |
+| `src/pixel/highland.ts`, `boar.ts`, `blade.ts` | Neve, névoa, gatinho e martelos; javalis; katana, soco de luz e onda do salto |
+| `src/pixel/highfolk.ts`, `easel.ts` | Retratos dos moradores da montanha e as ferramentas de pintar retratos |
 | `src/pixel/beasts.ts` | Desenho das criaturas |
 | `src/pixel/ruin.ts`, `wrecks.ts` | Fogo, fumaça e o que o ataque destrói |
 | `src/pixel/grove.ts` | Desenho do bosque |
@@ -53,7 +63,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/pixel/house.ts` | A casa vista de cima, móveis e colisões |
 | `src/art/goals.ts` | Lembrete do que fazer em cada parte da história |
 | `src/state/save.ts` | O jogo salvo, guardado no navegador |
-| `src/game/warm.ts` | Pinta a casa e a vila aos poucos, antes da hora |
+| `src/game/warm.ts` | Pinta os lugares aos poucos, antes da hora, começando por onde o jogo parou |
 | `src/game/crowd.ts` | Quem está na vila, onde e fazendo o quê |
 | `src/pixel/rice.ts` | Arroz maduro, pedras, lama e a sacola |
 | `src/pixel/night.ts` | A noite na vila: cor do céu, demora do anoitecer e luzes |

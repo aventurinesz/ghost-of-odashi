@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
-import { game, trained } from '../state/game';
+import { armed, game, trained } from '../state/game';
 import { cheapest, stats } from '../state/stats';
 import { Controls } from './Controls';
 import { Gear } from './Gear';
@@ -148,7 +148,7 @@ export function HomeScreen({ director }: { director: Director }) {
                 onPointerDown={() => walk.ask(act)}
                 onContextMenu={(e) => e.preventDefault()}
               >
-                {label}
+                {act === 'punch' && armed(quest) ? 'Katana' : label}
               </button>
             ))}
           </div>

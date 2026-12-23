@@ -3,7 +3,7 @@ import { TOP, costOf, stats, worth, type Stat } from './stats';
 
 /* VIDA E ESTAMINA de quem joga. O máximo de cada uma vem dos atributos, em stats.ts. */
 /** quanta estamina cada ação gasta */
-export const COST = { punch: 5, strong: 20, dodge: 18, jump: 6 };
+export const COST = { punch: 5, strong: 20, dodge: 18, jump: 6, leap: 8 };
 /** segundos sem gastar até ela começar a voltar, e quanto volta por segundo */
 const REST = 0.5;
 const REGAIN = 32;

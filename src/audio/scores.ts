@@ -445,6 +445,93 @@ function hearthTurn(K: Instruments, turn: number): void {
   }
 }
 
+/* ---------- vila dos ferreiros: martelos no compasso, koto alegre e flauta ---------- */
+const ANVIL: Note[][] = [
+  [
+    [0, 62],
+    [0.5, 69],
+    [1, 71],
+    [2, 74],
+    [2.5, 71],
+    [3, 69],
+    [4, 66],
+    [5, 69],
+    [5.5, 71],
+    [6, 74],
+    [7, 76],
+    [8, 78],
+    [8.5, 76],
+    [9, 74],
+    [10, 71],
+    [11, 69],
+    [12, 71],
+    [13, 69],
+    [13.5, 66],
+    [14, 62],
+  ],
+  [
+    [0, 74],
+    [1, 78],
+    [1.5, 76],
+    [2, 74],
+    [3, 71],
+    [4, 74],
+    [5, 71],
+    [5.5, 69],
+    [6, 66],
+    [8, 69],
+    [8.5, 71],
+    [9, 74],
+    [10, 78],
+    [11, 81],
+    [12, 78],
+    [13, 76],
+    [14, 74],
+  ],
+];
+function forgeTurn(K: Instruments, turn: number): void {
+  ANVIL[turn % 2]!.forEach(([a, m]) => K.koto(a, m, 0.19));
+  [
+    [50, 57, 62],
+    [55, 59, 62],
+    [47, 54, 62],
+    [45, 52, 61],
+  ].forEach((c, i) => K.pad(i * 4 - (i ? 0.4 : 0), i * 4 + 5, c, 0.016));
+  for (let i = 0; i < 16; i++) {
+    K.thud(i, i % 2 ? 0.07 : 0.16, i % 2 ? 66 : 50);
+    /* a bigorna responde ao tambor */
+    if (i % 4 === 2) K.bell(i, 86, 0.012);
+    if (i % 4 === 3) K.bell(i + 0.5, 93, 0.007);
+  }
+  if (turn % 2 === 0) return;
+  K.flute(4, 1.6, 81, 0.028);
+  K.flute(6, 1.6, 78, 0.028);
+  K.flute(12, 3, 83, 0.026);
+}
+
+/* ---------- caçada na montanha: vento, tambores espaçados e koto em alerta ---------- */
+function huntTurn(K: Instruments, turn: number): void {
+  const beat = 0.5;
+  [3, 0, 0, 1, 2, 0, 1, 0, 3, 0, 1, 1, 2, 0, 2, 1].forEach((v, i) => {
+    for (const bar of [0, 8]) if (v) K.thud(bar + i * beat, 0.08 * v, v === 3 ? 46 : 60);
+  });
+  [
+    [38, 50, 57],
+    [41, 53, 60],
+    [43, 50, 58],
+    [45, 52, 60],
+  ].forEach((c, i) => K.pad(i * 4 - (i ? 0.4 : 0), i * 4 + 5, c, 0.018));
+  for (let i = 0; i < 32; i++)
+    if (i % 8 !== 7 && (turn % 2 || i % 3 !== 1))
+      K.koto(
+        i * beat,
+        [62, 69, 65, 69, 62, 72, 69, 65][i % 8]! + (i >= 16 && i < 24 ? 5 : 0),
+        i % 4 ? 0.08 : 0.15,
+      );
+  K.flute(turn % 2 ? 2 : 6, 3, 77, 0.03);
+  K.flute(turn % 2 ? 10 : 12, 3, turn % 2 ? 81 : 74, 0.03);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -453,7 +540,8 @@ interface Loop {
   intro: (K: Instruments) => void;
   turn: (K: Instruments, turn: number) => void;
 }
-export type LoopName = 'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove' | 'spirit' | 'road' | 'hearth';
+export type LoopName =
+  'title' | 'dream' | 'home' | 'siege' | 'numb' | 'grove' | 'spirit' | 'road' | 'hearth' | 'forge' | 'hunt';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -464,4 +552,6 @@ export const LOOPS: Record<LoopName, Loop> = {
   spirit: { length: 16, wait: 1.2, intro: () => {}, turn: spiritTurn },
   road: { length: 16, wait: 0.8, intro: (K) => K.wind([[3, 420]], [[4, 0.012]]), turn: roadTurn },
   hearth: { length: 16, wait: 0.8, intro: () => {}, turn: hearthTurn },
+  forge: { length: 16, wait: 0.8, intro: (K) => K.wind([[2, 420]], [[4, 0.01]]), turn: forgeTurn },
+  hunt: { length: 16, wait: 1, intro: (K) => K.wind([[2, 380]], [[4, 0.02]]), turn: huntTurn },
 };

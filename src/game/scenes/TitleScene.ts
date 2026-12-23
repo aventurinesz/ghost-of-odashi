@@ -3,10 +3,11 @@ import { ss } from '../../art/util';
 import { REVEAL, paintReveal, paintTitle } from '../../art/title';
 import { audio } from '../../audio/AudioDirector';
 import { calm, game, trained } from '../../state/game';
+import { readSave } from '../../state/save';
 import { stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { pointer } from '../pointer';
-import { warm } from '../warm';
+import { warm, warmFirst } from '../warm';
 import { DEPTH, StageScene, paintable } from './StageScene';
 
 const VEIL = 'reveal';
@@ -27,6 +28,7 @@ export class TitleScene extends StageScene {
   init(): void {
     this.t = calm ? REVEAL : -0.35;
     this.leaving = -1;
+    warmFirst(readSave()?.place ?? 'home');
   }
 
   override create(): void {
@@ -53,16 +55,17 @@ export class TitleScene extends StageScene {
       this.leaving = Math.max(0, this.leaving) + dt;
       if (resume && this.leaving >= LEAVE && warm(30)) {
         /* abre o jogo salvo no lugar em que ele parou */
-        const { hero, quest, reaped, lesson, met, place, x, y } = resume;
+        const { hero, quest, reaped, lesson, count, tasks, met, place, x, y } = resume;
         audio.loop('home');
         game.set({ mode: 'home', leaving: false, titleReady: false, resume: undefined });
-        game.set({ hero, quest, reaped, lesson, met, night: trained(quest) });
+        game.set({ hero, quest, reaped, lesson, count, tasks, met, night: trained(quest) });
         stats.set(resume.stats);
         refill();
         this.scene.start(place, { back: true, at: { x, y } });
         return;
       }
       if (!resume && this.leaving >= LEAVE) {
+        warmFirst('home');
         audio.film();
         game.set({ mode: 'film', leaving: false, titleReady: false });
         this.scene.start('cutscene');

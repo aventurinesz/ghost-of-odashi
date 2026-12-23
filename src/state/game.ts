@@ -1,38 +1,50 @@
 import { createStore } from './createStore';
 import type { Face } from '../pixel/portrait';
 import type { Save } from './save';
+import type { Tasks } from './tasks';
 
 export type Hero = 'odashi' | 'atsu';
 
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir */
-export type Quest =
-  | 'none'
-  | 'go'
-  | 'carry'
-  | 'elder'
-  | 'lesson'
-  | 'train'
-  | 'free'
-  | 'return'
-  | 'told'
-  | 'attack'
-  | 'lost'
-  | 'flee'
-  | 'forge'
-  | 'starve'
-  | 'climb';
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha */
+export const QUESTS = [
+  'none',
+  'go',
+  'carry',
+  'elder',
+  'lesson',
+  'train',
+  'free',
+  'return',
+  'told',
+  'attack',
+  'lost',
+  'flee',
+  'forge',
+  'starve',
+  'climb',
+  'cross',
+  'smith',
+  'blade',
+  'job',
+  'hunt',
+  'hunter',
+] as const;
+export type Quest = (typeof QUESTS)[number];
+/** a história já chegou a este ponto? */
+export const since = (q: Quest, point: Quest): boolean => QUESTS.indexOf(q) >= QUESTS.indexOf(point);
 /** a missão do treino já acabou? */
-export const trained = (q: Quest): boolean =>
-  ['free', 'return', 'told', 'attack', 'lost', 'flee', 'forge', 'starve', 'climb'].includes(q);
+export const trained = (q: Quest): boolean => since(q, 'free');
 /** já perdeu o braço? */
 export const maimed = (q: Quest): boolean => q === 'lost' || q === 'flee';
 /** já tem o braço de luz? */
-export const radiant = (q: Quest): boolean => ['forge', 'starve', 'climb'].includes(q);
+export const radiant = (q: Quest): boolean => since(q, 'forge');
+/** já ganhou a katana curta? */
+export const armed = (q: Quest): boolean => since(q, 'blade');
 /** o arroz já foi entregue? */
-export const delivered = (q: Quest): boolean => q !== 'none' && q !== 'go' && q !== 'carry';
+export const delivered = (q: Quest): boolean => since(q, 'elder');
 
 export interface GameState {
   mode: Mode;
@@ -57,6 +69,10 @@ export interface GameState {
   reaped: number;
   /** em que parte da aula do Ancião se está: 0, 1 ou 2 */
   lesson: number;
+  /** quanto já se fez da missão principal: combos no treino da katana ou javalis da primeira caçada */
+  count: number;
+  /** as missões secundárias */
+  tasks: Tasks;
   /** já é noite? Ela chega quando o Ancião volta à praça */
   night: boolean;
   /** com quem já se conversou */
@@ -80,6 +96,8 @@ export const game = createStore<GameState>({
   quest: 'none',
   reaped: 0,
   lesson: 0,
+  count: 0,
+  tasks: {},
   night: false,
   met: [],
   resume: undefined,

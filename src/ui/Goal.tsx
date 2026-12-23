@@ -1,18 +1,22 @@
-import { GOALS, SPEND } from '../art/goals';
+import { GOALS, HUNTED, ROUNDS, SPEND } from '../art/goals';
+import { TASKS } from '../art/smithScript';
 import { LESSONS } from '../art/trainingScript';
 import { PADDIES } from '../pixel/rice';
 import { game } from '../state/game';
 import { cheapest, stats } from '../state/stats';
+import { TASK_IDS } from '../state/tasks';
 
-/** O objetivo, abaixo da vida e da estamina: uma linha de texto e, quando dá para contar, o progresso. */
+/** O objetivo, abaixo da vida e da estamina: uma linha de texto, o progresso e, menores, as missões secundárias. */
 export function Goal({ shown }: { shown: boolean }) {
-  const { quest, reaped, lesson } = game.use(),
+  const { quest, reaped, lesson, count: done, tasks } = game.use(),
     s = stats.use(),
     cost = cheapest(s) ?? 0,
     /* a experiência já basta: falta gastar */
     rich = quest === 'train' && s.xp >= cost,
-    text = rich ? SPEND : quest === 'lesson' ? LESSONS[lesson]?.objetivo : GOALS[quest];
-  if (!text) return null;
+    hunted = quest === 'hunt' && done >= ROUNDS,
+    side = TASK_IDS.filter((id) => (tasks[id] ?? -1) >= 0),
+    text = rich ? SPEND : hunted ? HUNTED : quest === 'lesson' ? LESSONS[lesson]?.objetivo : GOALS[quest];
+  if (!text && !side.length) return null;
   const count: [number, number] | undefined =
     quest === 'go'
       ? [reaped, PADDIES.length]
@@ -20,11 +24,13 @@ export function Goal({ shown }: { shown: boolean }) {
         ? [lesson, LESSONS.length]
         : quest === 'train' && !rich
           ? [s.xp, cost]
-          : undefined;
+          : quest === 'blade' || (quest === 'hunt' && !hunted)
+            ? [done, ROUNDS]
+            : undefined;
   return (
     /* a chave nova faz o texto entrar outra vez quando o objetivo muda */
     <section key={text} className={`goal ${shown ? '' : 'off'}`} aria-label="Objetivo">
-      <p role="status">{text}</p>
+      {text && <p role="status">{text}</p>}
       {count && (
         <div>
           <span>
@@ -32,6 +38,20 @@ export function Goal({ shown }: { shown: boolean }) {
           </span>
           {count[0]}/{count[1]}
         </div>
+      )}
+      {side.length > 0 && (
+        <ul>
+          {side.map((id) => {
+            const { todo, back, total } = TASKS[id],
+              n = tasks[id]!;
+            return (
+              <li key={id}>
+                {n >= total ? back : todo}
+                {n < total && total > 1 && ` ${n}/${total}`}
+              </li>
+            );
+          })}
+        </ul>
       )}
     </section>
   );

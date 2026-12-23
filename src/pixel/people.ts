@@ -1,4 +1,5 @@
 import { TAU, abs, cos, ctxOf, floor, max, sheet, sin, type Ctx } from '../art/util';
+import { PALM, blade, crescent, cutAt, grip, sheath, slashes } from './blade';
 import { R, shadow } from './draw';
 import { sack } from './rice';
 
@@ -18,7 +19,16 @@ export type Who =
   | 'carpenter'
   | 'weaver'
   | 'kid'
-  | 'crone';
+  | 'crone'
+  | 'smith'
+  | 'master'
+  | 'hunter'
+  | 'healer'
+  | 'miner'
+  | 'girl'
+  | 'refugee'
+  | 'trader'
+  | 'striker';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 type Side = 'down' | 'up' | 'side';
 
@@ -61,6 +71,14 @@ type Look = {
   beard?: boolean;
   /** lenço amarrado na cabeça */
   scarf?: boolean;
+  /** faixa amarrada na testa */
+  band?: boolean;
+  /** avental de couro */
+  apron?: boolean;
+  /** pele de animal nos ombros */
+  fur?: boolean;
+  /** manchas de carvão no rosto */
+  soot?: boolean;
   /** rugas no rosto */
   aged?: boolean;
 };
@@ -287,6 +305,118 @@ const LOOKS = {
       GRAY,
     ),
   },
+  /* A VILA DOS FERREIROS */
+  smith: {
+    legs: 20,
+    body: 'odashi',
+    band: true,
+    apron: true,
+    soot: true,
+    colors: dressed(
+      'odashi',
+      ['#5c2a16', '#8a4422', '#b06638'],
+      ['#4a3020', '#6e4a30'],
+      ['#2c2a32', '#474350', '#656072'],
+      { k: '#2a130c', h: '#54281a', H: '#7c4028', L: '#a8623c', x: '#d8c8a4' },
+    ),
+  },
+  master: {
+    legs: 19,
+    body: 'odashi',
+    beard: true,
+    band: true,
+    apron: true,
+    colors: dressed(
+      'odashi',
+      ['#22262e', '#383f4a', '#545d6a'],
+      ['#5e1f24', '#8f3530'],
+      ['#26222a', '#3c3742', '#56505e'],
+      { ...GRAY, x: '#a8342c' },
+    ),
+  },
+  hunter: {
+    legs: 21,
+    body: 'atsu',
+    fur: true,
+    colors: dressed(
+      'atsu',
+      ['#22382e', '#365444', '#53745e'],
+      ['#4e3018', '#7a5028'],
+      ['#2e261e', '#483c30', '#665646'],
+      { k: '#12121a', h: '#23232e', H: '#3a3b4a', L: '#5c6074', w: '#b9a486', W: '#7a6850' },
+    ),
+  },
+  healer: {
+    legs: 22,
+    body: 'mother',
+    scarf: true,
+    colors: dressed(
+      'mother',
+      ['#3c5a5c', '#5f8482', '#8aaaa4'],
+      ['#6a5a2c', '#9c8a4a'],
+      ['#2c4648', '#46686a', '#678a8a'],
+    ),
+  },
+  miner: {
+    legs: 18,
+    body: 'odashi',
+    scarf: true,
+    soot: true,
+    colors: dressed(
+      'odashi',
+      ['#3a3a40', '#585860', '#7a7a82'],
+      ['#6a4a1c', '#a07a34'],
+      ['#2c241e', '#463a30', '#62544a'],
+      { t: '#c9a13c', T: '#8a6a20' },
+    ),
+  },
+  girl: {
+    legs: 11,
+    body: 'atsu',
+    colors: dressed(
+      'atsu',
+      ['#7a2c46', '#b04a62', '#d47c88'],
+      ['#4a5a2c', '#74884a'],
+      ['#4a2038', '#6e3450', '#8e506a'],
+    ),
+  },
+  refugee: {
+    legs: 20,
+    body: 'mother',
+    scarf: true,
+    aged: true,
+    colors: dressed(
+      'mother',
+      ['#3e3630', '#5e5348', '#7e7264'],
+      ['#4a2c22', '#74472f'],
+      ['#342c28', '#4e443c', '#6a5e54'],
+      { t: '#8a7a68', T: '#5c5044', ...{ h: '#4a4442', H: '#6e6662' } },
+    ),
+  },
+  trader: {
+    legs: 21,
+    body: 'mother',
+    colors: dressed(
+      'mother',
+      ['#4a1e52', '#70347a', '#985a9e'],
+      ['#8a6a1c', '#d0a43c'],
+      ['#2a2244', '#403664', '#5c5284'],
+      { h: '#2a1c2c', H: '#4a3650' },
+    ),
+  },
+  striker: {
+    legs: 20,
+    body: 'odashi',
+    band: true,
+    apron: true,
+    colors: dressed(
+      'odashi',
+      ['#3a4450', '#586674', '#7c8c98'],
+      ['#4a3020', '#6e4a30'],
+      ['#26262c', '#3e3e46', '#5a5a64'],
+      { x: '#d8c8a4' },
+    ),
+  },
 } as Record<Who, Look>;
 
 export interface Pose {
@@ -300,9 +430,13 @@ export interface Pose {
   /** altura do salto, em pontos, e se já está caindo */
   z?: number;
   falling?: boolean;
+  /** no salto duplo: o braço de luz empurra para baixo */
+  lifting?: boolean;
+  /** com a katana curta na cintura */
+  armed?: boolean;
   /** joelhos absorvendo a queda, de 1 a 0 */
   land?: number;
-  /** soco: qual da sequência (0, 1, 2) ou qual ataque forte (3 a 6) e o momento dele, de 0 a 1 */
+  /** soco: qual da sequência (0, 1, 2) ou qual ataque forte (3 a 6), corte da katana (7, 8) ou soco de luz (9), e o momento dele, de 0 a 1 */
   /** tilt: inclinação do golpe, em passos de 22,5 graus; de lado, positiva para baixo; de frente ou de costas, para a direita */
   punch?: { n: number; k: number; tilt?: number } | undefined;
   /** rolamento, de 0 (começo) a 1 (de pé outra vez) */
@@ -392,9 +526,9 @@ interface Frame {
   low: boolean;
   talk: boolean;
   cook: number;
-  /** 0 no chão, 1 subindo, 2 caindo */
+  /** 0 no chão, 1 subindo, 2 caindo, 3 empurrado pela onda do braço de luz */
   air: number;
-  /** golpe da sequência (0, 1 ou 2), ataque forte (3 soco, 4 chute frontal, 5 chute giratório, 6 martelo) ou nenhum (-1) */
+  /** golpe da sequência (0, 1 ou 2), ataque forte (3 soco, 4 chute frontal, 5 chute giratório, 6 martelo), katana (7, 8), soco de luz (9) ou nenhum (-1) */
   blow: number;
   /** inclinação do golpe, como em Pose */
   tilt: number;
@@ -795,7 +929,7 @@ function tumble(
 }
 
 function build(who: Who, o: Frame): Sprite {
-  const { legs, colors, body = who, hat, beard, scarf, aged } = LOOKS[who],
+  const { legs, colors, body = who, hat, beard, scarf, aged, band, apron, fur, soot } = LOOKS[who],
     C: Record<Shade, string> = { ...colors, ...LIGHT },
     c = sheet(CW, CH),
     { side, low } = o,
@@ -812,7 +946,8 @@ function build(who: Who, o: Frame): Sprite {
     dir = side === 'up' ? -1 : 1;
   /** cada perna: metade do tempo apoiada, indo para trás com o chão; na outra metade, no ar */
   const gait = (s: number) => {
-    if (o.air === 1) return s > 0 ? { fwd: 0.45, up: 1.1, late: 0 } : { fwd: -0.6, up: 0.35, late: 1 };
+    if (o.air === 1 || o.air === 3)
+      return s > 0 ? { fwd: 0.45, up: 1.1, late: 0 } : { fwd: -0.6, up: 0.35, late: 1 };
     if (o.air === 2) return s > 0 ? { fwd: 0.35, up: 0.45, late: 0 } : { fwd: -0.35, up: 0.15, late: 0 };
     if (!walk) return { fwd: 0, up: 0, late: 0 };
     const q = (o.f / STEPS + (s > 0 ? 0 : 0.5)) % 1;
@@ -821,7 +956,10 @@ function build(who: Who, o: Frame): Sprite {
       : { fwd: -cos((q - 0.5) * TAU) * o.amp, up: sin((q - 0.5) * TAU) * o.amp, late: q < 0.67 ? 1 : 0 };
   };
   const kicks = o.blow === 4 || o.blow === 5,
-    slant = o.tilt * STEP;
+    slant = o.tilt * STEP * (side === 'down' ? -1 : 1),
+    cuts = slashes(o.blow),
+    /* qual braço bate: na katana, o de carne; no soco de luz, o de luz; nos outros, conforme o golpe */
+    far = o.gone ? o.gone < 0 : cuts ? o.light < 0 : o.blow === PALM ? o.light > 0 : o.blow === 1;
   let x = ctxOf(c);
   const { E, P, D, limb } = brush(() => x, C);
   x.translate(CX, FOOT);
@@ -1079,6 +1217,10 @@ function build(who: Who, o: Frame): Sprite {
       ];
     }
     if (!hits) return [1.4, sh + 8, 5.4, sh + 4.6];
+    if (cuts) {
+      const [gx, gy] = grip('side', o.blow, o.reach, slant);
+      return [gx * 0.45 - 1.4, sh + 4.6 + gy * 0.45, gx, sh + gy];
+    }
     /* no chute, o braço vai para trás e equilibra o corpo */
     if (kicks) return [-5, sh + 6.4, -8 - max(0, o.reach) * 2, sh + 9 - max(0, o.reach) * 3];
     const e = o.reach,
@@ -1099,7 +1241,8 @@ function build(who: Who, o: Frame): Sprite {
     return [ex, ey + y0, gx, gy + y0];
   };
   /* o braço de trás aparece quando balança ou bate */
-  if (side === 'side' && o.blow >= 0) arm(1, sh + 2.6, ...swing(o.gone < 0 || o.blow === 1), false);
+  if (side === 'side' && o.blow >= 0) arm(1, sh + 2.6, ...swing(far), false);
+  else if (side === 'side' && o.air === 3 && o.light > 0) arm(1, sh + 2.6, 4.4, sh + 8, 5.4, wy + 7, false);
   else if (side === 'side' && o.air)
     arm(0.6, sh + 2.6, 4.4, sh + 5.4, 8.6, sh + (o.air === 1 ? 2.4 : -0.6), false);
   else if (side === 'side' && walk)
@@ -1164,8 +1307,33 @@ function build(who: Who, o: Frame): Sprite {
     }
   }
 
+  if (apron && side !== 'up') {
+    /* avental de couro, com a alça no pescoço e marcas de queimado */
+    const a = side === 'side' ? 1.6 : 0,
+      w = side === 'side' ? 3 : 4.6;
+    P('i', [a - w + 1, sh + 4], [a + w - 1, sh + 4], [a + w, wy + 9], [a - w, wy + 9]);
+    limb('i', a - w + 1.4, sh + 4, 0.6, a - 1.6, sh - 0.6, 0.6);
+    limb('i', a + w - 1.4, sh + 4, 0.6, a + 1.6, sh - 0.6, 0.6);
+    P('O', [a - w - 0.4, wy - 2], [a + w + 0.4, wy - 2], [a + w + 0.4, wy], [a - w - 0.4, wy]);
+    D('o', a + 1, wy + 4, 1, 1);
+    D('o', a - 2, wy + 6, 2, 1);
+  }
+  if (fur) {
+    /* gola de pele, com os tufos caindo nos ombros */
+    const w = side === 'side' ? 5.4 : 8.4;
+    E('W', 0, sh + 1.6, w, 3.4);
+    E('w', -0.8, sh + 0.8, w - 1, 2.4);
+    for (let i = -2; i <= 2; i++)
+      P(
+        i % 2 ? 'W' : 'w',
+        [i * w * 0.4 - 1.6, sh + 2.6],
+        [i * w * 0.4 + 1.6, sh + 2.6],
+        [i * w * 0.42, sh + 6.4],
+      );
+  }
+
   if (o.blow >= 0) {
-    if (side === 'side') arm(-0.4, sh + 2.4, ...swing(o.gone > 0 || o.blow !== 1), true);
+    if (side === 'side') arm(-0.4, sh + 2.4, ...swing(!far), true);
     else
       for (const s of [1, -1]) {
         /* de frente o punho cresce na direção de quem olha; de costas, some para a frente */
@@ -1190,10 +1358,15 @@ function build(who: Who, o: Frame): Sprite {
           continue;
         }
         /* de costas, bate o braço do lado do alvo, para o corpo não o esconder */
-        const right = o.gone ? o.gone < 0 : side === 'up' && o.tilt ? o.tilt > 0 : o.blow === 1,
+        const right = o.blow < 3 && !o.gone && side === 'up' && o.tilt ? o.tilt > 0 : far,
           hits = !kicks && s > 0 === right,
           e = hits ? o.reach : 0,
           up = o.blow === 2;
+        if (cuts && hits) {
+          const [gx, gy] = grip(side, o.blow, o.reach, slant);
+          arm(s * 6, sh + 2.4, s * 4.6 + gx * 0.45, sh + 4 + gy * 0.4, gx, sh + gy, s < 0);
+          continue;
+        }
         if (e < 0) {
           /* punho armado ao lado do ombro */
           arm(
@@ -1227,8 +1400,13 @@ function build(who: Who, o: Frame): Sprite {
   } else if (o.air) {
     /* braços abertos para se equilibrar no ar */
     const h = o.air === 1 ? 6 : 1.5;
-    if (side === 'side') arm(-0.4, sh + 2.4, -4.6, sh + 6, -7.6, sh + h, true);
-    else for (const s of [1, -1]) arm(s * 6, sh + 2.4, s * 9.4, sh + 5, s * 12, sh + h, s < 0);
+    if (side === 'side') {
+      if (o.air === 3 && o.light < 0) arm(-0.4, sh + 2.4, -0.4, sh + 8, 2, wy + 7, true);
+      else arm(-0.4, sh + 2.4, -4.6, sh + 6, -7.6, sh + h, true);
+    } else
+      for (const s of [1, -1])
+        if (o.air === 3 && o.light === s) arm(s * 6, sh + 2.4, s * 8.4, sh + 8, s * 7, wy + 7, s < 0);
+        else arm(s * 6, sh + 2.4, s * 9.4, sh + 5, s * 12, sh + h, s < 0);
   } else if (side === 'side') {
     const hx = low ? 4 : -sw * 7 + 0.8,
       hy = low ? wy : wy + 2 - max(0, -sw) * 2.6 - abs(sw) * 0.5;
@@ -1520,6 +1698,19 @@ function build(who: Who, o: Frame): Sprite {
         D('H', s < 0 ? -5 : 2, hc - 1, 3, 1);
       }
   }
+  if (band) {
+    /* faixa na testa, com o nó e as pontas atrás */
+    if (away) {
+      P('x', [-7, hc - 3.6], [6, hc - 4.6], [6.4, hc - 2.4], [-7, hc - 1.4]);
+      limb('x', -7, hc - 2, 0.9, -11 + drift, hc + 2, 0.6);
+    } else P('x', [-7, hc - 4.6], [7, hc - 4.6], [7, hc - 2.4], [-7, hc - 2.4]);
+    if (side === 'up') for (const s of [-1, 1]) limb('x', 0, hc - 3, 1, s * 2 + drift, hc + 4, 0.7);
+  }
+  if (soot && side !== 'up') {
+    D('W', away ? 2 : -5, hc + 3, 2, 1);
+    D('W', away ? 5 : 3, hc + 4, 2, 1);
+    D('W', away ? 1 : -4, hc + 4, 1, 1);
+  }
   if (scarf) {
     P(
       't',
@@ -1704,9 +1895,10 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     /* o mesmo ângulo, no sentido em que a tela gira */
     slant = tilt * STEP * (side === 'down' ? -1 : 1),
     beatOf = t + who.length,
-    air = z > 0.5 ? (o.falling ? 2 : 1) : 0,
+    air = z > 0.5 ? (o.lifting ? 3 : o.falling ? 2 : 1) : 0,
     /* parado e batendo, um pé vai à frente para dar firmeza */
-    heavy = !!punch && punch.n >= 3,
+    heavy = !!punch && punch.n >= 3 && punch.n < 7,
+    cut = !!punch && slashes(punch.n),
     kick = punch?.n === 4 || punch?.n === 5,
     /* no martelo, um pulinho enquanto as mãos sobem */
     hop =
@@ -1732,8 +1924,8 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       amp,
       air,
       blow: punch ? punch.n : -1,
-      tilt: hit > 0 ? tilt : 0,
-      reach: Math.round(max(heavy ? -1 : 0, hit) * 6) / 6,
+      tilt: hit > 0 || cut ? tilt : 0,
+      reach: Math.round((cut ? cutAt(punch.k) : max(heavy ? -1 : 0, hit)) * 6) / 6,
       shut: !!o.asleep || beatOf % 3.7 < 0.13,
       low,
       talk: !!o.talking,
@@ -1775,12 +1967,29 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     x.restore();
     return;
   }
+  const swordAt = (draw: (hip: number, sh: number) => void) => {
+    if (!o.armed) return;
+    x.save();
+    x.translate(q(lean), q(rise));
+    draw(-(2 + LOOKS[who].legs), -(14 + LOOKS[who].legs));
+    x.restore();
+  };
+  /* olhando para a direita, a bainha fica do lado de lá do corpo; de costas, a lâmina passa na frente dele */
+  if (facing === 'right') swordAt((hip) => sheath(x, side, hip, cut));
+  if (cut && side === 'up') swordAt((_, sh) => blade(x, side, sh, punch.n, punch.k, slant));
   x.drawImage(s.legs, -CX, -FOOT);
+  if (side === 'down') swordAt((hip) => sheath(x, side, hip, cut));
   const load = (w: number, h: number, a: number) =>
     sack(x, q(lean) + a, q(rise) - LOOKS[who].legs - (side === 'up' ? 1 : 8), w, h);
   /* a sacola fica atrás do corpo; de costas, na frente dele */
   if (o.sack && side !== 'up') load(side === 'side' ? 15 : 24, 20, side === 'side' ? -8 : 0);
   x.drawImage(s.top, q(lean) - CX, q(rise) - FOOT);
+  if (facing === 'left' || side === 'up') swordAt((hip) => sheath(x, side, hip, cut));
+  if (cut)
+    swordAt((_, sh) => {
+      if (side !== 'up') blade(x, side, sh, punch.n, punch.k, slant);
+      crescent(x, side, sh, punch.n, punch.k, slant);
+    });
   if (o.sack && side === 'up') load(19, 17, 0);
   else if (o.sack) {
     /* corda que a prende, atravessada no peito */
@@ -1796,7 +2005,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       );
   }
   if (punch && heavy) force(x, side, -(14 + LOOKS[who].legs), punch.k, punch.n, tilt, slant);
-  else if (punch && punch.k > 0.18 && punch.k < 0.6) {
+  else if (punch && punch.n < 3 && punch.k > 0.18 && punch.k < 0.6) {
     /* risco do golpe no ar */
     const sh = -(14 + LOOKS[who].legs),
       fade = 1 - (punch.k - 0.18) / 0.42,

@@ -13,6 +13,15 @@ export const GOALS: Partial<Record<Quest, string>> = {
   forge: 'Vá até a vila dos ferreiros, nas montanhas',
   starve: 'Peça ajuda na casinha',
   climb: 'Suba os degraus da montanha',
+  cross: 'Salte as fendas até a vila dos ferreiros',
+  smith: 'Descubra de onde veio o barulho',
+  blade: 'Corte, corte e soco de luz nos troncos',
+  job: 'Fale com a chefe dos caçadores, no portão',
+  hunt: 'Cace javalis na montanha',
 };
 /** no treino, quando a experiência já basta para uma melhoria */
 export const SPEND = 'Melhore um atributo';
+/** depois do terceiro javali da primeira caçada */
+export const HUNTED = 'Volte e fale com a chefe dos caçadores';
+/** combos no treino da katana e javalis da primeira caçada */
+export const ROUNDS = 3;

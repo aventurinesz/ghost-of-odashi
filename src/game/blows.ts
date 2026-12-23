@@ -1,6 +1,7 @@
 /*
  * OS GOLPES de quem joga. Mude aqui o tempo, o alcance e o dano de cada um.
  */
+import { CUT, CUT_BACK, PALM } from '../pixel/blade';
 import { worth } from '../state/stats';
 
 export interface Blow {
@@ -24,6 +25,10 @@ export interface Blow {
 }
 /** os ataques fortes começam nesta posição da lista; os três primeiros são os socos da sequência */
 export const STRONG = 3;
+export const isStrong = (n: number): boolean => n >= STRONG && n < CUT;
+/** AS SEQUÊNCIAS: de mãos vazias e, depois de ganhar a katana, corte, corte e soco de luz */
+export const FISTS: readonly number[] = [0, 1, 2];
+export const SWORD: readonly number[] = [CUT, CUT_BACK, PALM];
 export const BLOWS: readonly Blow[] = [
   /* esquerda e direita: rápidos e baratos */
   {
@@ -114,6 +119,57 @@ export const BLOWS: readonly Blow[] = [
     lift: 190,
     stop: 0.11,
     shake: 5,
+  },
+  /* katana: dois cortes largos, no mesmo tempo dos socos, que pegam todos à frente */
+  {
+    time: 0.27,
+    step: 60,
+    damage: 11,
+    reach: 40,
+    arc: 0.1,
+    all: true,
+    push: 100,
+    lift: 70,
+    stop: 0.03,
+    shake: 0,
+  },
+  {
+    time: 0.27,
+    step: 70,
+    damage: 13,
+    reach: 40,
+    arc: 0.1,
+    all: true,
+    push: 110,
+    lift: 80,
+    stop: 0.03,
+    shake: 0,
+  },
+  /* soco com a força do braço de luz: fecha a sequência e lança longe */
+  {
+    time: 0.4,
+    step: 150,
+    damage: 24,
+    reach: 50,
+    arc: 0.3,
+    all: true,
+    push: 260,
+    lift: 140,
+    stop: 0.07,
+    shake: 2.5,
+  },
+  /* a onda do salto duplo: empurra todos em volta */
+  {
+    time: 0.3,
+    step: 0,
+    damage: 10,
+    reach: 46,
+    arc: -1,
+    all: true,
+    push: 200,
+    lift: 120,
+    stop: 0,
+    shake: 0,
   },
 ];
 

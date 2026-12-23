@@ -23,12 +23,17 @@ const SHOW = 1;
 
 /** Troncos de treino: balançam quando apanham e mostram o dano de cada golpe. */
 export class Posts {
-  readonly all = POSTS.map(([x, y]) => ({ x, y, t: 9, force: 0 }));
+  readonly all: { x: number; y: number; t: number; force: number }[];
   private hits: Hit[] = [];
   private count = 0;
 
   /** learn: o que se aprende com o golpe, em pontos de experiência */
-  constructor(private readonly learn: (s: Swing) => number) {}
+  constructor(
+    private readonly learn: (s: Swing) => number,
+    spots: readonly (readonly [number, number])[] = POSTS,
+  ) {
+    this.all = spots.map(([x, y]) => ({ x, y, t: 9, force: 0 }));
+  }
 
   /** um golpe passou por eles; devolve onde pegou */
   struck(s: Swing): Spot[] {

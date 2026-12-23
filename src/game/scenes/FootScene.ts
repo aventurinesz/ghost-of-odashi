@@ -1,4 +1,3 @@
-import { TO_BE_CONTINUED } from '../../art/attackScript';
 import { fade } from '../../art/frame';
 import { HERMIT_NAME, HERMIT_TALK, WEARY } from '../../art/hermitScript';
 import { cl, lerp, sin, ss, type Ctx } from '../../art/util';
@@ -29,7 +28,7 @@ import { game } from '../../state/game';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
-import { STORY_OVER, Voices, stroll, wait, type Script } from '../stage';
+import { Voices, stroll, wait, type Script } from '../stage';
 import { walk } from '../walk';
 import { blocks, look, touches, walker, type Walker } from '../walker';
 import { StageScene } from './StageScene';
@@ -340,7 +339,7 @@ export class FootScene extends StageScene {
     audio.success();
   }
 
-  /** os degraus da montanha; a história, por enquanto, para no alto deles */
+  /** os degraus da montanha, até a crista de pedra da vila dos ferreiros */
   private *climb(): Script {
     const { player, voices } = this,
       h = player.body;
@@ -356,13 +355,8 @@ export class FootScene extends StageScene {
       yield* voices.say(HERMIT_TALK.depois);
     }
     saveAt('foot', { x: h.x, y: END + 50 });
-    game.set({ caption: TO_BE_CONTINUED });
-    yield* wait(1.8, (u) => (this.dark = u));
-    game.set({ captionOn: true });
-    yield* wait(4);
-    game.set({ captionOn: false });
-    yield* wait(1.2);
-    this.game.events.emit(STORY_OVER);
+    yield* wait(1.4, (u) => (this.dark = u));
+    this.scene.start('smiths', {});
     for (;;) yield;
   }
 

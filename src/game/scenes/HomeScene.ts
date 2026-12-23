@@ -131,7 +131,7 @@ export class HomeScene extends StageScene {
     /* quem entrou antes de escurecer de vez já encontra a missão da noite */
     if (back && game.get().night && game.get().quest === 'free') game.set({ quest: 'return' });
     if (back) return;
-    game.set({ quest: 'none', reaped: 0, lesson: 0, night: false, met: [] });
+    game.set({ quest: 'none', reaped: 0, lesson: 0, count: 0, tasks: {}, night: false, met: [] });
     stats.set(BEGINNER);
     refill();
   }

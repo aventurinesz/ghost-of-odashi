@@ -1,4 +1,5 @@
 import type { Who } from '../pixel/people';
+import type { FolkId } from './smithScript';
 
 /*
  * MORADORES QUE CONVERSAM. Edite aqui os nomes e as falas.
@@ -10,9 +11,9 @@ export interface Speech {
   /** a terra treme quando esta fala aparece */
   estrondo?: boolean;
 }
-/** nas cenas do bosque também fala a deusa; 'voz' é ela antes de dizer o nome; 'senhora' é quem mora ao pé da montanha */
+/** nas cenas do bosque também fala a deusa; 'voz' é ela antes de dizer o nome; 'senhora' é quem mora ao pé da montanha; os da vila dos ferreiros estão em smithScript.ts */
 export interface SceneSpeech extends Omit<Speech, 'quem'> {
-  quem: Speech['quem'] | 'deusa' | 'voz' | 'senhora';
+  quem: Speech['quem'] | 'deusa' | 'voz' | 'senhora' | FolkId;
 }
 export interface Villager {
   name: string;

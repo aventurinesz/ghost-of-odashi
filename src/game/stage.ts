@@ -1,5 +1,6 @@
 import { HERMIT_NAME } from '../art/hermitScript';
 import { HEROES, MOTHER_NAME } from '../art/homeScript';
+import { FOLK, type FolkId } from '../art/smithScript';
 import { SPIRIT_NAME, UNKNOWN } from '../art/spiritScript';
 import type { SceneSpeech } from '../art/villageScript';
 import { game } from '../state/game';
@@ -23,9 +24,6 @@ export function* wait(seconds: number, during?: (u: number) => void): Script {
   }
 }
 
-/** avisa que a história, por enquanto, acabou */
-export const STORY_OVER = 'story-over';
-
 /** leva alguém em linha reta até um ponto, e espera que pare */
 export function* stroll(w: Walker, x: number, y: number, speed: number): Script {
   for (let dt = 0; ; dt = yield) {
@@ -39,7 +37,7 @@ export function* stroll(w: Walker, x: number, y: number, speed: number): Script 
 /** Uma conversa entre quem joga e outra pessoa, ou a deusa, dentro de uma cena dirigida. */
 export class Voices {
   /** quem está falando, enquanto a boca se mexe */
-  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | undefined;
+  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | FolkId | undefined;
   private left = 0;
 
   /** quake: o que fazer nas falas em que a terra treme */
@@ -54,18 +52,34 @@ export class Voices {
           .replace('{nome}', name)
           .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA')
           .replaceAll('{meu jovem}', hero === 'odashi' ? 'meu rapaz' : 'minha menina')
-          .replaceAll('{Obrigado}', hero === 'odashi' ? 'Obrigado' : 'Obrigada');
+          .replaceAll('{Obrigado}', hero === 'odashi' ? 'Obrigado' : 'Obrigada')
+          .replaceAll('{o}', hero === 'odashi' ? 'o' : 'a')
+          .replaceAll('{a}', hero === 'odashi' ? '' : 'a');
       if (estrondo) this.quake();
-      this.speaker = (
-        { heroi: 'hero', morador: 'mother', deusa: 'matsumai', voz: 'matsumai', senhora: 'crone' } as const
-      )[quem];
+      const speaker = (this.speaker =
+        quem in FOLK
+          ? (quem as FolkId)
+          : (
+              {
+                heroi: 'hero',
+                morador: 'mother',
+                deusa: 'matsumai',
+                voz: 'matsumai',
+                senhora: 'crone',
+              } as const
+            )[quem as Exclude<typeof quem, FolkId>]);
       this.left = text.length * PER_LETTER;
       game.set({
         talk: {
-          who: { heroi: name, morador: MOTHER_NAME, deusa: SPIRIT_NAME, voz: UNKNOWN, senhora: HERMIT_NAME }[
-            quem
-          ],
-          face: this.speaker === 'hero' ? hero : this.speaker,
+          who: {
+            heroi: name,
+            morador: MOTHER_NAME,
+            deusa: SPIRIT_NAME,
+            voz: UNKNOWN,
+            senhora: HERMIT_NAME,
+            ...FOLK,
+          }[quem],
+          face: speaker === 'hero' ? hero : speaker,
           text,
         },
       });

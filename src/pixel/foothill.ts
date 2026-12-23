@@ -83,11 +83,11 @@ export function footOpen(x: number, y: number): boolean {
 export const footBack = (y: number): boolean => y > BACK - 6;
 
 const TURF: Tones = ['#28382f', '#37493a', '#4c6046', '#677650', '#8a9264'];
-const CLIFF: Tones = ['#20242e', '#333843', '#4b515b', '#686d73', '#8a8c8b', '#acaaa1'];
-const SNOW: Tones = ['#7c8ca6', '#a9b8cb', '#d3deE6', '#f4f8fa'];
+export const CLIFF: Tones = ['#20242e', '#333843', '#4b515b', '#686d73', '#8a8c8b', '#acaaa1'];
+export const SNOW: Tones = ['#7c8ca6', '#a9b8cb', '#d3deE6', '#f4f8fa'];
 
 /** altura da pedra em cada ponto, para calcular onde a luz bate */
-function crag(X: number, Y: number): number {
+export function crag(X: number, Y: number): number {
   const w = cloud(X, Y, 30, 1) * 24,
     ridge = (n: number) => 1 - abs(2 * n - 1);
   return (
@@ -96,7 +96,7 @@ function crag(X: number, Y: number): number {
     cloud(X, Y, 6, 4) * 0.12
   );
 }
-function cliffTone(X: number, Y: number, low: number): string {
+export function cliffTone(X: number, Y: number, low: number): string {
   /* degraus naturais na rocha: beirada clara e sombra logo abaixo */
   const shelf = ((Y + cloud(X, 1, 34, 6) * 58) % 66) / 66,
     lip = shelf < 0.07 ? 0.22 : shelf < 0.3 ? -0.14 : 0,
