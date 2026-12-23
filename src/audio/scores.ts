@@ -597,6 +597,51 @@ function cityTurn(K: Instruments, turn: number): void {
   if (turn % 2 === 0) K.bell(15, 86, 0.014);
 }
 
+/* ---------- o portal: a luz se junta, o ar se abre, e a melodia de Matsumai corre pelo túnel ---------- */
+function portalIntro(K: Instruments): void {
+  /* notas que sobem cada vez mais depressa, até o portal se rasgar em 1 segundo */
+  let a = 0;
+  [50, 57, 62, 64, 69, 74, 76, 81, 86, 88, 93, 98].forEach((m, i) => {
+    K.harp(a, m, 0.05 + i * 0.004);
+    a += 0.17 - i * 0.013;
+  });
+  K.pad(-0.1, 2, [38, 50, 57, 64], 0.03);
+  /* aberto: o tambor, o acorde inteiro e o koto que chama para dentro */
+  K.thud(1, 0.34, 44);
+  K.pad(1, 4.2, [43, 55, 62, 66, 69], 0.032);
+  [
+    [1.05, 67],
+    [1.3, 74],
+    [1.55, 78],
+    [1.95, 81],
+    [2.35, 78],
+    [2.6, 81],
+    [2.85, 86],
+  ].forEach(([at, m]) => {
+    K.koto(at!, m!, 0.24);
+    K.koto(at! + 0.015, m! - 12, 0.12);
+  });
+  K.flute(1.95, 1.4, 86, 0.04);
+  K.bell(1, 86, 0.05);
+  K.bell(1.95, 93, 0.03);
+}
+function portalTurn(K: Instruments, turn: number): void {
+  const up = turn % 2 ? 2 : 0,
+    chord = [55, 62, 66, 69, 74, 78].map((m) => m + up);
+  K.pad(-0.3, 4.6, chord.slice(0, 4), 0.026);
+  /* a corrente do túnel */
+  for (let i = 0; i < 32; i++)
+    K.harp(i * 0.125, chord[[0, 2, 3, 5, 4, 3, 5, 2][i % 8]!]! + 12, i % 4 ? 0.024 : 0.042);
+  for (let i = 0; i < 8; i++) K.thud(i * 0.5, i % 2 ? 0.09 : 0.2, i % 2 ? 60 : 46);
+  [
+    [0, 0.9, 81],
+    [1, 0.45, 83],
+    [1.5, 0.45, 86],
+    [2, 1.7, 90],
+  ].forEach(([at, d, m]) => K.flute(at!, d!, m! + up, 0.042));
+  K.bell(2, 98, 0.022);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -617,7 +662,8 @@ export type LoopName =
   | 'hearth'
   | 'forge'
   | 'hunt'
-  | 'city';
+  | 'city'
+  | 'portal';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -631,4 +677,5 @@ export const LOOPS: Record<LoopName, Loop> = {
   forge: { length: 16, wait: 0.8, intro: (K) => K.wind([[2, 420]], [[4, 0.01]]), turn: forgeTurn },
   hunt: { length: 16, wait: 1, intro: (K) => K.wind([[2, 380]], [[4, 0.02]]), turn: huntTurn },
   city: { length: 16, wait: 0.8, intro: () => {}, turn: cityTurn },
+  portal: { length: 4, wait: 3.2, intro: portalIntro, turn: portalTurn },
 };

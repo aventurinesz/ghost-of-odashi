@@ -1,4 +1,4 @@
-import { armed, game, radiant } from '../state/game';
+import { armed, game, radiant, travels } from '../state/game';
 import { arsenal } from '../state/purse';
 
 const CONTROLS: [string, string][] = [
@@ -15,6 +15,8 @@ const CONTROLS: [string, string][] = [
 
 /** só depois de comprar uma arma */
 const SWAP: [string, string] = ['Q', 'trocar de arma'];
+/** só depois de aprender com Matsumai */
+const PORTAL: [string, string] = ['T', 'abrir portal'];
 
 /** Lista das teclas, na dica do começo. */
 export function Controls() {
@@ -28,7 +30,12 @@ export function Controls() {
     };
   return (
     <ul className="keys">
-      {[...CONTROLS.slice(0, 4), ...(many ? [SWAP] : []), ...CONTROLS.slice(4)].map(([key, what]) => (
+      {[
+        ...CONTROLS.slice(0, 4),
+        ...(many ? [SWAP] : []),
+        ...(travels(quest) ? [PORTAL] : []),
+        ...CONTROLS.slice(4),
+      ].map(([key, what]) => (
         <li key={key}>
           <b>{key}</b> {now[what] ?? what}
         </li>

@@ -386,6 +386,44 @@ class AudioDirector {
     [62, 69, 74, 81, 86, 93].forEach((m, i) => K.harp(0.02 + i * 0.04, m, 0.1));
     K.pad(0, 4, [50, 57, 62, 66], 0.04);
   }
+  /** o portal rasga o ar */
+  tear(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.7);
+    K.whoosh(0.16, 0.5);
+    K.pat(0, 0.6, 5200);
+    K.thud(0.06, 0.5, 38);
+    K.rumble(0, 1.5, 0.34, 2800);
+  }
+  /** sai do outro portal: a melodia chega em casa */
+  emerge(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0, 0.6);
+    K.thud(0.04, 0.7, 48);
+    K.rumble(0, 1.1, 0.24, 2600);
+    K.bell(0.05, 98, 0.05);
+    [62, 69, 74, 78, 81, 86, 90, 93].forEach((m, i) => K.harp(0.05 + i * 0.07, m, 0.08));
+    K.pad(0, 3.4, [50, 57, 62, 66], 0.034);
+    [
+      [0.55, 0.4, 81],
+      [1, 0.4, 85],
+      [1.45, 1.5, 86],
+    ].forEach(([a, d, m]) => K.flute(a!, d!, m!, 0.045));
+  }
+  /** o portal se fecha */
+  seal(): void {
+    const { ctx, track: K } = this;
+    if (!ctx || !K) return;
+    K.base = ctx.currentTime;
+    K.whoosh(0.1, 0.4);
+    [98, 93, 90, 86, 81, 74].forEach((m, i) => K.harp(i * 0.08, m, 0.05));
+    K.thud(0.58, 0.5, 60);
+    K.bell(0.6, 93, 0.04);
+  }
   /** o fogo toma conta */
   ignite(): void {
     const { ctx, track: K } = this;

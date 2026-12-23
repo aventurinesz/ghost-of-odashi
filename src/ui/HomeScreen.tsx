@@ -3,7 +3,7 @@ import { WEAPONS } from '../art/arsenal';
 import { audio } from '../audio/AudioDirector';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
-import { armed, game, trained } from '../state/game';
+import { armed, game, trained, travels } from '../state/game';
 import { arsenal, swap } from '../state/purse';
 import { saveNow } from '../state/save';
 import { cheapest, stats } from '../state/stats';
@@ -38,6 +38,7 @@ const ACT_KEYS: Record<string, Act | undefined> = {
   j: 'punch',
   k: 'strong',
   e: 'talk',
+  t: 'portal',
   enter: 'talk',
 };
 type Sheet = 'stats' | 'bag' | 'shop' | 'travel';
@@ -83,7 +84,7 @@ export function HomeScreen({ director }: { director: Director }) {
   useEffect(() => {
     if (shop && playing) openSheet('shop');
   }, [shop, playing, openSheet]);
-  /* tocou em um fragmento de luz */
+  /* o braço de luz vai abrir um portal */
   useEffect(() => {
     if (travel && playing) openSheet('travel');
   }, [travel, playing, openSheet]);
@@ -233,6 +234,16 @@ export function HomeScreen({ director }: { director: Director }) {
           {playing && many && (
             <button className="swap" title="Trocar de arma (Q)" aria-label="Trocar de arma" onClick={change}>
               <ItemIcon id={weapon} />
+            </button>
+          )}
+          {playing && travels(quest) && (
+            <button
+              className={quest === 'travel' ? 'ready' : ''}
+              title="Abrir um portal (T)"
+              aria-label="Abrir um portal"
+              onClick={() => walk.ask('portal')}
+            >
+              <Glyph name="portal" />
             </button>
           )}
           {playing && learning && (

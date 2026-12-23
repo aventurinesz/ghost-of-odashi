@@ -4,7 +4,6 @@ import { cl, ss } from '../../art/util';
 import { ASLEEP, YURAI_TALK } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import { glow } from '../../pixel/draw';
-import { MINE_FRAGMENT, fragment, fragmentAir, shardBox } from '../../pixel/fragment';
 import { snowFlower } from '../../pixel/highland';
 import {
   BOAR_SPOTS,
@@ -31,6 +30,7 @@ import { Coins } from '../coins';
 import { Horde } from '../horde';
 import { wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
+import { walk } from '../walk';
 import { Wisp } from '../wisp';
 import { HighScene, bumps, hammersAt, type Item, type Offer } from './HighScene';
 
@@ -51,8 +51,6 @@ const TO_MINE: [number, number][] = [
 ];
 /** experiência por se tornar caçador de Yurais */
 const SWORN = 60;
-const PASSAGE = fragment(MINE_FRAGMENT);
-const PASSAGE_SOLID = [shardBox(MINE_FRAGMENT)];
 /** quantas criaturas ficam de pé ao mesmo tempo na mina */
 const AT_ONCE = 2;
 /** de onde elas saem, em volta do pátio */
@@ -74,13 +72,13 @@ export class PeakScene extends HighScene {
   private risen = 0;
   private counted = 0;
   private gap = 0;
-  /** a noite do chamado: a luz que guia, a deusa, a energia que ela dá, os clarões e a passagem */
+  /** a noite do chamado: a luz que guia, a deusa, a energia que ela dá, os clarões, e se já se pode abrir o primeiro portal */
   private called = false;
   private wisp: Wisp | undefined;
   private spirit: Spirit | undefined;
   private energy = { k: 0, bind: 0 };
   private blasts: { x: number; y: number; t: number; size: number }[] = [];
-  private open = false;
+  private taught = false;
 
   constructor() {
     super('peak');
@@ -100,7 +98,7 @@ export class PeakScene extends HighScene {
     this.coins = new Coins();
     this.calmDown();
     this.called = this.boars.asleep = game.get().quest === 'called';
-    this.open = false;
+    this.taught = false;
     this.spirit = undefined;
     this.energy = { k: 0, bind: 0 };
     this.blasts = [];
@@ -109,7 +107,7 @@ export class PeakScene extends HighScene {
     this.wisp = this.called ? new Wisp(TO_MINE, { x, y }) : undefined;
     this.player.swat = (s) => [...this.boars.struck(s), ...this.horde.struck(s)];
     this.player.targets = () => [...this.boars.standing, ...this.horde.standing];
-    audio.mood(this.called ? 'dream' : 'hunt');
+    this.tune(this.called ? 'dream' : 'hunt');
     if (!at) this.tell(this.called ? ASLEEP : PEAK_NAME, this.called ? 5 : 3);
     this.act(this.veil(0, 1));
   }
@@ -118,22 +116,21 @@ export class PeakScene extends HighScene {
     return PEAK_LAND;
   }
   protected blocked(x: number, y: number): boolean {
-    return bumps(PEAK_SOLID, x, y) || (this.open && bumps(PASSAGE_SOLID, x, y));
+    return bumps(PEAK_SOLID, x, y);
   }
   protected items(): readonly Item[] {
     return ITEMS;
   }
+  protected override barred(): string | undefined {
+    return this.ambush ? 'Não dá para abrir um portal no meio de uma luta!' : undefined;
+  }
   protected offers(): Offer[] {
-    const { spirit } = this;
-    if (!this.open || !spirit) return [];
+    const { spirit } = this,
+      { x, y } = this.player.body;
+    if (!this.taught || !spirit) return [];
     return [
-      {
-        x: MINE_FRAGMENT.x,
-        y: MINE_FRAGMENT.y + 8,
-        reach: 40,
-        label: 'Tocar no fragmento',
-        act: () => this.touch(),
-      },
+      /* em qualquer lugar; de perto dela, a conversa vem primeiro */
+      { x, y: y + 32, reach: 60, label: 'Abrir o portal', act: () => this.first() },
       {
         x: spirit.x,
         y: spirit.y,
@@ -185,23 +182,19 @@ export class PeakScene extends HighScene {
     this.energy = { k: 0, bind: 0 };
     g.cast = false;
     yield* wait(0.4);
-    yield* voices.say(T.fragmentos);
+    yield* voices.say(T.portal);
     yield* voices.say(T.cacador);
     learn(SWORN);
     audio.success();
     yield* wait(0.7);
 
-    this.open = true;
-    this.flash(MINE_FRAGMENT.x, MINE_FRAGMENT.y - 24, 1);
-    audio.arrive();
-    player.jolt(3, 0.4);
-    yield* wait(1.2);
     yield* voices.say(T.adeus);
+    this.taught = true;
   }
-  /** a primeira viagem: amanhece na vila */
-  private *touch(): Script {
+  /** o primeiro portal: ela se despede, e amanhece na vila */
+  private *first(): Script {
     const { spirit } = this;
-    this.face(MINE_FRAGMENT.x, MINE_FRAGMENT.y);
+    if (spirit) this.face(spirit.x, spirit.y);
     yield* wait(0.8, (u) => {
       if (spirit) spirit.here = 1 - u;
     });
@@ -314,6 +307,7 @@ export class PeakScene extends HighScene {
     if (this.called) {
       if (player.busy) return;
       if (h.y > PEAK_BACK) return this.act(this.stay());
+      if (this.taught && walk.wants('portal')) return this.act(this.first());
       if (!this.spirit && Math.hypot(h.x - MINE.x, h.y - MINE.y) < 58) this.act(this.meeting());
       return;
     }
@@ -342,11 +336,10 @@ export class PeakScene extends HighScene {
   }
 
   protected draw(): void {
-    const { t, boars, horde, coins, called, wisp, spirit, energy, open } = this,
+    const { t, boars, horde, coins, called, wisp, spirit, energy } = this,
       h = this.player.body,
       lights = [...PEAK_LIGHTS, ...horde.lights()];
     if (wisp) lights.push(wisp.light());
-    if (open) lights.push([MINE_FRAGMENT.x, MINE_FRAGMENT.y - 20, 90, 0.8]);
     if (spirit) lights.push([spirit.x + 10, spirit.y - 24, 130, 0.9 * spirit.here]);
     if (called) for (const b of boars.all) lights.push([b.x, b.y - 10, 44, 0.42]);
     this.scenery(
@@ -363,7 +356,6 @@ export class PeakScene extends HighScene {
           horde.over(x);
           coins.over(x);
           wisp?.draw(x, t);
-          if (open) fragmentAir(x, MINE_FRAGMENT, t);
           if (spirit) {
             glow(x, spirit.x + 18, spirit.y - 6, 120, '60,130,230', 0.34 * spirit.here);
             matsumai(x, spirit, t, Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'matsumai');
@@ -372,7 +364,7 @@ export class PeakScene extends HighScene {
           for (const b of this.blasts) burst(x, b.x, b.y, b.t / 1.4, b.size);
         },
       },
-      [...boars.props(), ...horde.props(), ...coins.props(), ...(open ? [PASSAGE] : [])],
+      [...boars.props(), ...horde.props(), ...coins.props()],
     );
   }
 }

@@ -1194,7 +1194,7 @@ button:hover > .glyph.level {
   height: 32px;
   image-rendering: pixelated;
 }
-/* ---- viagem pelos fragmentos de luz ---- */
+/* ---- viagem pelos portais ---- */
 .pause-box.travel {
   gap: 14px;
   width: min(820px, 100%);

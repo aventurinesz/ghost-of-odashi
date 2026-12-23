@@ -10,6 +10,8 @@ export const MIDNIGHT = 'No meio da noite...';
 /** pensamentos no caminho até a mina */
 export const ASLEEP = 'Os javalis estão dormindo. Melhor não fazer barulho.';
 export const LEADING = 'A luz está me esperando...';
+/** depois da primeira viagem, como abrir outro */
+export const HOW_TO = 'Portal: aperte T ou toque no botão do portal';
 
 export const YURAI_TALK = {
   /** acordado, ainda dentro de casa */
@@ -44,14 +46,14 @@ export const YURAI_TALK = {
     { quem: 'deusa', fala: 'Eu vi. Por isso, hoje eu vou ensinar uma coisa nova. Me dê a sua mão.' },
   ],
   /** depois que a energia corre para o braço */
-  fragmentos: [
+  portal: [
     { quem: 'heroi', fala: 'O meu braço... Ele está puxando para longe. Para três lugares!' },
-    { quem: 'deusa', fala: 'São fragmentos da minha luz. Eu deixei três deles pelo mundo.' },
+    { quem: 'deusa', fala: 'A luz conhece esses lugares. E agora ela pode levar você até eles.' },
     {
       quem: 'deusa',
-      fala: 'Um no pé da montanha, um na vila dos ferreiros e um na cidade do grande shogunato.',
+      fala: 'O pé da montanha, a vila dos ferreiros e a cidade do grande shogunato.',
     },
-    { quem: 'deusa', fala: 'Toque em um fragmento, e a luz levará você até qualquer um dos outros.' },
+    { quem: 'deusa', fala: 'Pense no lugar e estenda o braço. Ele vai abrir um portal. É só atravessar.' },
   ],
   cacador: [
     {
@@ -67,36 +69,36 @@ export const YURAI_TALK = {
     { quem: 'deusa', fala: 'Comece pela cidade do grande shogunato. Lá, eles aparecem todas as noites.' },
   ],
   adeus: [
-    { quem: 'deusa', fala: 'Eu abri uma passagem aqui, só por hoje. Toque nela e volte para a vila.' },
+    { quem: 'deusa', fala: 'Agora tente. Pense na vila, estenda o braço e abra o seu primeiro portal.' },
     { quem: 'heroi', fala: 'Eu vou ver você de novo?' },
     { quem: 'deusa', fala: 'Sempre que esta luz brilhar, eu vou estar por perto.' },
   ],
-  /** se quem joga falar com ela antes de tocar na luz */
-  espera: [{ quem: 'deusa', fala: 'Não tenha medo. Toque no fragmento e deixe a luz levar você.' }],
+  /** se quem joga falar com ela antes de abrir o portal */
+  espera: [{ quem: 'deusa', fala: 'Não tenha medo. Estenda o braço e deixe a luz abrir o caminho.' }],
   /** ao anoitecer, se tentar subir a montanha em vez de dormir */
   cansado: [{ quem: 'heroi', fala: 'A montanha pode esperar. Eu preciso dormir.' }],
   /** se tentar sair da vila ou da montanha durante o chamado */
   chamado: [{ quem: 'heroi', fala: 'A luz foi para o outro lado. Eu preciso ir atrás dela.' }],
-  /** ao chegar pela primeira vez pela luz */
+  /** ao sair do primeiro portal */
   chegada: [
-    { quem: 'heroi', fala: 'Eu... estou na vila! Em um piscar de olhos!' },
-    { quem: 'heroi', fala: 'Agora, a cidade do grande shogunato. É só tocar no fragmento outra vez.' },
+    { quem: 'heroi', fala: 'Eu atravessei... Eu estou na vila! Fui eu que abri aquele portal!' },
+    { quem: 'heroi', fala: 'Agora, a cidade do grande shogunato. É só estender o braço outra vez.' },
   ],
   /** de volta à casinha da velha senhora */
   senhora: [
     { quem: 'senhora', fala: 'Ora, ora! Você voltou, {meu jovem}! E parece bem mais forte!' },
     { quem: 'heroi', fala: 'Eu prometi que ia contar o resto da história.' },
-    { quem: 'heroi', fala: 'Agora eu sou caçador{a}. E a Matsumai me ensinou a viajar pela luz.' },
-    { quem: 'senhora', fala: 'Então foi por isso que nasceu esse cristal azul na minha porta!' },
-    { quem: 'senhora', fala: 'Pensei que fosse um nabo muito, muito estranho.' },
+    { quem: 'heroi', fala: 'Agora eu sou caçador{a}. E a Matsumai me ensinou a abrir portais.' },
+    { quem: 'senhora', fala: 'Então era você saindo daquele buraco azul no meio do ar!' },
+    { quem: 'senhora', fala: 'Quase joguei a panela em você. E a sopa estava dentro!' },
     { quem: 'senhora', fala: 'A sua mãe ficaria orgulhosa de você. Volte sempre que quiser sopa.' },
   ],
   senhoraDepois: [
-    { quem: 'senhora', fala: 'A panela está sempre no fogo, {meu jovem}. E o seu cristal ilumina a horta!' },
+    { quem: 'senhora', fala: 'A panela está sempre no fogo, {meu jovem}. É só abrir o seu portal!' },
   ],
 } satisfies Record<string, SceneSpeech[]>;
 
-/** OS FRAGMENTOS DE LUZ: para onde dá para viajar */
+/** OS PORTAIS: para onde o braço de luz sabe ir */
 export type Port = 'foot' | 'smiths' | 'city';
 export const PORTS: Record<Port, { name: string; about: string }> = {
   foot: { name: 'Pé da Montanha', about: 'A casinha da velha senhora, onde sempre há sopa no fogo.' },

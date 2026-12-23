@@ -2,7 +2,7 @@ import { PAY } from '../../art/arsenal';
 import { HEROES } from '../../art/homeScript';
 import { CRASH, FOLK, NEXT_MORNING, PASS, PLACE_NAME, SMITH_TALK, type FolkId } from '../../art/smithScript';
 import { sin, type Ctx } from '../../art/util';
-import { LEADING, MIDNIGHT, WHISPERS, YURAI_TALK } from '../../art/yuraiScript';
+import { HOW_TO, LEADING, MIDNIGHT, WHISPERS, YURAI_TALK } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import { CUT, CUT_BACK, PALM } from '../../pixel/moves';
 import {
@@ -40,12 +40,11 @@ import {
   townGate,
   townMap,
 } from '../../pixel/forgetown';
-import { FRAGMENTS, fragment, fragmentAir, shardBox } from '../../pixel/fragment';
 import { kitten } from '../../pixel/highland';
 import type { Prop } from '../../pixel/house';
 import { night } from '../../pixel/night';
 import { person, sleeper, type Facing } from '../../pixel/people';
-import { game, since, travels } from '../../state/game';
+import { game, since, travels, type Origin } from '../../state/game';
 import { FOR_SALE, arsenal, earn } from '../../state/purse';
 import { PRACTICE, learn } from '../../state/stats';
 import { tasks } from '../../state/tasks';
@@ -86,8 +85,6 @@ const UPHILL: [number, number][] = [
   [640, 180],
   [640, 96],
 ];
-const SHARD = fragment(FRAGMENTS.smiths);
-const SHARD_SOLID = [shardBox(FRAGMENTS.smiths)];
 /** a cama em que quem joga dorme */
 const BED = { x: 267, y: 186 };
 
@@ -144,7 +141,7 @@ export class TownScene extends HighScene {
     super('smiths');
   }
 
-  init({ at, top, warp }: { at?: { x: number; y: number }; top?: boolean; warp?: boolean } = {}): void {
+  init({ at, top, warp }: { at?: { x: number; y: number }; top?: boolean; warp?: Origin } = {}): void {
     if (game.get().quest === 'climb') game.set({ quest: 'cross' });
     const { quest } = game.get();
     this.inside = this.morning = this.hosting = false;
@@ -174,16 +171,19 @@ export class TownScene extends HighScene {
       return hits;
     };
     this.player.targets = () => (this.inside ? [] : this.posts.all);
-    audio.mood(quest === 'cross' ? 'road' : quest === 'called' ? 'dream' : 'forge');
-    this.act(warp ? this.appear() : this.veil(0, 1.1));
+    this.tune(quest === 'cross' ? 'road' : quest === 'called' ? 'dream' : 'forge', warp);
+    this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }
 
-  /** chega pela luz; na primeira vez, mal acredita */
-  private *appear(): Script {
-    yield* this.emerge();
+  /** chega pelo portal; na primeira vez, mal acredita */
+  private *appear(from: Origin): Script {
+    yield* this.emerge(from);
     if (this.met('high-warp')) return;
     this.meet('high-warp');
-    if (game.get().quest === 'travel') yield* this.voices.say(YURAI_TALK.chegada);
+    if (game.get().quest === 'travel') {
+      yield* this.voices.say(YURAI_TALK.chegada);
+      this.tell(HOW_TO, 6);
+    }
     this.store();
   }
 
@@ -553,7 +553,6 @@ export class TownScene extends HighScene {
     const open = since(game.get().quest, 'hunt');
     return (
       bumps(TOWN_SOLID, x, y) ||
-      (travels(game.get().quest) && bumps(SHARD_SOLID, x, y)) ||
       (!open && y < GATE.y && y > GATE.y - 30 && Math.abs(x - GATE.x) < 30) ||
       this.folk.some(
         (n) =>
@@ -570,6 +569,9 @@ export class TownScene extends HighScene {
     return this.inside ? [] : ITEMS;
   }
 
+  protected override barred(): string | undefined {
+    return this.inside ? 'Preciso sair de casa para abrir um portal.' : undefined;
+  }
   protected offers(): Offer[] {
     const { quest } = game.get();
     if (this.inside) {
@@ -612,7 +614,6 @@ export class TownScene extends HighScene {
         label: 'Abrir o portão',
         act: () => this.voices.say(SMITH_TALK.portao),
       });
-    if (travels(quest)) out.push(this.journey('smiths'));
     if (tasks.open('cat') && !tasks.ready('cat'))
       out.push({ ...CAT_SPOT, reach: 26, label: 'Pegar o gatinho', act: () => this.rescue() });
     return out;
@@ -815,12 +816,10 @@ export class TownScene extends HighScene {
       { quest } = game.get();
     if (this.inside) return this.drawDen();
     const { gloom, wisp } = this,
-      open = travels(quest),
       more: Prop[] = [townGate(since(quest, 'hunt')), ...this.posts.props()];
     for (const n of this.folk) {
       if (this.present(n)) more.push(this.drawn(n));
     }
-    if (open) more.push(SHARD);
     if (!tasks.ready('cat')) {
       const back = tasks.over('cat'),
         [X, Y] = back ? [246, 396] : [CAT_SPOT.x, CAT_SPOT.y];
@@ -837,7 +836,6 @@ export class TownScene extends HighScene {
           townAir(x, t, gloom);
           this.posts.over(x);
           this.flying(x);
-          if (open) fragmentAir(x, FRAGMENTS.smiths, t);
           wisp?.draw(x, t);
         },
       },

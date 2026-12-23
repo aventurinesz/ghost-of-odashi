@@ -3,7 +3,7 @@ export type Way = 'left' | 'right' | 'up' | 'down';
 /** direções pressionadas agora, no teclado ou nos botões de toque */
 const held = new Set<Way>();
 
-export type Act = 'dodge' | 'punch' | 'strong' | 'jump' | 'talk';
+export type Act = 'dodge' | 'punch' | 'strong' | 'jump' | 'talk' | 'portal';
 /** ponto da janela para onde o mouse apontava */
 export type Spot = { x: number; y: number };
 /** instante do último pedido de cada ação e, se veio do mouse, para onde ele apontava */

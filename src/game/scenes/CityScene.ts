@@ -30,11 +30,10 @@ import {
 } from '../../pixel/city';
 import { smallBowl, songSheet, soul, soulLamp, thorns, thornsAir } from '../../pixel/cityBits';
 import { R, glow } from '../../pixel/draw';
-import { FRAGMENTS, fragment, fragmentAir } from '../../pixel/fragment';
 import type { Prop } from '../../pixel/house';
 import type { Light } from '../../pixel/night';
 import { person, type Facing, type Who } from '../../pixel/people';
-import { game } from '../../state/game';
+import { game, type Origin } from '../../state/game';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
 import { caught, damageOf, type Spot, type Swing } from '../blows';
@@ -159,7 +158,7 @@ export class CityScene extends HighScene {
     super('city');
   }
 
-  init({ at, warp }: { at?: Spot; warp?: boolean } = {}): void {
+  init({ at, warp }: { at?: Spot; warp?: Origin } = {}): void {
     this.folk = crowd();
     this.partner = undefined;
     this.horde = new Horde(
@@ -177,13 +176,13 @@ export class CityScene extends HighScene {
     this.enter(spot.x, spot.y, 'down');
     this.player.swat = (s) => [...this.horde.struck(s), ...this.uproot(s)];
     this.player.targets = () => [...this.horde.standing, ...(tasks.open('thorns') ? this.roots : [])];
-    audio.mood('city');
-    this.act(warp ? this.appear() : this.veil(0, 1.1));
+    this.tune('city', warp);
+    this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }
 
-  /** chega pela luz; na primeira vez, olha para o castelo lá no alto */
-  private *appear(): Script {
-    yield* this.emerge();
+  /** chega pelo portal; na primeira vez, olha para o castelo lá no alto */
+  private *appear(from: Origin): Script {
+    yield* this.emerge(from);
     if (game.get().quest !== 'travel') return;
     game.set({ quest: 'city' });
     this.player.body.facing = 'up';
@@ -420,7 +419,7 @@ export class CityScene extends HighScene {
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
     if (hurt(n)) this.act(this.fainted());
   }
-  /** desmaia e acorda na praça, junto do fragmento; o que já foi derrotado continua contado */
+  /** desmaia e acorda na praça; o que já foi derrotado continua contado */
   private *fainted(): Script {
     const { player } = this;
     player.faint();
@@ -455,8 +454,11 @@ export class CityScene extends HighScene {
   protected items(): readonly Item[] {
     return ITEMS;
   }
+  protected override barred(): string | undefined {
+    return this.haunt && 'Não dá para abrir um portal no meio de uma luta!';
+  }
   protected offers(): Offer[] {
-    const out: Offer[] = [this.journey('city')];
+    const out: Offer[] = [];
     /* no meio de um ataque, ninguém para para conversar */
     if (this.haunt) return [];
     for (const n of this.folk) {
@@ -631,9 +633,7 @@ export class CityScene extends HighScene {
         Math.abs(X - cam.x) < 400 + r && Math.abs(Y - cam.y) < 280 + r,
       lit = SOUL_LAMPS.map((_, i) => this.met(`lamp-${i}`)),
       lights: Light[] = [...CITY_LIGHTS, ...horde.lights()],
-      more: Prop[] = [...horde.props(), ...coins.props(), SHARD];
-    const { x: fx, y: fy } = FRAGMENTS.city;
-    lights.push([fx, fy - 20, 90, 0.8]);
+      more: Prop[] = [...horde.props(), ...coins.props()];
     SOUL_LAMPS.forEach(([X, Y], i) => {
       if (lit[i]) lights.push([X, Y - 28, 84, 0.85]);
       if (seen(X, Y, 40)) more.push({ base: Y, draw: (x) => soulLamp(x, X, Y, t, lit[i]!) });
@@ -662,7 +662,6 @@ export class CityScene extends HighScene {
         },
         air: (x) => {
           cityAir(x, t, cl(gloom / NIGHT), seen);
-          fragmentAir(x, FRAGMENTS.city, t);
           for (const r of roots) if (seen(r.x, r.y, 40)) thornsAir(x, r.x, r.y, t);
           SOUL_LAMPS.forEach(([X, Y], i) => {
             if (lit[i] && seen(X, Y, 50))
@@ -689,7 +688,6 @@ export class CityScene extends HighScene {
     );
   }
 }
-const SHARD = fragment(FRAGMENTS.city);
 const ITEMS: Item[] = SHEETS.map(([x, y], i) => ({
   key: `item-sheet-${i}`,
   task: 'sheets',

@@ -1,5 +1,5 @@
 import type { Ctx } from '../art/util';
-import { wisp } from '../pixel/fragment';
+import { wisp } from '../pixel/wisp';
 import type { Light } from '../pixel/night';
 import type { Spot } from './blows';
 

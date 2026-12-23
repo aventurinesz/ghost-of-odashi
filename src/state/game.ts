@@ -10,7 +10,7 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para viajar pelos fragmentos -> na cidade do grande shogunato -> caçando com a guarda da cidade */
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para abrir portais -> na cidade do grande shogunato -> caçando com a guarda da cidade */
 export const QUESTS = [
   'none',
   'go',
@@ -52,7 +52,9 @@ export const armed = (q: Quest): boolean => since(q, 'blade');
 /** o arroz já foi entregue? */
 export const delivered = (q: Quest): boolean => since(q, 'elder');
 
-/** já sabe viajar pelos fragmentos de luz? */
+/** de onde dá para abrir um portal: os destinos e a montanha dos caçadores */
+export type Origin = Port | 'peak';
+/** já sabe abrir portais com o braço de luz? */
 export const travels = (q: Quest): boolean => since(q, 'travel');
 
 export interface GameState {
@@ -89,8 +91,8 @@ export interface GameState {
   weapon: WeaponId;
   /** a loja da vendedora está aberta */
   shop: boolean;
-  /** o fragmento junto do qual a escolha do destino está aberta */
-  travel: Port | undefined;
+  /** onde se está, enquanto a escolha do destino do portal está aberta */
+  travel: Origin | undefined;
   /** o destino escolhido */
   going: Port | undefined;
   /** já é noite? Ela chega quando o Ancião volta à praça */

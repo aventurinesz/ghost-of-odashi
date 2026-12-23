@@ -20,7 +20,7 @@ export const GOALS: Partial<Record<Quest, string>> = {
   hunt: 'Cace javalis na montanha',
   hunter: 'Volte para casa e durma',
   called: 'Siga a luz azul',
-  travel: 'Toque no fragmento de luz e viaje até a cidade',
+  travel: 'Abra um portal até a cidade do grande shogunato',
   city: 'Fale com o comandante da guarda, no quartel',
 };
 /** no treino, quando a experiência já basta para uma melhoria */

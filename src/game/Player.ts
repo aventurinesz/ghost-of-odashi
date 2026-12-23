@@ -177,6 +177,10 @@ export class Player {
   low = false;
   /** quanto da velocidade normal: 1 é o passo inteiro */
   slow = 1;
+  /** o braço de luz erguido, abrindo um portal: de 0 a 1 */
+  casting: number | undefined;
+  /** entrando num portal: de 0, inteiro, a 1, já do outro lado */
+  vanish = 0;
   /** segundos ainda sentindo o último golpe que levou; enquanto isso, nada mais o acerta */
   pain = 0;
   /** tremor de terra: força, duração e quanto já passou */
@@ -800,17 +804,20 @@ export class Player {
       falling: this.air < 0 || this.dropping,
       lifting: !!leap && this.t - leap.at < LEAP_POSE,
       land: Math.max(0, 1 - this.landed / 0.14),
-      punch: this.hitting
-        ? { n, k: spent / BLOWS[n]!.time, tilt }
-        : this.charge > 0.06 && this.weapon
-          ? { n: this.weapon === 'naginata' ? SWEEP : CHARGED[this.weapon], k: 0 }
-          : undefined,
+      punch:
+        this.casting !== undefined
+          ? { n: PALM, k: 0.16 + 0.24 * this.casting }
+          : this.hitting
+            ? { n, k: spent / BLOWS[n]!.time, tilt }
+            : this.charge > 0.06 && this.weapon
+              ? { n: this.weapon === 'naginata' ? SWEEP : CHARGED[this.weapon], k: 0 }
+              : undefined,
     };
   }
 
   /** o braço de luz, por cima da noite */
   shine(x: Ctx): void {
-    if (!this.radiant || this.lying || this.sunk) return;
+    if (!this.radiant || this.lying || this.sunk || this.vanish > 0.4) return;
     const { t, body: h } = this,
       pose = this.pose(),
       { z = 0 } = pose,
@@ -873,7 +880,30 @@ export class Player {
       );
   }
 
+  /** solto no ar, dentro do túnel de luz, de costas para quem vê */
+  adrift(x: Ctx, X: number, Y: number): void {
+    const pose: Pose = {
+      ...this.pose(),
+      ...{ facing: 'up', moving: false, z: 6, falling: true, ghost: true, punch: undefined },
+    };
+    glow(x, X, Y - 26, 60, '90,180,255', 0.4);
+    person(x, game.get().hero, X, Y, pose);
+    if (this.radiant) person(x, game.get().hero, X, Y, { ...pose, glowing: true });
+  }
+
   draw(x: Ctx, talking = false): void {
+    if (this.vanish > 0) {
+      /* some no portal: vai ficando mais longe e mais claro */
+      if (this.vanish >= 1) return;
+      const k = 1 - 0.2 * this.vanish;
+      x.save();
+      x.globalAlpha = 1 - this.vanish;
+      x.translate(this.body.x, this.body.y - 4 * this.vanish);
+      x.scale(k, k);
+      person(x, game.get().hero, 0, 0, { ...this.pose(), ghost: true });
+      x.restore();
+      return;
+    }
     if (this.sunk > 0) {
       /* cai no buraco: encolhe e some na sombra */
       const k = 1 - 0.65 * this.sunk;

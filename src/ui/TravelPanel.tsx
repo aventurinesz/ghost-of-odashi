@@ -13,18 +13,18 @@ function Scenery({ id }: { id: Port }) {
   return <canvas ref={canvas} width={VIEW.w} height={VIEW.h} aria-hidden="true" />;
 }
 
-/** Junto de um fragmento de luz: escolher para onde viajar. */
+/** O braço de luz vai abrir um portal: escolher para onde. */
 export function TravelPanel({ onClose }: { onClose: () => void }) {
   const { travel } = game.use(),
-    close = useSheet('e', onClose),
+    close = useSheet('t', onClose),
     go = (id: Port) => {
       game.set({ going: id });
       onClose();
     };
   return (
-    <div className="pause" role="dialog" aria-modal="true" aria-label="Viajar pela luz">
+    <div className="pause" role="dialog" aria-modal="true" aria-label="Abrir um portal">
       <div className="pause-box pixel-box travel">
-        <h2>Viajar pela luz</h2>
+        <h2>Abrir um portal</h2>
         <ul className="ports">
           {(Object.keys(PORTS) as Port[]).map((id) => (
             <li key={id}>

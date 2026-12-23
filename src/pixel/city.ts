@@ -41,7 +41,6 @@ import {
   type Tones,
 } from './draw';
 import { DIRT, STONE, lantern } from './dream';
-import { FRAGMENTS, shardBox } from './fragment';
 import { rock } from './grove';
 import { along, chimneySmoke, nobori, pad, paintRise, type Way } from './highland';
 import type { Box } from './house';
@@ -285,7 +284,6 @@ export const CITY_SOLID: Box[] = [
   { x: 930, y: 666, w: 50, h: 8 },
   { x: 752, y: 1022, w: 10, h: 8 },
   { x: 1420, y: 1356, w: 46, h: 18 },
-  shardBox(FRAGMENTS.city),
 ];
 
 /* ---------- o chão ---------- */

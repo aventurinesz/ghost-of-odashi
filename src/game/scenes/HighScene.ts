@@ -3,13 +3,13 @@ import { TASK_DONE, TASKS } from '../../art/smithScript';
 import type { Ctx } from '../../art/util';
 import type { Port } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
+import type { LoopName } from '../../audio/scores';
 import { mood, openView, pixelPetals, showView, type View } from '../../pixel/draw';
-import { FRAGMENTS, column } from '../../pixel/fragment';
 import { fog, kitten, lostHammer, snowfall } from '../../pixel/highland';
 import type { Box, Prop } from '../../pixel/house';
 import { night, type Light } from '../../pixel/night';
 import type { VillageProp } from '../../pixel/village';
-import { game } from '../../state/game';
+import { game, travels, type Origin } from '../../state/game';
 import { autosave, saveAt, type Save } from '../../state/save';
 import { tasks, type TaskId } from '../../state/tasks';
 import { refill } from '../../state/vitals';
@@ -85,6 +85,8 @@ export abstract class HighScene extends StageScene {
   /** último lugar firme, para onde se volta depois de cair */
   private safe = { x: 0, y: 0, level: 0 };
   protected warp = new Warp();
+  /** a música do lugar */
+  private song: LoopName = 'forge';
 
   protected abstract readonly place: Extract<Save['place'], 'smiths' | 'peak' | 'city'>;
   protected abstract land(): Land;
@@ -99,6 +101,10 @@ export abstract class HighScene extends StageScene {
   /** bichos e criaturas */
   protected live(_dt: number): void {}
   protected abstract draw(): void;
+  /** por que não dá para abrir um portal agora, se for o caso */
+  protected barred(): string | undefined {
+    return undefined;
+  }
 
   /** chamado no init de cada lugar */
   protected enter(x: number, y: number, facing: 'up' | 'down'): void {
@@ -136,7 +142,7 @@ export abstract class HighScene extends StageScene {
     this.player.follow(dt, this.aim);
     this.draw();
     if (this.dark > 0) fade(0x050103, Math.ceil(this.dark * 16) / 16);
-    this.warp.over();
+    this.warp.over(dt);
   }
 
   /* ---------- quem comanda ---------- */
@@ -163,6 +169,13 @@ export abstract class HighScene extends StageScene {
     if (!game.get().free) game.set({ free: true });
     const to = chosen();
     if (to) return this.act(this.depart(to));
+    if (travels(game.get().quest) && !player.busy && walk.wants('portal')) {
+      walk.done('portal');
+      const why = this.barred();
+      if (!why) return ask(this.place);
+      audio.tired();
+      this.tell(why, 2.4);
+    }
     if (player.tier === 0 && !this.inside) {
       if (this.steady(h.x, h.y)) this.keep();
       this.collect();
@@ -200,22 +213,28 @@ export abstract class HighScene extends StageScene {
     yield* wait(seconds, (u) => (this.dark = to ? u : 1 - u));
   }
 
-  /* ---------- a viagem pela luz ---------- */
-  protected journey(from: Port): Offer {
-    const { x, y } = FRAGMENTS[from];
-    return { x, y: y + 12, reach: 34, label: 'Viajar pela luz', act: () => ask(from) };
+  /* ---------- a viagem pelo portal ---------- */
+  /** escolhe a música do lugar; quem chega por um portal só a ouve depois que ele se fecha */
+  protected tune(song: LoopName, warp?: Origin): void {
+    this.song = song;
+    if (!warp) audio.mood(song);
   }
   protected *depart(to: Port): Script {
-    this.player.body.facing = 'down';
-    yield* this.warp.depart();
+    const { x, y } = this.player.body;
+    this.aim = { x, y: y - 40 };
+    yield* this.warp.depart(this.player, to, (a, b, v) => this.lead(a, b, v));
     saveAt(to, landing(to));
-    this.scene.start(to, { warp: true });
+    this.scene.start(to, { warp: this.place });
     for (;;) yield;
   }
-  /** chega pela luz: a tela clareia em vez de sair do preto */
-  protected *emerge(): Script {
+  /** sai do portal que se abre aqui; from: de onde veio */
+  protected *emerge(from: Origin): Script {
+    const { x, y } = this.player.body;
     this.dark = 0;
-    yield* this.warp.arrive();
+    this.aim = { x, y: y - 34 };
+    yield* this.warp.arrive(this.player, from, (a, b, v) => this.lead(a, b, v));
+    this.aim = undefined;
+    audio.mood(this.song);
   }
 
   /* ---------- avisos e missões ---------- */
@@ -393,16 +412,17 @@ export abstract class HighScene extends StageScene {
     const things: Prop[] = [
       ...look.props.filter((p) => seen(p.area)),
       ...more,
+      ...this.warp.props(),
       ...this.lying().map((i): Prop => ({ base: i.y, draw: () => i.draw(x, i.x, i.y, t) })),
-      { base: h.y, draw: () => this.hero(x) },
+      { base: this.warp.floor(h.y), draw: () => this.hero(x) },
     ];
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
-    night(v, ox, oy, t, look.gloom, [[h.x, h.y - 18, 70, 0.4]], look.lights);
+    night(v, ox, oy, t, look.gloom, [[h.x, h.y - 18, 70, 0.4], ...this.warp.lights()], look.lights);
     x.save();
     x.translate(-ox, -oy);
     look.air(x);
-    column(x, h.x, h.y, this.warp.beam, t);
+    this.warp.air(x, h, t);
     player.shine(x);
     x.restore();
     if (look.snow) snowfall(x, v.w, v.h, t, ox, oy, look.snow);
@@ -419,7 +439,7 @@ export abstract class HighScene extends StageScene {
     const { player, t } = this,
       h = player.body;
     player.draw(x, Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'hero');
-    if (!tasks.ready('cat') || player.lying || player.rolling || player.sunk) return;
+    if (!tasks.ready('cat') || player.lying || player.rolling || player.sunk || player.vanish) return;
     const s = h.facing === 'left' ? -1 : 1;
     kitten(x, h.x - s * 7, h.y - 32 - player.height, t, s);
   }
