@@ -1,4 +1,5 @@
 import { game, type Hero, type Quest } from './game';
+import { readStats, stats, type Stats } from './stats';
 
 /** O JOGO SALVO: fica guardado no navegador e é atualizado sozinho enquanto se joga. */
 export interface Save {
@@ -6,6 +7,9 @@ export interface Save {
   quest: Quest;
   /** quantas plantações já foram colhidas */
   reaped: number;
+  /** parte da aula do Ancião */
+  lesson: number;
+  stats: Stats;
   /** com quem já se conversou */
   met: string[];
   place: 'home' | 'village';
@@ -14,18 +18,19 @@ export interface Save {
 }
 
 const KEY = 'odashi-jogo';
+const QUESTS: unknown[] = ['go', 'carry', 'elder', 'lesson', 'train'] satisfies Quest[];
 /** de quanto em quanto tempo se salva, em segundos */
 const EVERY = 1;
 
 export function readSave(): Save | undefined {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Save> | null;
-    /* jogos salvos quando a história ainda tinha um festival depois da entrega */
-    if (s && (s.quest as string) === 'festival') s.quest = 'done';
+    /* jogos salvos quando a história ainda acabava na entrega do arroz */
+    if (s && ['done', 'festival'].includes(s.quest as string)) s.quest = 'elder';
     if (
       !s ||
       (s.hero !== 'odashi' && s.hero !== 'atsu') ||
-      (s.quest !== 'go' && s.quest !== 'carry' && s.quest !== 'done') ||
+      !QUESTS.includes(s.quest) ||
       (s.place !== 'home' && s.place !== 'village') ||
       !Number.isFinite(s.x) ||
       !Number.isFinite(s.y)
@@ -33,8 +38,10 @@ export function readSave(): Save | undefined {
       return undefined;
     return {
       hero: s.hero,
-      quest: s.quest,
+      quest: s.quest!,
       reaped: s.reaped === 1 ? 1 : 0,
+      lesson: s.lesson === 1 || s.lesson === 2 ? s.lesson : 0,
+      stats: readStats(s.stats),
       met: Array.isArray(s.met) ? s.met.filter((m) => typeof m === 'string') : [],
       place: s.place,
       x: s.x!,
@@ -51,10 +58,13 @@ let since = 0;
 
 /** guarda a história até aqui, no último lugar seguro por onde se passou */
 export function saveNow(): void {
-  const { hero, quest, reaped, met } = game.get();
+  const { hero, quest, reaped, lesson, met } = game.get();
   if (!last || quest === 'none') return;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ hero, quest, reaped, met, ...last } satisfies Save));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ hero, quest, reaped, lesson, met, stats: stats.get(), ...last } satisfies Save),
+    );
   } catch {
     /* sem armazenamento, o jogo segue sem salvar */
   }

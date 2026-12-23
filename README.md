@@ -28,6 +28,9 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/posts.ts` | Troncos de treino, com o número do dano |
 | `src/game/hens.ts` | As galinhas da vila, a paciência delas e o ataque |
 | `src/ui/Goal.tsx` | Quadro do objetivo; os textos ficam em `src/art/goals.ts` |
+| `src/art/trainingScript.ts` | Treino com o Ancião: falas, partes da aula e nomes dos atributos |
+| `src/state/stats.ts` | Atributos: experiência, preço e ganho de cada nível |
+| `src/ui/StatsPanel.tsx` | Tela de atributos |
 | `src/state/vitals.ts` | Vida, estamina e quanto cada ação gasta |
 | `src/pixel/portrait.ts` | Retratos detalhados de quem conversa |
 | `src/pixel/people.ts` | Odashi, Atsu e a mãe, em pixel |

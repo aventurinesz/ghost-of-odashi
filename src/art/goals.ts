@@ -4,4 +4,7 @@ import type { Quest } from '../state/game';
 export const GOALS: Partial<Record<Quest, string>> = {
   go: 'Ajude o agricultor na plantação',
   carry: 'Leve o arroz para a sua mãe',
+  elder: 'Converse com o Ancião, perto do poço',
+  /* os objetivos da aula ficam em trainingScript.ts */
+  train: 'Continue treinando nos troncos',
 };

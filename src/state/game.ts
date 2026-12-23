@@ -7,8 +7,10 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> entregue */
-export type Quest = 'none' | 'go' | 'carry' | 'done';
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar */
+export type Quest = 'none' | 'go' | 'carry' | 'elder' | 'lesson' | 'train';
+/** o arroz já foi entregue? */
+export const delivered = (q: Quest): boolean => q === 'elder' || q === 'lesson' || q === 'train';
 
 export interface GameState {
   mode: Mode;
@@ -31,6 +33,8 @@ export interface GameState {
   quest: Quest;
   /** quantas plantações já foram colhidas */
   reaped: number;
+  /** em que parte da aula do Ancião se está: 0, 1 ou 2 */
+  lesson: number;
   /** com quem já se conversou */
   met: string[];
   /** jogo salvo que vai abrir quando a tela de entrada terminar de sumir */
@@ -51,6 +55,7 @@ export const game = createStore<GameState>({
   free: false,
   quest: 'none',
   reaped: 0,
+  lesson: 0,
   met: [],
   resume: undefined,
 });

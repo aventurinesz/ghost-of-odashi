@@ -9,6 +9,8 @@ interface Hit {
   x: number;
   y: number;
   n: number;
+  /** experiência que o golpe trouxe */
+  xp: number;
   strong: boolean;
   /** golpe com bônus */
   boosted: boolean;
@@ -25,6 +27,9 @@ export class Posts {
   private hits: Hit[] = [];
   private count = 0;
 
+  /** learn: o que se aprende com o golpe, em pontos de experiência */
+  constructor(private readonly learn: (s: Swing) => number) {}
+
   /** um golpe passou por eles; devolve onde pegou */
   struck(s: Swing): Spot[] {
     return caught(s, this.all).map((p) => {
@@ -34,6 +39,7 @@ export class Posts {
         x: p.x,
         y: p.y,
         n: damageOf(s),
+        xp: this.learn(s),
         strong: s.strong,
         boosted: s.boost > 1,
         side: [0, 17, -17][this.count++ % 3]!,
@@ -82,6 +88,16 @@ export class Posts {
         Math.round(h.y - 48 - up * 14),
         h.boosted ? '#ff7048' : h.strong ? '#ffb43c' : '#fff4d6',
       );
+      /* a experiência sobe logo abaixo do dano, em verde e com um sinal de mais */
+      if (h.xp) {
+        const X = Math.round(h.x + h.side * up),
+          Y = Math.round(h.y - 37 - up * 14);
+        digits(x, h.xp, X + 4, Y, '#a8e070');
+        R(x, '#1a0d14', X - 8, Y + 2, 7, 3);
+        R(x, '#1a0d14', X - 6, Y, 3, 7);
+        R(x, '#a8e070', X - 7, Y + 3, 5, 1);
+        R(x, '#a8e070', X - 5, Y + 1, 1, 5);
+      }
       x.globalAlpha = 1;
     }
   }

@@ -1,20 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { portrait } from '../pixel/portrait';
 import { game } from '../state/game';
-import { FULL, vitals } from '../state/vitals';
+import { stats, worth } from '../state/stats';
+import { vitals } from '../state/vitals';
 
 /** lado do quadradinho com o rosto, em pontos do retrato */
 const FACE = 80;
 
 function Bar({ kind, name, value }: { kind: 'life' | 'stamina'; name: string; value: number }) {
-  const width = { width: `${(value / FULL) * 100}%` };
+  const full = worth(kind, stats.use()[kind]);
+  const width = { width: `${(value / full) * 100}%` };
   return (
     <div
-      className={`bar-box ${kind} ${value <= FULL * 0.25 ? 'low' : ''}`}
+      className={`bar-box ${kind} ${value <= full * 0.25 ? 'low' : ''}`}
       role="meter"
       aria-label={name}
       aria-valuemin={0}
-      aria-valuemax={FULL}
+      aria-valuemax={full}
       aria-valuenow={value}
     >
       {/* o que acabou de ser perdido ainda aparece por um instante */}

@@ -1,5 +1,6 @@
 import { VILLAGERS, type Villager } from '../art/villageScript';
 import type { Facing, Who } from '../pixel/people';
+import type { Quest } from '../state/game';
 import { walker, type Walker } from './walker';
 
 type Doing = 'hoe' | 'sweep' | 'chat' | 'cane';
@@ -34,6 +35,9 @@ const npc = (who: Who, x: number, y: number, rest: Facing, more: Partial<Npc> = 
   met: false,
   ...more,
 });
+/** o Ancião fica perto do poço e, desde a aula, junto dos troncos */
+const elderAt = (quest: Quest): [number, number] =>
+  quest === 'lesson' || quest === 'train' ? [DOJO.elder.x, DOJO.elder.y] : [744, 546];
 /** pontos em volta de um centro */
 const ring = (x: number, y: number, rx: number, ry: number, n: number) =>
   Array.from({ length: n }, (_, i): [number, number] => [
@@ -41,9 +45,12 @@ const ring = (x: number, y: number, rx: number, ry: number, n: number) =>
     y + Math.sin((i / n) * Math.PI * 2) * ry,
   ]);
 
-/** um dia comum na vila (falas em art/villageScript.ts e art/riceScript.ts) */
-export const people = (): Npc[] => [
-  npc('elder', 744, 546, 'down', { doing: 'cane', voice: VILLAGERS.elder }),
+/** de onde o Ancião ensina, entre os troncos, e onde fica quem treina */
+export const DOJO = { elder: { x: 1238, y: 860 }, hero: { x: 1234, y: 908 } };
+
+/** a vila, conforme o ponto da história (falas em villageScript, riceScript e trainingScript) */
+export const people = (quest: Quest): Npc[] => [
+  npc('elder', ...elderAt(quest), 'down', { doing: 'cane', voice: VILLAGERS.elder }),
   npc('hostess', 792, 312, 'down', { voice: VILLAGERS.hostess }),
   npc('merchant', 810, 673, 'down'),
   npc('farmer', 370, 818, 'right', { doing: 'hoe', voice: VILLAGERS.farmer }),

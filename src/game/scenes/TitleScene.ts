@@ -3,6 +3,8 @@ import { ss } from '../../art/util';
 import { REVEAL, paintReveal, paintTitle } from '../../art/title';
 import { audio } from '../../audio/AudioDirector';
 import { calm, game } from '../../state/game';
+import { stats } from '../../state/stats';
+import { refill } from '../../state/vitals';
 import { pointer } from '../pointer';
 import { warm } from '../warm';
 import { DEPTH, StageScene, paintable } from './StageScene';
@@ -51,10 +53,12 @@ export class TitleScene extends StageScene {
       this.leaving = Math.max(0, this.leaving) + dt;
       if (resume && this.leaving >= LEAVE && warm(30)) {
         /* abre o jogo salvo no lugar em que ele parou */
-        const { hero, quest, reaped, met, place, x, y } = resume;
+        const { hero, quest, reaped, lesson, met, place, x, y } = resume;
         audio.loop('home');
         game.set({ mode: 'home', leaving: false, titleReady: false, resume: undefined });
-        game.set({ hero, quest, reaped, met });
+        game.set({ hero, quest, reaped, lesson, met });
+        stats.set(resume.stats);
+        refill();
         this.scene.start(place, { back: true, at: { x, y } });
         return;
       }

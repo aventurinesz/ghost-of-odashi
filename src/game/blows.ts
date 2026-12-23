@@ -1,6 +1,8 @@
 /*
  * OS GOLPES de quem joga. Mude aqui o tempo, o alcance e o dano de cada um.
  */
+import { worth } from '../state/stats';
+
 export interface Blow {
   /** duração, em segundos */
   time: number;
@@ -134,7 +136,11 @@ export interface Swing {
 export type Spot = { x: number; y: number };
 
 export const damageOf = ({ blow, boost }: Swing): number =>
-  Math.round(blow.damage * boost * (1 + (Math.random() * 2 - 1) * VARY));
+  Math.round(blow.damage * boost * (1 + worth('strength') / 100) * (1 + (Math.random() * 2 - 1) * VARY));
+
+/** experiência de um golpe no treino: quanto mais difícil o golpe, mais ele ensina */
+export const lessonOf = ({ blow, boost }: Swing): number =>
+  Math.max(1, Math.round((blow.damage * boost) / 8));
 
 /** quem o golpe alcança, do mais perto para o mais longe */
 export function caught<T extends Spot>(s: Swing, all: readonly T[]): T[] {

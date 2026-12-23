@@ -1,6 +1,7 @@
 import { fade } from '../../art/frame';
 import { HEROES } from '../../art/homeScript';
 import { FARMER_TALK } from '../../art/riceScript';
+import { ELDER_TALK, LESSONS } from '../../art/trainingScript';
 import { ss, type Ctx } from '../../art/util';
 import type { Speech } from '../../art/villageScript';
 import { audio } from '../../audio/AudioDirector';
@@ -30,11 +31,13 @@ import {
   villageFlow,
   villageMap,
 } from '../../pixel/village';
-import { game } from '../../state/game';
+import { delivered, game } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
+import { learn } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
-import { people, type Npc } from '../crowd';
+import { BLOWS, BOOST, lessonOf, type Swing } from '../blows';
+import { DOJO, people, type Npc } from '../crowd';
 import { Flock } from '../hens';
 import { Posts } from '../posts';
 import { walk } from '../walk';
@@ -54,6 +57,15 @@ const FADE = 0.35;
  */
 const KO = { dark: 2.6, reset: 3.4, light: 3.8, eyes: 5, rise: 5.5, over: 5.9 };
 
+/** A AULA DO ANCIÃO: o golpe que cumpre cada parte, na ordem de LESSONS */
+const PASSED: ((s: Swing) => boolean)[] = [
+  (s) => s.blow === BLOWS[2] && s.boost !== BOOST.rush,
+  (s) => s.strong,
+  (s) => s.boost === BOOST.rush,
+];
+/** segundos entre o golpe certo e a fala do Ancião */
+const PRAISE = 0.8;
+
 /** velocidade dentro da plantação, com os pés na lama */
 const WADE = 74;
 /** de onde o agricultor assiste, em relação ao começo da plantação */
@@ -68,6 +80,8 @@ export class VillageScene extends StageScene {
   private posts!: Posts;
   /** segundos desde que as galinhas venceram; -1 enquanto não */
   private ko = -1;
+  /** segundos até o Ancião comentar o golpe certo; 0 quando não há o que comentar */
+  private praise = 0;
   /** conversa em andamento */
   private chat: { with: Npc; lines: Speech[]; next: number; over: (() => void) | undefined } | undefined;
   /** lugares já colhidos em cada plantação */
@@ -99,18 +113,19 @@ export class VillageScene extends StageScene {
     this.leaving = -1;
     this.armed = false;
     this.idle = 0;
-    this.npcs = people();
     this.field = this.veil = undefined;
     this.chop.at = -9;
     const { quest, reaped, met } = game.get(),
-      ready = quest === 'carry' || quest === 'done';
+      ready = quest === 'carry' || delivered(quest);
+    this.npcs = people(quest);
+    this.praise = 0;
     this.cut = PADDIES.map((_, n) => new Set(ready || n < reaped ? this.crop(n) : []));
     walk.clear();
     this.player = new Player(HOME_DOOR.x, HOME_DOOR.y + 26, 'down', (x, y) => this.isFree(x, y));
     this.player.hard = (x, y) => this.isHard(x, y);
     this.ko = -1;
     this.flock = new Flock((x, y) => !this.solid(x, y));
-    this.posts = new Posts();
+    this.posts = new Posts((s) => this.practice(s));
     this.player.swat = (s) => [...this.flock.struck(s), ...this.posts.struck(s)];
     this.player.targets = () => [...this.flock.hens, ...this.posts.all];
     if (at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
@@ -132,6 +147,7 @@ export class VillageScene extends StageScene {
     else this.player.update(dt, !this.field && !this.veil && !this.chat && this.leaving < 0 && this.ko < 0);
     this.brawl(dt);
     this.posts.update(dt);
+    if (!trouble) this.teach(dt);
     const paddy = this.field && PADDIES[this.field.n];
     this.player.follow(dt, paddy && { x: paddy.x + paddy.w / 2, y: paddy.y + paddy.h / 2 });
     if (!trouble) this.door(dt);
@@ -293,11 +309,61 @@ export class VillageScene extends StageScene {
     });
   }
 
+  private get elder(): Npc {
+    return this.npcs.find((n) => n.who === 'elder')!;
+  }
+
+  /** um golpe pegou num tronco: devolve a experiência, que só vem depois que o Ancião começa a ensinar */
+  private practice(s: Swing): number {
+    const { quest, lesson } = game.get();
+    if (quest !== 'lesson' && quest !== 'train') return 0;
+    if (quest === 'lesson' && !this.praise && PASSED[lesson]!(s)) this.praise = PRAISE;
+    return learn(lessonOf(s));
+  }
+
+  /** a tela escurece e os dois já estão nos troncos */
+  private openDojo(): void {
+    const { body: h, cam } = this.player,
+      { elder, hero } = DOJO;
+    game.set({ quest: 'lesson', lesson: 0 });
+    Object.assign(this.elder.body, elder);
+    Object.assign(h, { ...hero, vx: 0, vy: 0 });
+    Object.assign(cam, { x: h.x, y: h.y - 20, vx: 0, vy: 0 });
+    this.begin(this.elder, LESSONS[0]!.fala);
+  }
+
+  /** passa para a próxima parte da aula, ou termina */
+  private teach(dt: number): void {
+    if (!this.praise || this.chat || this.veil || this.leaving >= 0) return;
+    this.praise = Math.max(0.001, this.praise - dt);
+    if (this.praise > 0.001 || this.player.busy) return;
+    this.praise = 0;
+    const next = game.get().lesson + 1;
+    audio.success();
+    if (next < LESSONS.length) {
+      game.set({ lesson: next });
+      this.begin(this.elder, LESSONS[next]!.fala);
+    } else
+      this.begin(this.elder, ELDER_TALK.fim, () => {
+        game.set({ quest: 'train' });
+        saveNow();
+      });
+  }
+
+  private elderTalk(elder: Npc): void {
+    const { quest, lesson } = game.get(),
+      v = elder.voice!;
+    if (quest === 'elder') this.begin(elder, ELDER_TALK.convite, () => this.dim(() => this.openDojo()));
+    else if (quest === 'lesson') this.begin(elder, LESSONS[lesson]!.fala);
+    else if (quest === 'train') this.begin(elder, ELDER_TALK.depois);
+    else this.begin(elder, elder.met ? v.depois : v.primeira);
+  }
+
   private farmerLines(): Speech[] {
     const { quest, reaped } = game.get();
     /* quem parou entre uma plantação e outra continua da segunda */
     if (quest === 'go' && reaped) return FARMER_TALK.metade;
-    if (quest === 'done') return FARMER_TALK.depois;
+    if (delivered(quest)) return FARMER_TALK.depois;
     return quest === 'carry' ? FARMER_TALK.lembrete : FARMER_TALK.pedido;
   }
 
@@ -367,6 +433,7 @@ export class VillageScene extends StageScene {
           this.farmerLines(),
           game.get().quest === 'go' ? () => this.dim(() => this.enterField(game.get().reaped)) : undefined,
         );
+      else if (near.who === 'elder') this.elderTalk(near);
       else this.begin(near, near.met ? v.depois : v.primeira);
     }
     const { chat } = this;
@@ -500,7 +567,8 @@ export class VillageScene extends StageScene {
   private balloon(x: Ctx, n: Npc, t: number, q: (n: number) => number): void {
     const { body: b, who } = n;
     if (!n.voice || this.chat || this.field) return;
-    const quest = who === 'farmer' && game.get().quest === 'go';
+    const { quest: now } = game.get(),
+      quest = (who === 'farmer' && now === 'go') || (who === 'elder' && now === 'elder');
     const Y = b.y - 66 + q(Math.sin(t * 2.6) * 1.6);
     R(x, '#23131f', b.x - 9, Y, 18, 11);
     R(x, '#23131f', b.x - 2, Y + 11, 5, 3);

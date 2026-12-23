@@ -24,8 +24,10 @@ import {
 } from '../../pixel/house';
 import { person, sleeper } from '../../pixel/people';
 import { sack } from '../../pixel/rice';
-import { game } from '../../state/game';
+import { delivered, game } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
+import { BEGINNER, stats } from '../../state/stats';
+import { refill } from '../../state/vitals';
 import { HERO_PACE, HERO_SPEED, Player } from '../Player';
 import { walk } from '../walk';
 import { blocks, look, steer, touches, walker, type Walker } from '../walker';
@@ -114,7 +116,10 @@ export class HomeScene extends StageScene {
       this.player.place(at.x, at.y);
     this.mother = back ? walker(STOVE.x, STOVE.y, 'up') : walker(262, 214, 'left');
     game.set({ near: undefined, free: back });
-    if (!back) game.set({ quest: 'none', reaped: 0, met: [] });
+    if (back) return;
+    game.set({ quest: 'none', reaped: 0, lesson: 0, met: [] });
+    stats.set(BEGINNER);
+    refill();
   }
 
   protected paint(dt: number): void {
@@ -250,11 +255,15 @@ export class HomeScene extends StageScene {
     h.turn = 0;
     if (quest === 'carry')
       this.begin(MOTHER_TALK.entrega, () => {
-        game.set({ quest: 'done', near: undefined });
+        game.set({ quest: 'elder', near: undefined });
         saveNow();
         audio.success();
       });
-    else this.begin(quest === 'done' ? MOTHER_TALK.depois : MOTHER_TALK.lembrete, () => {});
+    else
+      this.begin(
+        quest === 'elder' ? MOTHER_TALK.depois : delivered(quest) ? MOTHER_TALK.treino : MOTHER_TALK.lembrete,
+        () => {},
+      );
   }
 
   private door(dt: number): void {
@@ -290,7 +299,7 @@ export class HomeScene extends StageScene {
   private isFree(x: number, y: number): boolean {
     const h = this.player.body,
       onSack = (a: number, b: number) =>
-        game.get().quest === 'done' && touches(a, b, SACK.x - 11, SACK.y - 8, 22, 8);
+        delivered(game.get().quest) && touches(a, b, SACK.x - 11, SACK.y - 8, 22, 8);
     if (onSack(x, y) && !onSack(h.x, h.y)) return false;
     return (
       !SOLID.some((b) => touches(x, y, b.x, b.y, b.w, b.h)) && !blocks(this.mother, this.player.body, x, y)
@@ -366,7 +375,7 @@ export class HomeScene extends StageScene {
         },
       });
     }
-    if (game.get().quest === 'done')
+    if (delivered(game.get().quest))
       things.push({
         base: SACK.y,
         draw: () => {

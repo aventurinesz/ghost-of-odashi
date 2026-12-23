@@ -17,9 +17,11 @@ export const MOTHER_TALK = {
   entrega: [
     { quem: 'heroi', fala: 'Mãe, cheguei! Aqui está o arroz.' },
     { quem: 'morador', fala: 'Que sacola cheia! Obrigada, {nome}.' },
+    { quem: 'morador', fala: 'Agora vá conversar com o Ancião. Ele está perto do poço, no meio da vila.' },
   ],
   /** depois da entrega */
-  depois: [{ quem: 'morador', fala: 'Obrigada pelo arroz, {nome}.' }],
+  depois: [{ quem: 'morador', fala: 'Vá conversar com o Ancião, {nome}. Ele está perto do poço.' }],
+  treino: [{ quem: 'morador', fala: 'Bom treino, {nome}!' }],
 } satisfies Record<string, Speech[]>;
 
 export const FARMER_TALK = {

@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
 import { game } from '../state/game';
+import { cheapest, stats } from '../state/stats';
 import { Controls } from './Controls';
 import { Gear } from './Gear';
 import { Goal } from './Goal';
+import { Icon } from './Icon';
 import { PauseMenu } from './PauseMenu';
+import { StatsPanel } from './StatsPanel';
 import { Talk } from './Talk';
 import { Vitals } from './Vitals';
 import { WalkPad } from './WalkPad';
@@ -38,10 +41,32 @@ const ACTS: [Act, string][] = [
 ];
 /** Falas, dica de controles e botões de andar para telas de toque. */
 export function HomeScreen({ director }: { director: Director }) {
-  const { talk, free, near, paused } = game.use(),
+  const { talk, free, near, paused, quest } = game.use(),
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
+  /* a tela de atributos usa a pausa: o jogo fica parado atrás dela */
+  const [sheet, setSheet] = useState(false);
+  const trained = quest === 'lesson' || quest === 'train',
+    s = stats.use(),
+    ready = s.xp >= (cheapest(s) ?? Infinity);
+  const openSheet = useCallback(() => {
+    setSheet(true);
+    director.pauseGame(true);
+  }, [director]);
+  const closeSheet = useCallback(() => {
+    setSheet(false);
+    director.pauseGame(false);
+  }, [director]);
+
+  useEffect(() => {
+    if (!playing || !trained) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openSheet();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [playing, trained, openSheet]);
 
   useEffect(() => {
     if (!playing) return;
@@ -129,7 +154,19 @@ export function HomeScreen({ director }: { director: Director }) {
           </div>
         </>
       )}
-      {paused ? (
+      {playing && trained && (
+        <button
+          className={`to-stats ${ready ? 'ready' : ''}`}
+          aria-label={ready ? 'Atributos: dá para melhorar' : 'Atributos'}
+          onClick={openSheet}
+        >
+          <Icon name="strength" />
+          <kbd>C</kbd>
+        </button>
+      )}
+      {paused && sheet ? (
+        <StatsPanel onClose={closeSheet} />
+      ) : paused ? (
         <PauseMenu director={director} />
       ) : (
         <button
