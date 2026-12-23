@@ -13,7 +13,9 @@ export interface Npc {
   rest: Facing;
   doing?: Doing | undefined;
   /** pontos por onde passeia, em volta */
-  route?: [number, number][];
+  route?: [number, number][] | undefined;
+  /** o passeio acaba no último ponto, em vez de recomeçar */
+  once?: boolean;
   leg: number;
   speed: number;
   pace: number;
@@ -35,7 +37,7 @@ const npc = (who: Who, x: number, y: number, rest: Facing, more: Partial<Npc> = 
   met: false,
   ...more,
 });
-/** o Ancião fica perto do poço e, desde a aula, junto dos troncos */
+/** o Ancião fica perto do poço e, durante a aula e a missão do treino, junto dos troncos */
 const elderAt = (quest: Quest): [number, number] =>
   quest === 'lesson' || quest === 'train' ? [DOJO.elder.x, DOJO.elder.y] : [744, 546];
 /** pontos em volta de um centro */
@@ -47,6 +49,14 @@ const ring = (x: number, y: number, rx: number, ry: number, n: number) =>
 
 /** de onde o Ancião ensina, entre os troncos, e onde fica quem treina */
 export const DOJO = { elder: { x: 1238, y: 860 }, hero: { x: 1234, y: 908 } };
+/** o caminho dele dos troncos até o poço, pela ponte */
+export const WAY_BACK: [number, number][] = [
+  [1236, 756],
+  [1248, 522],
+  [1146, 520],
+  [764, 522],
+  [744, 546],
+];
 
 /** a vila, conforme o ponto da história (falas em villageScript, riceScript e trainingScript) */
 export const people = (quest: Quest): Npc[] => [

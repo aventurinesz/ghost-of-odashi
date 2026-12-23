@@ -7,10 +7,10 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar */
-export type Quest = 'none' | 'go' | 'carry' | 'elder' | 'lesson' | 'train';
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre */
+export type Quest = 'none' | 'go' | 'carry' | 'elder' | 'lesson' | 'train' | 'free';
 /** o arroz já foi entregue? */
-export const delivered = (q: Quest): boolean => q === 'elder' || q === 'lesson' || q === 'train';
+export const delivered = (q: Quest): boolean => q !== 'none' && q !== 'go' && q !== 'carry';
 
 export interface GameState {
   mode: Mode;

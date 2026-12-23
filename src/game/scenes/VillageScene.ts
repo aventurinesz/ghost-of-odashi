@@ -33,11 +33,11 @@ import {
 } from '../../pixel/village';
 import { delivered, game } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
-import { learn } from '../../state/stats';
+import { PRACTICE, improved, learn, stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
 import { BLOWS, BOOST, lessonOf, type Swing } from '../blows';
-import { DOJO, people, type Npc } from '../crowd';
+import { DOJO, WAY_BACK, people, type Npc } from '../crowd';
 import { Flock } from '../hens';
 import { Posts } from '../posts';
 import { walk } from '../walk';
@@ -82,6 +82,8 @@ export class VillageScene extends StageScene {
   private ko = -1;
   /** segundos até o Ancião comentar o golpe certo; 0 quando não há o que comentar */
   private praise = 0;
+  /** o Ancião está nos troncos? */
+  private teaching = false;
   /** conversa em andamento */
   private chat: { with: Npc; lines: Speech[]; next: number; over: (() => void) | undefined } | undefined;
   /** lugares já colhidos em cada plantação */
@@ -118,6 +120,7 @@ export class VillageScene extends StageScene {
     const { quest, reaped, met } = game.get(),
       ready = quest === 'carry' || delivered(quest);
     this.npcs = people(quest);
+    this.teaching = quest === 'lesson' || quest === 'train';
     this.praise = 0;
     this.cut = PADDIES.map((_, n) => new Set(ready || n < reaped ? this.crop(n) : []));
     walk.clear();
@@ -141,6 +144,7 @@ export class VillageScene extends StageScene {
     const trouble = this.flock.raging || this.ko >= 0,
       near = this.field || this.veil || trouble ? undefined : this.nearest();
     this.unveil(dt);
+    if (this.teaching && game.get().quest === 'free') this.sendBack();
     this.converse(near);
     this.npcs.forEach((n) => this.live(n, dt));
     if (this.field && !this.chat && !this.veil) this.harvest(dt);
@@ -316,6 +320,7 @@ export class VillageScene extends StageScene {
   /** um golpe pegou num tronco: devolve a experiência, que só vem depois que o Ancião começa a ensinar */
   private practice(s: Swing): number {
     const { quest, lesson } = game.get();
+    if (quest === 'free') return learn(lessonOf(s) * PRACTICE);
     if (quest !== 'lesson' && quest !== 'train') return 0;
     if (quest === 'lesson' && !this.praise && PASSED[lesson]!(s)) this.praise = PRAISE;
     return learn(lessonOf(s));
@@ -326,6 +331,7 @@ export class VillageScene extends StageScene {
     const { body: h, cam } = this.player,
       { elder, hero } = DOJO;
     game.set({ quest: 'lesson', lesson: 0 });
+    this.teaching = true;
     Object.assign(this.elder.body, elder);
     Object.assign(h, { ...hero, vx: 0, vy: 0 });
     Object.assign(cam, { x: h.x, y: h.y - 20, vx: 0, vy: 0 });
@@ -345,9 +351,17 @@ export class VillageScene extends StageScene {
       this.begin(this.elder, LESSONS[next]!.fala);
     } else
       this.begin(this.elder, ELDER_TALK.fim, () => {
-        game.set({ quest: 'train' });
+        /* quem já melhorou um atributo durante a aula não precisa de mais nada */
+        game.set({ quest: improved(stats.get()) ? 'free' : 'train' });
         saveNow();
       });
+  }
+
+  /** missão cumprida: ele volta andando para perto do poço */
+  private sendBack(): void {
+    this.teaching = false;
+    audio.success();
+    Object.assign(this.elder, { route: WAY_BACK, leg: 0, once: true, speed: 62 } satisfies Partial<Npc>);
   }
 
   private elderTalk(elder: Npc): void {
@@ -356,6 +370,7 @@ export class VillageScene extends StageScene {
     if (quest === 'elder') this.begin(elder, ELDER_TALK.convite, () => this.dim(() => this.openDojo()));
     else if (quest === 'lesson') this.begin(elder, LESSONS[lesson]!.fala);
     else if (quest === 'train') this.begin(elder, ELDER_TALK.depois);
+    else if (quest === 'free') this.begin(elder, ELDER_TALK.livre);
     else this.begin(elder, elder.met ? v.depois : v.primeira);
   }
 
@@ -460,6 +475,20 @@ export class VillageScene extends StageScene {
   private live(n: Npc, dt: number): void {
     const { body: b, route } = n;
     if (!route) return;
+    if (n.once && n.leg >= route.length) {
+      /* chegou: termina o passo e fica por ali */
+      steer(b, 0, 0, dt, n.speed, n.pace);
+      if (b.moving) return;
+      n.route = undefined;
+      b.facing = n.rest;
+      return;
+    }
+    if (this.chat?.with === n) {
+      const { facing } = b;
+      steer(b, 0, 0, dt, n.speed, n.pace);
+      b.facing = facing;
+      return;
+    }
     const [gx, gy] = route[n.leg]!,
       dx = gx - b.x,
       dy = gy - b.y,
@@ -471,7 +500,7 @@ export class VillageScene extends StageScene {
       inWay = Math.hypot(hx, hy) < 28 && hx * dx + hy * dy > 0;
     n.wait -= dt;
     if (left < 10) {
-      n.leg = (n.leg + 1) % route.length;
+      n.leg = n.once ? n.leg + 1 : (n.leg + 1) % route.length;
       /* só para nas pontas do caminho */
       if (n.stop && n.leg % 4 === 1) n.wait = n.stop;
     }

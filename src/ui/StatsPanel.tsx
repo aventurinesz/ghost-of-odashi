@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { STAT_TEXT } from '../art/trainingScript';
+import { game } from '../state/game';
 import { saveNow } from '../state/save';
 import { STATS, TOP, costOf, stats, worth, type Stat } from '../state/stats';
 import { raise } from '../state/vitals';
@@ -38,7 +39,10 @@ function Row({ stat }: { stat: Stat }) {
         aria-disabled={!can}
         aria-label={top ? `${name} no máximo` : `Melhorar ${name} por ${cost} de experiência`}
         onClick={() => {
-          if (can && raise(stat)) saveNow();
+          if (!can || !raise(stat)) return;
+          /* a primeira melhoria cumpre a missão do treino */
+          if (game.get().quest === 'train') game.set({ quest: 'free' });
+          saveNow();
         }}
       >
         {top ? (

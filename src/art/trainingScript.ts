@@ -20,8 +20,10 @@ export const ELDER_TALK = {
       fala: 'Cada golpe traz experiência. Use essa experiência para melhorar os seus atributos.',
     },
   ],
-  /** quando se volta a falar com ele depois da aula */
+  /** enquanto a missão do treino não acaba */
   depois: [{ quem: 'morador', fala: 'Continue treinando, {nome}. É assim que se fica mais forte.' }],
+  /** com a missão cumprida, de volta ao poço */
+  livre: [{ quem: 'morador', fala: 'Os troncos continuam lá, {nome}. Treine sempre que quiser.' }],
 } satisfies Record<string, Speech[]>;
 
 /** AS TRÊS PARTES DA AULA: o que ele diz e o que aparece no quadro do objetivo */

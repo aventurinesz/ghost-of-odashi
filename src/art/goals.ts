@@ -8,3 +8,5 @@ export const GOALS: Partial<Record<Quest, string>> = {
   /* os objetivos da aula ficam em trainingScript.ts */
   train: 'Continue treinando nos troncos',
 };
+/** no treino, quando a experiência já basta para uma melhoria */
+export const SPEND = 'Melhore um atributo';

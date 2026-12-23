@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { ICON, paintIcon, type IconName } from '../pixel/goalIcon';
+import { ICON, paintIcon } from '../pixel/statIcon';
+import type { Stat } from '../state/stats';
 
-/** Um dos desenhos de 16 por 16 pontos de pixel/goalIcon.ts. */
-export function Icon({ name }: { name: IconName }) {
+/** Um dos desenhos de 16 por 16 pontos de pixel/statIcon.ts. */
+export function Icon({ name }: { name: Stat }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const x = canvas.current?.getContext('2d');

@@ -47,7 +47,7 @@ export function HomeScreen({ director }: { director: Director }) {
   const [walked, setWalked] = useState(false);
   /* a tela de atributos usa a pausa: o jogo fica parado atrás dela */
   const [sheet, setSheet] = useState(false);
-  const trained = quest === 'lesson' || quest === 'train',
+  const trained = quest === 'lesson' || quest === 'train' || quest === 'free',
     s = stats.use(),
     ready = s.xp >= (cheapest(s) ?? Infinity);
   const openSheet = useCallback(() => {

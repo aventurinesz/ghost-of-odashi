@@ -10,6 +10,9 @@ const GAIN = { strength: 8, life: 10, stamina: 10 };
 /** experiência para passar deste nível para o próximo */
 export const costOf = (level: number): number => 30 * level;
 
+/** depois da missão do Ancião, cada golpe ensina só esta parte do que ensinava */
+export const PRACTICE = 0.5;
+
 export type Stats = Record<Stat, number> & { xp: number };
 export const BEGINNER: Stats = { xp: 0, strength: 1, life: 1, stamina: 1 };
 export const stats = createStore<Stats>(BEGINNER);
@@ -24,12 +27,20 @@ export function cheapest(s: Stats): number | undefined {
   return open.length ? Math.min(...open) : undefined;
 }
 
-/** ganha experiência; devolve quanto entrou */
+/** já houve alguma melhoria? */
+export const improved = (s: Stats): boolean => STATS.some((k) => s[k] > 1);
+
+/** parte de ponto que ainda não completou um inteiro */
+let part = 0;
+/** ganha experiência; devolve quantos pontos inteiros entraram */
 export function learn(n: number): number {
   const s = stats.get();
   if (cheapest(s) === undefined) return 0;
-  stats.set({ xp: s.xp + n });
-  return n;
+  part += n;
+  const whole = Math.floor(part);
+  part -= whole;
+  stats.set({ xp: s.xp + whole });
+  return whole;
 }
 
 /** lê os atributos de um jogo salvo; o que faltar ou estiver estragado volta ao começo */

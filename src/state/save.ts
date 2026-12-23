@@ -1,5 +1,5 @@
 import { game, type Hero, type Quest } from './game';
-import { readStats, stats, type Stats } from './stats';
+import { improved, readStats, stats, type Stats } from './stats';
 
 /** O JOGO SALVO: fica guardado no navegador e é atualizado sozinho enquanto se joga. */
 export interface Save {
@@ -18,7 +18,7 @@ export interface Save {
 }
 
 const KEY = 'odashi-jogo';
-const QUESTS: unknown[] = ['go', 'carry', 'elder', 'lesson', 'train'] satisfies Quest[];
+const QUESTS: unknown[] = ['go', 'carry', 'elder', 'lesson', 'train', 'free'] satisfies Quest[];
 /** de quanto em quanto tempo se salva, em segundos */
 const EVERY = 1;
 
@@ -36,12 +36,15 @@ export function readSave(): Save | undefined {
       !Number.isFinite(s.y)
     )
       return undefined;
+    const saved = readStats(s.stats);
+    /* quem já tinha melhorado um atributo já cumpriu a missão do treino */
+    if (s.quest === 'train' && improved(saved)) s.quest = 'free';
     return {
       hero: s.hero,
       quest: s.quest!,
       reaped: s.reaped === 1 ? 1 : 0,
       lesson: s.lesson === 1 || s.lesson === 2 ? s.lesson : 0,
-      stats: readStats(s.stats),
+      stats: saved,
       met: Array.isArray(s.met) ? s.met.filter((m) => typeof m === 'string') : [],
       place: s.place,
       x: s.x!,
