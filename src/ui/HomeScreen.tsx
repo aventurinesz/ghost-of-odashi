@@ -3,10 +3,10 @@ import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
 import { armed, game, trained } from '../state/game';
 import { cheapest, stats } from '../state/stats';
+import { BagPanel } from './BagPanel';
 import { Controls } from './Controls';
-import { Gear } from './Gear';
+import { Glyph } from './Glyph';
 import { Goal } from './Goal';
-import { Icon } from './Icon';
 import { PauseMenu } from './PauseMenu';
 import { StatsPanel } from './StatsPanel';
 import { Talk } from './Talk';
@@ -45,24 +45,30 @@ export function HomeScreen({ director }: { director: Director }) {
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
-  /* a tela de atributos usa a pausa: o jogo fica parado atrás dela */
-  const [sheet, setSheet] = useState(false);
+  /* atributos e inventário usam a pausa: o jogo fica parado atrás deles */
+  const [sheet, setSheet] = useState<'stats' | 'bag'>();
   const learning = quest === 'lesson' || quest === 'train' || trained(quest),
     s = stats.use(),
     ready = s.xp >= (cheapest(s) ?? Infinity);
-  const openSheet = useCallback(() => {
-    setSheet(true);
-    director.pauseGame(true);
-  }, [director]);
+  const openSheet = useCallback(
+    (which: 'stats' | 'bag') => {
+      setSheet(which);
+      director.pauseGame(true);
+    },
+    [director],
+  );
   const closeSheet = useCallback(() => {
-    setSheet(false);
+    setSheet(undefined);
     director.pauseGame(false);
   }, [director]);
 
   useEffect(() => {
-    if (!playing || !learning) return;
+    if (!playing) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) openSheet();
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const letter = e.key.toLowerCase();
+      if (letter === 'c' && learning) openSheet('stats');
+      if (letter === 'i') openSheet('bag');
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -154,28 +160,37 @@ export function HomeScreen({ director }: { director: Director }) {
           </div>
         </>
       )}
-      {playing && learning && (
-        <button
-          className={`to-stats ${ready ? 'ready' : ''}`}
-          aria-label={ready ? 'Atributos: dá para melhorar' : 'Atributos'}
-          onClick={openSheet}
-        >
-          <Icon name="strength" />
-          <kbd>C</kbd>
-        </button>
-      )}
-      {paused && sheet ? (
+      {paused && sheet === 'stats' ? (
         <StatsPanel onClose={closeSheet} />
+      ) : paused && sheet === 'bag' ? (
+        <BagPanel onClose={closeSheet} />
       ) : paused ? (
         <PauseMenu director={director} />
       ) : (
-        <button
-          className="to-menu"
-          aria-label="Pausa e configurações"
-          onClick={() => director.pauseGame(true)}
-        >
-          <Gear />
-        </button>
+        <div className="tools">
+          <button
+            title="Pausa (Esc)"
+            aria-label="Pausa e configurações"
+            onClick={() => director.pauseGame(true)}
+          >
+            <Glyph name="gear" />
+          </button>
+          {playing && (
+            <button title="Inventário (I)" aria-label="Inventário" onClick={() => openSheet('bag')}>
+              <Glyph name="bag" />
+            </button>
+          )}
+          {playing && learning && (
+            <button
+              className={ready ? 'ready' : ''}
+              title="Atributos (C)"
+              aria-label={ready ? 'Atributos: dá para melhorar' : 'Atributos'}
+              onClick={() => openSheet('stats')}
+            >
+              <Glyph name="level" />
+            </button>
+          )}
+        </div>
       )}
     </>
   );

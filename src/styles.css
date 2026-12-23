@@ -536,7 +536,7 @@ kbd {
 /* ---- objetivo: só o texto e um fio de progresso ---- */
 .goal {
   position: absolute;
-  top: calc(2vh + 90px);
+  top: calc(2vh + 114px);
   left: 14px;
   width: max-content;
   max-width: min(330px, calc(100% - 28px));
@@ -607,31 +607,70 @@ kbd {
     transform: translateX(-10px);
   }
 }
-/* ---- vida e estamina ---- */
+/* ---- vida, estamina e experiência ---- */
 .vitals {
   position: absolute;
   top: 2vh;
   left: 14px;
   display: flex;
   align-items: center;
-  gap: 8px;
   transition: opacity 0.3s;
   pointer-events: none;
 }
 .vitals.off {
   opacity: 0;
 }
-.vitals canvas {
-  width: 72px;
-  height: 72px;
-  border: 2px solid #96794a;
-  outline: 3px solid #0c0a0e;
-  box-shadow: 0 0 0 5px #4a3d2a;
-  image-rendering: pixelated;
+/* medalhão redondo, na mesma moldura dos botões do outro canto */
+.medal {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 98px;
+  height: 98px;
+  border: 3px solid #b8935a;
+  border-radius: 50%;
+  background: #17121a;
+  box-shadow:
+    0 0 0 3px #0c0a0e,
+    0 0 0 5px #5c4a30,
+    0 0 0 7px #0c0a0e,
+    0 4px 14px 6px rgba(0, 0, 0, 0.35);
 }
-.vitals > div {
+.medal canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+/* sombra de dentro da moldura, e o vermelho de quem se machuca */
+.medal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2px #0c0a0e,
+    inset 0 -8px 16px rgba(12, 6, 14, 0.55),
+    inset 0 3px 6px rgba(255, 236, 196, 0.22);
+}
+.medal.low {
+  border-color: #cf3f34;
+}
+.medal.low::after {
+  background: rgba(150, 20, 24, 0.28);
+  animation: breathe 0.9s ease-in-out infinite;
+}
+.medal.hurt {
+  border-color: #f0604a;
+  animation: tired 0.35s;
+}
+.medal.hurt::after {
+  background: rgba(214, 44, 36, 0.42);
+}
+.bars {
   display: grid;
-  gap: 8px;
+  gap: 7px;
+  margin-left: 4px;
 }
 .bar-box {
   position: relative;
@@ -645,6 +684,10 @@ kbd {
 .bar-box.stamina {
   width: 176px;
   height: 16px;
+}
+.bar-box.xp {
+  width: 150px;
+  height: 13px;
 }
 .bar-box i {
   position: absolute;
@@ -661,6 +704,25 @@ kbd {
 }
 .stamina .left {
   background: linear-gradient(#d8e68c 0 2px, #8fb04a 2px 6px, #55782f 6px);
+}
+.xp .left {
+  background: linear-gradient(#a8e4ff 0 2px, #3f9ee0 2px 4px, #1f5c9c 4px);
+  transition: width 0.3s;
+}
+.xp .lost {
+  display: none;
+}
+/* já dá para melhorar um atributo */
+.xp.full {
+  border-color: #8fd4ff;
+  animation: xp-full 1.2s steps(6) infinite alternate;
+}
+@keyframes xp-full {
+  to {
+    box-shadow:
+      inset 0 0 0 2px #0c0a0e,
+      0 0 10px 3px rgba(92, 184, 255, 0.75);
+  }
 }
 /* marcas a cada quarto */
 .bar-box::after {
@@ -801,15 +863,21 @@ kbd {
   opacity: 0;
   transition-delay: 0s;
 }
-.to-menu {
+/* ---- botões redondos do canto ---- */
+.tools {
   position: absolute;
   top: 2vh;
   right: 12px;
   z-index: 2;
   display: grid;
+  gap: 12px;
+}
+.tools button {
+  position: relative;
+  display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   padding: 0;
   border: 2px solid #96794a;
   border-radius: 50%;
@@ -818,74 +886,131 @@ kbd {
     0 0 0 3px #0c0a0e,
     inset 0 0 0 3px #0c0a0e;
 }
-.to-menu:hover,
-.to-menu:focus-visible {
+.tools button:hover,
+.tools button:focus-visible {
   border-color: #f0cf8a;
   border-radius: 50%;
   background: #60201f;
 }
-.gear {
+.glyph {
   width: 30px;
   height: 30px;
   transition: transform 0.35s;
 }
-.to-menu:hover .gear {
+button:hover > .glyph.gear {
   transform: rotate(90deg);
 }
-/* ---- atributos ---- */
-.to-stats {
+button:hover > .glyph.level {
+  transform: translateY(-3px);
+}
+/* há experiência para gastar: um ponto azul, da cor da barra */
+.tools .ready::after {
+  content: '';
   position: absolute;
-  top: calc(2vh + 72px);
-  right: 12px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  padding: 0;
-  border: 2px solid #96794a;
-  background: rgba(18, 16, 22, 0.9);
-  box-shadow:
-    0 0 0 3px #0c0a0e,
-    inset 0 0 0 3px #0c0a0e;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0c0a0e;
+  border-radius: 50%;
+  background: #6cbcf0;
+  animation: ready 1s ease-in-out infinite alternate;
 }
-.to-stats:hover,
-.to-stats:focus-visible {
-  border-color: #f0cf8a;
-  border-radius: 0;
-  background: #60201f;
-}
-.to-stats canvas {
-  width: 32px;
-  height: 32px;
-  image-rendering: pixelated;
-}
-.to-stats kbd {
-  position: absolute;
-  right: -5px;
-  bottom: -7px;
-  padding: 0 6px;
-  border: 2px solid #96794a;
-  background: #17121a;
-  color: #d9a84e;
-  font:
-    18px/1.1 'Jersey 15',
-    sans-serif;
-}
-/* há experiência para gastar */
-.to-stats.ready {
-  border-color: #d8e68c;
-  background: #3d5224;
-  animation: stats-ready 1.2s steps(6) infinite alternate;
-}
-@keyframes stats-ready {
+@keyframes ready {
   to {
-    box-shadow:
-      0 0 0 3px #0c0a0e,
-      inset 0 0 0 3px #0c0a0e,
-      0 0 0 6px #8fb04a;
+    background: #d4f1ff;
+    box-shadow: 0 0 9px 3px rgba(92, 184, 255, 0.85);
   }
 }
+/* ---- inventário ---- */
+.pause-box.bag-box {
+  gap: 14px;
+  width: min(460px, 100%);
+  margin: auto;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slots li {
+  height: 82px;
+  border: 2px solid #3a3024;
+  background: #15111a;
+  box-shadow: inset 0 0 0 3px #0c0a0e;
+}
+.slots button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(100% + 4px);
+  height: 82px;
+  margin: -2px;
+  padding: 0;
+  border: 2px solid #96794a;
+  border-radius: 0;
+  background: repeating-linear-gradient(45deg, #2c2229 0 4px, #251c24 4px 8px);
+}
+.slots button:hover,
+.slots button:focus-visible,
+.slots button[aria-pressed='true'] {
+  outline: 0;
+  border-color: #f0cf8a;
+  border-radius: 0;
+  background: #4a2426;
+}
+.slots canvas {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+.slots b {
+  position: absolute;
+  right: 6px;
+  bottom: 1px;
+  color: #fff0cc;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  text-shadow:
+    2px 0 #0c0a0e,
+    -2px 0 #0c0a0e,
+    0 2px #0c0a0e,
+    0 -2px #0c0a0e;
+}
+.bag-about {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-content: start;
+  align-items: baseline;
+  min-height: 92px;
+  padding: 10px 14px;
+  border: 2px solid #4a3d2a;
+  background: #1b1620;
+}
+.bag-about b {
+  color: #f0cf8a;
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1;
+}
+.bag-about em {
+  color: #6cbcf0;
+  font-size: 19px;
+  font-style: normal;
+}
+.pause .bag-about p {
+  grid-column: 1 / -1;
+  color: #cbbfa6;
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: left;
+}
+/* ---- atributos ---- */
 .pause-box.stats {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
@@ -901,7 +1026,7 @@ kbd {
 }
 .stats-xp b {
   margin-left: 4px;
-  color: #d8e68c;
+  color: #8fd4ff;
   font-size: 30px;
   font-weight: 400;
 }
@@ -1096,9 +1221,12 @@ kbd {
   .talk {
     padding: 14px 20px 12px;
   }
-  .vitals canvas {
-    width: 56px;
-    height: 56px;
+  .medal {
+    width: 74px;
+    height: 74px;
+  }
+  .bars {
+    gap: 6px;
   }
   .bar-box {
     width: 160px;
@@ -1108,8 +1236,20 @@ kbd {
     width: 128px;
     height: 14px;
   }
+  .bar-box.xp {
+    width: 106px;
+    height: 12px;
+  }
+  .slots li,
+  .slots button {
+    height: 72px;
+  }
+  .slots canvas {
+    width: 56px;
+    height: 56px;
+  }
   .goal {
-    top: calc(2vh + 74px);
+    top: calc(2vh + 90px);
     /* deixa livre o canto do botão de atributos */
     max-width: calc(100% - 100px);
   }
@@ -1157,7 +1297,6 @@ kbd {
   }
   .hint,
   .talk kbd,
-  .to-stats kbd,
   .prompt b {
     display: none;
   }
@@ -1177,6 +1316,27 @@ kbd {
     bottom: auto;
     left: 326px;
     padding: 0;
+  }
+  .medal {
+    width: 74px;
+    height: 74px;
+  }
+  .bars {
+    gap: 5px;
+  }
+  .goal {
+    top: calc(2vh + 90px);
+  }
+  .tools {
+    gap: 9px;
+  }
+  .tools button {
+    width: 46px;
+    height: 46px;
+  }
+  .glyph {
+    width: 24px;
+    height: 24px;
   }
   .goal li:nth-child(n + 3) {
     display: none;

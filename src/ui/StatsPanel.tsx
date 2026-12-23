@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { STAT_TEXT } from '../art/trainingScript';
 import { game } from '../state/game';
 import { saveNow } from '../state/save';
 import { STATS, TOP, costOf, stats, worth, type Stat } from '../state/stats';
 import { raise } from '../state/vitals';
 import { Icon } from './Icon';
+import { useSheet } from './useSheet';
 
 const show = (stat: Stat, level: number) =>
   stat === 'strength' ? `+${worth(stat, level)}%` : `${worth(stat, level)}`;
@@ -61,16 +61,7 @@ function Row({ stat }: { stat: Stat }) {
 /** Atributos: gastar a experiência do treino. O jogo fica parado enquanto a tela está aberta. */
 export function StatsPanel({ onClose }: { onClose: () => void }) {
   const { xp } = stats.use();
-  const close = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => close.current?.focus({ preventScroll: true }), []);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (!e.repeat && (e.key === 'Escape' || e.key.toLowerCase() === 'c')) onClose();
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [onClose]);
+  const close = useSheet('c', onClose);
 
   return (
     <div className="pause" role="dialog" aria-modal="true" aria-label="Atributos">

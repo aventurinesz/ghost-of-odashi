@@ -57,6 +57,10 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/art/trainingScript.ts` | Treino com o Ancião: falas, partes da aula e nomes dos atributos |
 | `src/state/stats.ts` | Atributos: experiência, preço e ganho de cada nível |
 | `src/ui/StatsPanel.tsx` | Tela de atributos |
+| `src/art/bag.ts` | Inventário: nomes, descrições e quando cada coisa aparece |
+| `src/ui/BagPanel.tsx`, `src/pixel/itemIcon.ts` | Tela do inventário e o desenho de cada coisa |
+| `src/ui/Vitals.tsx` | Medalhão do personagem e as barras de vida, estamina e experiência |
+| `src/ui/Glyph.tsx` | Desenhos dos botões redondos: pausa, inventário e atributos |
 | `src/state/vitals.ts` | Vida, estamina e quanto cada ação gasta |
 | `src/pixel/portrait.ts` | Retratos detalhados de quem conversa |
 | `src/pixel/people.ts` | Odashi, Atsu e a mãe, em pixel |

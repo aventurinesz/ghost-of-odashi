@@ -7,6 +7,8 @@ const CONTROLS: [string, string][] = [
   ['K ou botão direito', 'ataque forte'],
   ['Shift ou L', 'esquiva'],
   ['E', 'conversar e abrir portas'],
+  ['I', 'inventário'],
+  ['C', 'atributos'],
   ['Esc', 'pausa'],
 ];
 
