@@ -53,7 +53,7 @@ export class Director {
     audio.pause(false);
     audio.loop('title');
     game.set({ mode: 'title', titleReady: calm, leaving: false, paused: false, captionOn: false });
-    game.set({ talk: undefined, near: undefined, free: false, card: undefined, resume: undefined });
+    game.set({ talk: undefined, near: undefined, free: false, resume: undefined });
     this.go('title');
   }
 

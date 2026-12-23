@@ -17,9 +17,9 @@ export const MOTHER_TALK = {
   entrega: [
     { quem: 'heroi', fala: 'Mãe, cheguei! Aqui está o arroz.' },
     { quem: 'morador', fala: 'Que sacola cheia! Obrigada, {nome}.' },
-    { quem: 'heroi', fala: 'O agricultor me contou que vai ter um festival na vila!' },
-    { quem: 'morador', fala: 'Então este arroz chegou em boa hora.' },
   ],
+  /** depois da entrega */
+  depois: [{ quem: 'morador', fala: 'Obrigada pelo arroz, {nome}.' }],
 } satisfies Record<string, Speech[]>;
 
 export const FARMER_TALK = {
@@ -33,17 +33,13 @@ export const FARMER_TALK = {
     { quem: 'morador', fala: 'Muito bem! Não sobrou um pé de arroz.' },
     { quem: 'morador', fala: 'Agora a outra plantação. Essa é mais difícil!' },
   ],
-  festival: [
-    { quem: 'morador', fala: 'Que colheita! E veio na hora certa, sabia?' },
-    { quem: 'heroi', fala: 'Na hora certa para quê?' },
-    {
-      quem: 'morador',
-      fala: 'Para o festival! Ele vai acontecer aqui na vila, e todo mundo vai participar.',
-    },
-    { quem: 'heroi', fala: 'Um festival? Preciso contar para a minha mãe!' },
-    { quem: 'morador', fala: 'Então leve esta sacola de arroz para ela. Ponha nas costas, que é pesada!' },
+  fim: [
+    { quem: 'morador', fala: 'Que colheita! Obrigado pela ajuda, {nome}.' },
+    { quem: 'morador', fala: 'Leve esta sacola de arroz para a sua mãe. Ponha nas costas, que é pesada!' },
   ],
   lembrete: [{ quem: 'morador', fala: 'Leve o arroz para a sua mãe, {nome}. Ela está esperando.' }],
+  /** depois da entrega */
+  depois: [{ quem: 'morador', fala: 'Obrigado pela ajuda na colheita, {nome}!' }],
 } satisfies Record<string, Speech[]>;
 
 /**

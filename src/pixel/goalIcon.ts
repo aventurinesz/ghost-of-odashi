@@ -55,25 +55,6 @@ const HALVES: Partial<Record<Quest, string[]>> = {
     '..kDDsss',
     '...kkkkk',
   ],
-  /* lanterna de papel */
-  festival: [
-    '.......k',
-    '.......k',
-    '.....kkk',
-    '....kyyy',
-    '...krroo',
-    '..krroow',
-    '..krooww',
-    '..kddddd',
-    '..krooww',
-    '..krooww',
-    '..kddddd',
-    '..krroow',
-    '...krroo',
-    '....kyyy',
-    '.....kkk',
-    '.......y',
-  ],
 };
 
 export function paintGoal(x: Ctx, quest: Quest): void {

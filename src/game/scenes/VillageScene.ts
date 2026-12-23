@@ -6,18 +6,6 @@ import type { Speech } from '../../art/villageScript';
 import { audio } from '../../audio/AudioDirector';
 import { R, mood, openView, pixelPetals, showView } from '../../pixel/draw';
 import type { Prop } from '../../pixel/house';
-import {
-  FESTIVAL_PROPS,
-  FESTIVAL_SOLID,
-  burstAt,
-  fireworks,
-  flashAt,
-  night,
-  riverLights,
-  sparkler,
-  strings,
-  type Light,
-} from '../../pixel/festival';
 import { person } from '../../pixel/people';
 import {
   COLS,
@@ -42,11 +30,11 @@ import {
   villageFlow,
   villageMap,
 } from '../../pixel/village';
-import { calm, game } from '../../state/game';
+import { game } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
-import { crowd, people, type Npc } from '../crowd';
+import { people, type Npc } from '../crowd';
 import { Flock } from '../hens';
 import { Posts } from '../posts';
 import { walk } from '../walk';
@@ -80,8 +68,6 @@ export class VillageScene extends StageScene {
   private posts!: Posts;
   /** segundos desde que as galinhas venceram; -1 enquanto não */
   private ko = -1;
-  /** é a noite do festival? */
-  private feast = false;
   /** conversa em andamento */
   private chat: { with: Npc; lines: Speech[]; next: number; over: (() => void) | undefined } | undefined;
   /** lugares já colhidos em cada plantação */
@@ -113,12 +99,11 @@ export class VillageScene extends StageScene {
     this.leaving = -1;
     this.armed = false;
     this.idle = 0;
-    this.feast = game.get().quest === 'festival';
-    this.npcs = this.feast ? crowd() : people();
+    this.npcs = people();
     this.field = this.veil = undefined;
     this.chop.at = -9;
     const { quest, reaped, met } = game.get(),
-      ready = quest === 'carry' || quest === 'festival';
+      ready = quest === 'carry' || quest === 'done';
     this.cut = PADDIES.map((_, n) => new Set(ready || n < reaped ? this.crop(n) : []));
     walk.clear();
     this.player = new Player(HOME_DOOR.x, HOME_DOOR.y + 26, 'down', (x, y) => this.isFree(x, y));
@@ -131,15 +116,12 @@ export class VillageScene extends StageScene {
     if (at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
       this.player.place(at.x, at.y);
     this.npcs.forEach((n) => (n.met = met.includes(this.known(n))));
-    /* quando a noite aparece, todos já estão em movimento */
-    if (this.feast) for (let i = 0; i < 90; i++) this.npcs.forEach((n) => this.live(n, 1 / 60));
     game.set({ free: true, talk: undefined, near: undefined, captionOn: false });
   }
 
   protected paint(dt: number): void {
     this.t += dt;
     audio.feed();
-    if (this.feast && this.t > 0.6 && burstAt(this.t) !== burstAt(this.t - dt)) audio.boom();
     /* com as galinhas furiosas, nada de conversa nem de porta */
     const trouble = this.flock.raging || this.ko >= 0,
       near = this.field || this.veil || trouble ? undefined : this.nearest();
@@ -304,7 +286,7 @@ export class VillageScene extends StageScene {
       this.field = undefined;
       Object.assign(h, { x: f.x + 32, y: f.y, vx: 0, vy: 0 });
       Object.assign(cam, { x: h.x, y: h.y - 20, vx: 0, vy: 0 });
-      this.begin(this.farmer, FARMER_TALK.festival, () => {
+      this.begin(this.farmer, FARMER_TALK.fim, () => {
         game.set({ quest: 'carry' });
         audio.success();
       });
@@ -315,6 +297,7 @@ export class VillageScene extends StageScene {
     const { quest, reaped } = game.get();
     /* quem parou entre uma plantação e outra continua da segunda */
     if (quest === 'go' && reaped) return FARMER_TALK.metade;
+    if (quest === 'done') return FARMER_TALK.depois;
     return quest === 'carry' ? FARMER_TALK.lembrete : FARMER_TALK.pedido;
   }
 
@@ -347,11 +330,11 @@ export class VillageScene extends StageScene {
       far = (n: Npc) => {
         const { x, y } = n.body;
         /* o agricultor no meio do arroz atende quem chega na beirada */
-        if (n.who === 'farmer' && !this.feast)
+        if (n.who === 'farmer')
           return (
             8 + Math.hypot(Math.max(p.x - h.x, 0, h.x - p.x - p.w), Math.max(p.y - h.y, 0, h.y - p.y - p.h))
           );
-        return Math.hypot(x - h.x, (y - h.y) * 1.2) - n.reach;
+        return Math.hypot(x - h.x, (y - h.y) * 1.2);
       };
     return this.npcs.filter((n) => n.voice && far(n) < REACH).sort((a, b) => far(a) - far(b))[0];
   }
@@ -378,7 +361,7 @@ export class VillageScene extends StageScene {
       if (!near || this.leaving >= 0 || player.busy || !walk.wants('talk')) return;
       walk.done('talk');
       const v = near.voice!;
-      if (near.who === 'farmer' && !this.feast)
+      if (near.who === 'farmer')
         this.begin(
           near,
           this.farmerLines(),
@@ -429,13 +412,13 @@ export class VillageScene extends StageScene {
     else steer(b, (dx / left) * n.speed, (dy / left) * n.speed, dt, n.speed, n.pace);
   }
 
-  /** como cada pessoa fica anotada em "com quem já se conversou"; no festival, a conversa é outra */
+  /** como cada pessoa fica anotada em "com quem já se conversou" */
   private known(n: Npc): string {
-    return `${this.feast ? 'festival' : 'dia'}-${n.voice?.name ?? ''}`;
+    return `dia-${n.voice?.name ?? ''}`;
   }
 
   private solid(x: number, y: number): boolean {
-    return (this.feast ? FESTIVAL_SOLID : VILLAGE_SOLID).some((b) => touches(x, y, b.x, b.y, b.w, b.h));
+    return VILLAGE_SOLID.some((b) => touches(x, y, b.x, b.y, b.w, b.h));
   }
 
   /** dá para bater em paredes, árvores e barracas; na água e no arroz, não */
@@ -450,7 +433,7 @@ export class VillageScene extends StageScene {
   private isFree(x: number, y: number): boolean {
     return (
       !this.solid(x, y) &&
-      /* quem passeia ou dança dá passagem, para ninguém ficar preso na multidão */ !this.npcs.some(
+      /* quem passeia dá passagem, para ninguém ficar preso */ !this.npcs.some(
         (n) => !n.route && blocks(n.body, this.player.body, x, y),
       )
     );
@@ -465,26 +448,13 @@ export class VillageScene extends StageScene {
           swing = Math.sin(beat * Math.PI * 2),
           s = b.facing === 'left' ? -1 : 1,
           chatting = doing === 'chat' && Math.floor(t / 2.4 + (who === 'weaver' ? 1 : 0)) % 2 === 0,
-          talking = Math.floor(t * 7) % 2 === 0 && (speaking || chatting),
-          /* na dança, um braço sobe de cada vez, no ritmo do tambor */
-          step = Math.floor(t * 1.1 * 2) % 4,
-          dance = doing === 'dance' && step % 2 === 0,
-          hop = doing === 'cheer' ? Math.max(0, Math.sin(t * 6 + b.x)) * 5 : 0;
+          talking = Math.floor(t * 7) % 2 === 0 && (speaking || chatting);
         person(x, who, b.x, b.y, {
           ...look(b),
           t,
           talking,
           /* os braços acompanham a ferramenta */
-          punch:
-            doing === 'hoe' || doing === 'sweep'
-              ? { n: 0, k: 0.36 + 0.02 * swing }
-              : dance
-                ? { n: step ? 1 : 2, k: 0.62 }
-                : doing === 'sparkle'
-                  ? { n: 0, k: 0.7 }
-                  : undefined,
-          z: hop,
-          falling: hop > 0 && Math.cos(t * 6 + b.x) < 0,
+          punch: doing === 'hoe' || doing === 'sweep' ? { n: 0, k: 0.36 + 0.02 * swing } : undefined,
         });
         /* cabo da enxada, da vassoura ou da bengala, em pontos soltos do punho até o chão */
         const stick = (x0: number, y0: number, x1: number, y1: number, c: string) => {
@@ -559,8 +529,7 @@ export class VillageScene extends StageScene {
     x.translate(-ox, -oy);
     x.drawImage(villageMap(), 0, 0);
     villageFlow(x, t, oy, v.h);
-    if (this.feast) riverLights(x, t);
-    const things: Prop[] = (this.feast ? FESTIVAL_PROPS : VILLAGE_PROPS).filter((p) => seen(...p.area));
+    const things: Prop[] = VILLAGE_PROPS.filter((p) => seen(...p.area));
     PADDIES.forEach((p, n) => {
       if (!seen(p.x - 10, p.y - 30, p.w + 20, p.h + 40)) return;
       paintCut(x, n, this.cut[n]!);
@@ -578,32 +547,12 @@ export class VillageScene extends StageScene {
     const chip = (t - this.chop.at) / 0.5;
     if (chip < 1) chaff(x, this.chop.x, this.chop.y, chip);
     villageAir(x, t);
-    if (this.feast) {
-      const h = player.body,
-        eyes = this.flock.raging ? this.flock.hens.map((c): Light => [c.x, c.y - 8 - c.z, 26, 0.5]) : [],
-        sparks = this.npcs
-          .filter((n) => n.doing === 'sparkle' && seen(n.body.x - 60, n.body.y - 60, 120, 120))
-          .map((n): [number, number] => [n.body.x + (n.body.facing === 'left' ? -13 : 13), n.body.y - 21]),
-        lights: Light[] = [
-          [h.x, h.y - 18, 58, 0.62],
-          ...sparks.map(([X, Y]): Light => [X, Y, 40, 0.75]),
-          ...eyes,
-        ];
-      /* a noite cobre a tela toda, e o que tem luz própria vem por cima dela */
-      x.restore();
-      night(v, ox, oy, t, lights, calm ? 0 : flashAt(t));
-      x.save();
-      x.translate(-ox, -oy);
-      strings(x, t, seen);
-      sparks.forEach(([X, Y]) => sparkler(x, X, Y, t));
-    }
     this.flock.over(x);
     this.posts.over(x);
     this.npcs.forEach((n) => this.balloon(x, n, t, q));
     x.restore();
-    pixelPetals(x, v.w, v.h, t, this.feast ? 10 : 22);
-    if (this.feast) fireworks(v, t);
-    mood(v, '20,10,24', 0.42, this.feast ? '#ffffff' : '#fff2dc');
+    pixelPetals(x, v.w, v.h, t, 22);
+    mood(v, '20,10,24', 0.42, '#fff2dc');
     showView(v.scale, true);
     const dark = Math.max(
       1 - ss(0.05, 0.5, t),

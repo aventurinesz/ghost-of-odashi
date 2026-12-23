@@ -7,8 +7,8 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> entregue -> noite do festival */
-export type Quest = 'none' | 'go' | 'carry' | 'done' | 'festival';
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> entregue */
+export type Quest = 'none' | 'go' | 'carry' | 'done';
 
 export interface GameState {
   mode: Mode;
@@ -35,8 +35,6 @@ export interface GameState {
   met: string[];
   /** jogo salvo que vai abrir quando a tela de entrada terminar de sumir */
   resume: Save | undefined;
-  /** aviso grande no meio da tela escura, como a passagem dos dias */
-  card: string | undefined;
 }
 
 export const game = createStore<GameState>({
@@ -55,7 +53,6 @@ export const game = createStore<GameState>({
   reaped: 0,
   met: [],
   resume: undefined,
-  card: undefined,
 });
 
 /** quem pede menos movimento no sistema não recebe paralaxe nem a onda de abertura */

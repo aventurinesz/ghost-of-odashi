@@ -1,5 +1,4 @@
 import { HEROES, MOTHER_NAME, WAKE_NARRATION, WAKE_TALK } from '../../art/homeScript';
-import { DAYS_LATER } from '../../art/festivalScript';
 import { MOTHER_TALK } from '../../art/riceScript';
 import { ss } from '../../art/util';
 import type { Speech } from '../../art/villageScript';
@@ -26,10 +25,9 @@ import {
 import { person, sleeper } from '../../pixel/people';
 import { sack } from '../../pixel/rice';
 import { game } from '../../state/game';
-import { autosave } from '../../state/save';
+import { autosave, saveNow } from '../../state/save';
 import { HERO_PACE, HERO_SPEED, Player } from '../Player';
 import { walk } from '../walk';
-import { warm } from '../warm';
 import { blocks, look, steer, touches, walker, type Walker } from '../walker';
 import { StageScene } from './StageScene';
 
@@ -57,11 +55,6 @@ const REACH = 44;
 /** duração do escurecer ao trocar de lugar */
 const FADE = 0.35;
 
-/** PASSAGEM DOS DIAS, em segundos depois da entrega: a tela escurece, o aviso aparece e o festival começa */
-const DUSK = 0.9;
-const CARD = 2;
-const FEAST = 5.4;
-
 /** caminho da mãe, do futon até o fogão */
 const ROUTE: [number, number][] = [
   [STOVE.x, 228],
@@ -87,8 +80,6 @@ export class HomeScene extends StageScene {
   private armed = false;
   /** há quanto tempo a tecla para cima está solta */
   private idle = 0;
-  /** segundos desde a entrega do arroz; -1 antes dela */
-  private days = -1;
   private player!: Player;
   private mother!: Walker;
 
@@ -100,7 +91,7 @@ export class HomeScene extends StageScene {
   init({ back = false, at }: { back?: boolean; at?: { x: number; y: number } } = {}): void {
     this.t = back ? 100 : 0;
     this.after = back ? 99 : -1;
-    this.leaving = this.days = -1;
+    this.leaving = -1;
     this.lines = undefined;
     if (!back)
       this.begin(
@@ -121,14 +112,8 @@ export class HomeScene extends StageScene {
     this.player.hard = (x, y) => SOLID.some((b) => touches(x, y, b.x, b.y, b.w, b.h));
     if (at && touches(at.x, at.y, 0, 0, MAP.w, MAP.h) && !this.player.hard(at.x, at.y))
       this.player.place(at.x, at.y);
-    /* na noite do festival, a mãe está na praça */
-    this.mother =
-      game.get().quest === 'festival' && back
-        ? walker(-500, -500, 'up')
-        : back
-          ? walker(STOVE.x, STOVE.y, 'up')
-          : walker(262, 214, 'left');
-    game.set({ near: undefined, free: back, card: undefined });
+    this.mother = back ? walker(STOVE.x, STOVE.y, 'up') : walker(262, 214, 'left');
+    game.set({ near: undefined, free: back });
     if (!back) game.set({ quest: 'none', reaped: 0, met: [] });
   }
 
@@ -143,23 +128,9 @@ export class HomeScene extends StageScene {
     }
     if (this.after >= STAND) this.player.follow(dt);
     this.entered += dt;
-    if (this.days >= 0) this.passDays(dt);
-    else this.door(dt);
-    if (game.get().free && !this.lines && this.leaving < 0 && this.days < 0)
-      autosave(dt, 'home', this.player.body);
+    this.door(dt);
+    if (game.get().free && !this.lines && this.leaving < 0) autosave(dt, 'home', this.player.body);
     this.draw();
-  }
-
-  private passDays(dt: number): void {
-    const before = this.days;
-    this.days += dt;
-    if (this.days < CARD) return;
-    if (before < CARD) game.set({ card: DAYS_LATER });
-    /* com a tela escura, dá para terminar de desenhar o que faltar do festival */
-    if (!warm(9) || this.days < FEAST) return;
-    game.set({ card: undefined, quest: 'festival' });
-    audio.loop('festival');
-    this.scene.start('village', {});
   }
 
   /** abre um pouco, pisca e abre de vez; pisca de novo quando a criança se senta */
@@ -231,10 +202,6 @@ export class HomeScene extends StageScene {
   private moveHero(dt: number): void {
     const h = this.player.body;
     if (this.after < STAND) return;
-    if (this.days >= 0) {
-      this.player.update(dt, false);
-      return;
-    }
     if (this.after < STAND + RISE) {
       h.facing = 'right';
       return;
@@ -283,11 +250,11 @@ export class HomeScene extends StageScene {
     h.turn = 0;
     if (quest === 'carry')
       this.begin(MOTHER_TALK.entrega, () => {
-        game.set({ quest: 'done', near: undefined, free: false });
-        this.days = 0;
+        game.set({ quest: 'done', near: undefined });
+        saveNow();
         audio.success();
       });
-    else this.begin(MOTHER_TALK.lembrete, () => {});
+    else this.begin(quest === 'done' ? MOTHER_TALK.depois : MOTHER_TALK.lembrete, () => {});
   }
 
   private door(dt: number): void {
@@ -344,14 +311,6 @@ export class HomeScene extends StageScene {
     x.translate(-ox, -oy);
     x.drawImage(houseMap(), 0, 0);
     garden(x, t);
-    if (game.get().quest === 'festival') {
-      /* o jardim visto da porta também anoiteceu */
-      x.save();
-      x.globalCompositeOperation = 'multiply';
-      x.fillStyle = '#4a5490';
-      x.fillRect(176, 18, 96, 64);
-      x.restore();
-    }
     floorLight(x, t);
     embers(x, t);
 
@@ -419,15 +378,13 @@ export class HomeScene extends StageScene {
     steam(x, t);
     airLight(x, t);
     x.restore();
-    /* de noite, a luz que entra é a da lua */
-    mood(v, '8,5,14', 0.55, game.get().quest === 'festival' ? '#7478b4' : '#ffffff');
+    mood(v, '8,5,14', 0.55, '#ffffff');
     eyelids(this.lids(), v.w, v.h, x);
     showView(v.scale, true);
     /* clareia ao voltar da vila e escurece ao sair */
     const dark = Math.max(
       after > 90 && this.entered < 0.5 ? 1 - ss(0.05, 0.5, this.entered) : 0,
       this.leaving >= 0 ? ss(0, FADE, this.leaving) : 0,
-      this.days >= 0 ? ss(DUSK, CARD - 0.1, this.days) : 0,
     );
     if (dark > 0) fade(0x050103, Math.ceil(dark * 8) / 8);
   }

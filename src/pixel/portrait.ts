@@ -174,8 +174,6 @@ const WOMAN =
   'M42.5 48 C42 60 43 68 47 75.5 C51.5 83 60 89.5 65.7 89.5 C71.5 89.5 79 83 82.5 75.5 C86 68 86.2 60 85.8 48 C84.5 32 76 24 64 24 C52 24 44 32 42.5 48Z';
 const MAN =
   'M41 48 C40.5 62 41.5 71 45 78 C48.5 85 57 92 65.5 92 C74 92 81 85 84 78 C87 71 87.5 62 87 48 C85.5 32 76 24 64 24 C52 24 42.5 32 41 48Z';
-const CHILD =
-  'M40 50 C39 62 41 71 46 78 C51 84.5 59 88 65 88 C71.5 88 79.5 84.5 84 78 C88.5 71 89 62 88 50 C86.5 33 77 25 64 25 C51 25 41.5 33 40 50Z';
 
 const LASH = '#1a0f14';
 function eye(x: Ctx, X: number, Y: number, w: number, p: Head, m: Mood, out: -1 | 1): void {
@@ -1242,107 +1240,6 @@ function* farmer(x: Ctx, m: Mood): Generator<void> {
   cord(x, 'M58 93 C62 96 70 96 74 93', 1.2, '#cf5a44', '#741f1e');
 }
 
-function* child(x: Ctx, m: Mood): Generator<void> {
-  const T: Tones = ['#0f1018', '#262a38', '#465068', '#8896b0'];
-  /* coquinho no alto */
-  lock(x, [59, 21, 46, 4, 66, -1, 69, 21], [76, 20, 86, 6, 68, 0, 64, 21], 34, T, 100, 0.4);
-  yield;
-  lock(x, [58, 20, 50, 5, 72, 0, 76, 12], [62, 22, 60, 13, 70, 9, 72, 19], 24, T, 101, 0.42);
-  yield;
-  lock(x, [68, 18, 78, 2, 90, 8, 88, 18], [70, 21, 76, 14, 80, 16, 80, 24], 18, T, 102, 0.42);
-  yield;
-  lock(x, [40, 40, 34, 54, 37, 70, 42, 80], [52, 36, 48, 54, 48, 70, 47, 78], 18, T, 103, 0.35);
-  yield;
-  lock(x, [82, 38, 90, 54, 88, 70, 86, 80], [92, 40, 96, 54, 95, 70, 90, 82], 18, T, 104, 0.35);
-  yield;
-  neck(x, SKIN, -3);
-  yield;
-  robe(x, {
-    wide: -9,
-    cloth: ['#0e2e3c', '#1e5468', '#35809a', '#78bccc'],
-    bands: [
-      ['#f3ead2', '#a99c84'],
-      ['#d3a03e', '#7d5419'],
-    ],
-    print: (q) => {
-      /* fogos de artifício */
-      for (let i = 0; i < 11; i++) {
-        const X = 14 + ((i * 47) % 104),
-          Y = 98 + ((i * 11) % 28);
-        for (let k = 0; k < 10; k++) {
-          const w = (k / 10) * TAU,
-            r = 3.6 + (k % 2) * 1.2;
-          line(
-            q,
-            `M${X + Math.cos(w) * 1.2} ${Y + sin(w) * 1.2}L${X + Math.cos(w) * r} ${Y + sin(w) * r}`,
-            0.6,
-            i % 2 ? '#f6d68a' : '#d8eef0',
-            0.85,
-          );
-        }
-      }
-    },
-  });
-  yield;
-  face(
-    x,
-    {
-      shape: CHILD,
-      skin: SKIN,
-      iris: ['#1c1210', '#5c3820', '#b47a40'],
-      brow: '#20222e',
-      browW: 2.1,
-      arch: 2.2,
-      eyeH: 9.2,
-      eyeW: 13.4,
-      lip: '#cc6c58',
-      lipDark: '#6b2c26',
-      mouth: 11,
-      smile: 1.6,
-      blush: 0.5,
-      nose: 0.6,
-    },
-    m,
-  );
-  yield;
-  /* sardas e um curativo */
-  for (const [X, Y] of [
-    [50, 69.6],
-    [53, 71.4],
-    [47.6, 71.6],
-    [78, 69.8],
-    [81, 71.4],
-    [76, 72],
-  ] as const) {
-    x.fillStyle = '#a05a40';
-    x.globalAlpha = 0.7;
-    x.fillRect(X, Y, 0.9, 0.9);
-  }
-  x.globalAlpha = 1;
-  lock(x, [40, 56, 32, 28, 50, 15, 66, 18], [46, 46, 46, 32, 56, 24, 68, 21], 50, T, 105, 0.45);
-  yield;
-  lock(x, [88, 56, 97, 28, 84, 14, 66, 18], [86, 46, 87, 32, 78, 24, 66, 21], 50, T, 106, 0.45, 0.86);
-  yield;
-  /* franja curtinha e despenteada */
-  lock(x, [60, 20, 46, 26, 41, 40, 40, 58], [68, 22, 54, 32, 49, 42, 43, 53], 20, T, 107, 0.45);
-  yield;
-  lock(x, [62, 20, 54, 30, 52, 38, 47, 50], [70, 22, 64, 34, 60, 42, 49, 50], 20, T, 108, 0.48);
-  yield;
-  lock(x, [64, 20, 62, 32, 62, 40, 57, 51], [76, 22, 73, 34, 70, 42, 59, 50], 20, T, 109, 0.48);
-  yield;
-  lock(x, [70, 20, 74, 32, 73, 42, 69, 51], [82, 24, 85, 34, 80, 42, 71, 50], 20, T, 110, 0.48);
-  yield;
-  lock(x, [76, 22, 84, 32, 84, 42, 82, 52], [86, 28, 92, 38, 90, 46, 84, 51], 16, T, 111, 0.45);
-  yield;
-  for (const c of [
-    [54, 20, 44, 14, 40, 16, 34, 14],
-    [80, 20, 90, 16, 94, 20, 100, 20],
-    [46, 28, 38, 28, 34, 32, 30, 32],
-  ] as Curve[])
-    stroke(x, c, 1.7, T[1]!);
-  cord(x, 'M60 18.6 C65 21.6 73 21 79 17.6', 2.6, '#d8a440', '#7d5419');
-}
-
 const SITTERS: Partial<Record<Who, Sitter>> = {
   odashi: { back: ['#1d2a3c', '#5b7590'], paint: odashi },
   atsu: { back: ['#3a1f2a', '#a06a62'], paint: atsu },
@@ -1350,7 +1247,6 @@ const SITTERS: Partial<Record<Who, Sitter>> = {
   elder: { back: ['#26301f', '#77824e'], paint: elder },
   hostess: { back: ['#1e2a40', '#6c7ea0'], paint: hostess },
   farmer: { back: ['#22362f', '#7d9a5a'], paint: farmer },
-  kid3: { back: ['#191a38', '#b0743e'], paint: child },
 };
 
 /* ---------- da pintura para os pontos ---------- */

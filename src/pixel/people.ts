@@ -17,12 +17,7 @@ export type Who =
   | 'neighbor'
   | 'carpenter'
   | 'weaver'
-  | 'kid'
-  | 'kid2'
-  | 'kid3'
-  | 'kid4'
-  | 'guest'
-  | 'guest2';
+  | 'kid';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 type Side = 'down' | 'up' | 'side';
 
@@ -275,62 +270,6 @@ const LOOKS = {
     ),
   },
 } as Record<Who, Look>;
-
-/* só aparecem no festival: mais crianças e gente de yukata */
-Object.assign(LOOKS, {
-  kid2: {
-    legs: 10,
-    body: 'atsu',
-    colors: dressed(
-      'atsu',
-      ['#8a2c48', '#c04c68', '#e08498'],
-      ['#6a4a1c', '#d0a04a'],
-      ['#6e2440', '#a03c5c', '#c8647e'],
-      { x: '#f0d070' },
-    ),
-  },
-  kid3: {
-    legs: 12,
-    body: 'odashi',
-    colors: dressed(
-      'odashi',
-      ['#1c4a5c', '#2f7288', '#5a9cae'],
-      ['#7a5a1c', '#c89a3c'],
-      ['#26303c', '#3e4c5c', '#5c6c7c'],
-    ),
-  },
-  kid4: {
-    legs: 10,
-    body: 'atsu',
-    colors: dressed(
-      'atsu',
-      ['#3c5a2c', '#648a44', '#92b468'],
-      ['#7c2c24', '#b84c38'],
-      ['#34502a', '#547440', '#7a9a5c'],
-      { k: '#17141c', h: '#2a2630', H: '#45404e', L: '#6c6678', x: '#e05c48' },
-    ),
-  },
-  guest: {
-    legs: 22,
-    body: 'mother',
-    colors: dressed(
-      'mother',
-      ['#28376a', '#40559a', '#7088c8'],
-      ['#8a2c2c', '#c4503c'],
-      ['#28376a', '#40559a', '#7088c8'],
-    ),
-  },
-  guest2: {
-    legs: 20,
-    body: 'odashi',
-    colors: dressed(
-      'odashi',
-      ['#5c5a66', '#8c8a94', '#bcbac0'],
-      ['#24304c', '#40527c'],
-      ['#4c4a56', '#72707c', '#9896a0'],
-    ),
-  },
-} satisfies Partial<Record<Who, Look>>);
 
 export interface Pose {
   facing?: Facing;

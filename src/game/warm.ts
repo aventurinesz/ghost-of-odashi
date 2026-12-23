@@ -1,12 +1,11 @@
 import { ctxOf, mk } from '../art/util';
 import { sakuraTree } from '../pixel/draw';
-import { prepare } from '../pixel/festival';
 import { PROPS, houseMap } from '../pixel/house';
 import { sittings } from '../pixel/portrait';
 import { VILLAGE_PROPS, stepMap } from '../pixel/village';
 
 /*
- * PINTURA ADIANTADA: a casa, a vila e o festival demoram alguns segundos para serem desenhados.
+ * PINTURA ADIANTADA: a casa e a vila demoram alguns segundos para serem desenhados.
  * Isso é feito aos poucos, um pedacinho por quadro, desde a primeira tela, para o jogo não travar.
  */
 function* everything(): Generator<void> {
@@ -26,7 +25,6 @@ function* everything(): Generator<void> {
     p.draw(x, 0);
     yield;
   }
-  yield* prepare();
   yield* sittings();
 }
 

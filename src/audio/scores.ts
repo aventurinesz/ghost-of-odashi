@@ -251,49 +251,6 @@ function homeTurn(K: Instruments, turn: number): void {
   }
 }
 
-/* ---------- noite do festival: tambor, koto e flauta ---------- */
-const DRUM: [number, number, number][] = [
-  [0, 0.34, 52],
-  [0.75, 0.16, 74],
-  [1, 0.26, 52],
-  [1.5, 0.16, 74],
-  [1.75, 0.16, 74],
-];
-const FEAST: Note[][] = [
-  [
-    [0, 74],
-    [0.5, 76],
-    [1, 79],
-    [2, 81],
-    [2.5, 79],
-    [3, 76],
-    [4, 74],
-    [4.5, 71],
-    [5, 74],
-    [6, 76],
-    [7, 69],
-  ],
-  [
-    [0, 81],
-    [0.5, 83],
-    [1, 81],
-    [2, 79],
-    [2.5, 76],
-    [3, 79],
-    [4, 76],
-    [4.5, 74],
-    [5, 71],
-    [6, 69],
-    [7, 74],
-  ],
-];
-function festivalTurn(K: Instruments, turn: number): void {
-  for (let bar = 0; bar < 4; bar++) DRUM.forEach(([a, v, f]) => K.thud(bar * 2 + a, v, f));
-  FEAST[turn % 2]!.forEach(([a, m]) => K.koto(a, m - 12, 0.2));
-  if (turn % 4 > 1)
-    FEAST[turn % 2]!.forEach(([a, m], i, all) => K.flute(a, ((all[i + 1]?.[0] ?? 8) - a) * 0.8, m, 0.03));
-}
-
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -302,10 +259,9 @@ interface Loop {
   intro: (K: Instruments) => void;
   turn: (K: Instruments, turn: number) => void;
 }
-export type LoopName = 'title' | 'dream' | 'home' | 'festival';
+export type LoopName = 'title' | 'dream' | 'home';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
   home: { length: 16, wait: 3, intro: (K) => K.wind([[2, 500]], [[4, 0.008]]), turn: homeTurn },
-  festival: { length: 8, wait: 0.6, intro: () => {}, turn: festivalTurn },
 };

@@ -38,7 +38,7 @@ const ACTS: [Act, string][] = [
 ];
 /** Falas, dica de controles e botões de andar para telas de toque. */
 export function HomeScreen({ director }: { director: Director }) {
-  const { talk, free, near, card, paused } = game.use(),
+  const { talk, free, near, paused } = game.use(),
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
@@ -101,11 +101,6 @@ export function HomeScreen({ director }: { director: Director }) {
 
   return (
     <>
-      {card && (
-        <p className="days" role="status">
-          {card}
-        </p>
-      )}
       <Vitals shown={free && !talk} />
       <Goal shown={playing} />
       {talk && !paused && <Talk key={talk.text} {...talk} onNext={() => director.advance()} />}

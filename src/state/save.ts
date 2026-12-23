@@ -20,10 +20,12 @@ const EVERY = 1;
 export function readSave(): Save | undefined {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Save> | null;
+    /* jogos salvos quando a história ainda tinha um festival depois da entrega */
+    if (s && (s.quest as string) === 'festival') s.quest = 'done';
     if (
       !s ||
       (s.hero !== 'odashi' && s.hero !== 'atsu') ||
-      (s.quest !== 'go' && s.quest !== 'carry' && s.quest !== 'festival') ||
+      (s.quest !== 'go' && s.quest !== 'carry' && s.quest !== 'done') ||
       (s.place !== 'home' && s.place !== 'village') ||
       !Number.isFinite(s.x) ||
       !Number.isFinite(s.y)
@@ -50,7 +52,7 @@ let since = 0;
 /** guarda a história até aqui, no último lugar seguro por onde se passou */
 export function saveNow(): void {
   const { hero, quest, reaped, met } = game.get();
-  if (!last || quest === 'none' || quest === 'done') return;
+  if (!last || quest === 'none') return;
   try {
     localStorage.setItem(KEY, JSON.stringify({ hero, quest, reaped, met, ...last } satisfies Save));
   } catch {

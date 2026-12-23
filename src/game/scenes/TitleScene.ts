@@ -52,7 +52,7 @@ export class TitleScene extends StageScene {
       if (resume && this.leaving >= LEAVE && warm(30)) {
         /* abre o jogo salvo no lugar em que ele parou */
         const { hero, quest, reaped, met, place, x, y } = resume;
-        audio.loop(quest === 'festival' ? 'festival' : 'home');
+        audio.loop('home');
         game.set({ mode: 'home', leaving: false, titleReady: false, resume: undefined });
         game.set({ hero, quest, reaped, met });
         this.scene.start(place, { back: true, at: { x, y } });

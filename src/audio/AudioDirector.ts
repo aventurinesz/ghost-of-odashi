@@ -175,14 +175,6 @@ class AudioDirector {
     [74, 79, 83, 86].forEach((m, i) => track.harp(i * 0.11, m, 0.08));
   }
 
-  /** fogo de artifício estourando ao longe */
-  boom(): void {
-    if (!this.ctx || !this.track) return;
-    this.track.base = this.ctx.currentTime;
-    this.track.thud(0, 0.16, 38);
-    this.track.whoosh(0.06, 0.05);
-  }
-
   film(): void {
     const K = this.swap('film', 0.5);
     if (!K || !this.ctx) return;

@@ -34,10 +34,8 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/pixel/house.ts` | A casa vista de cima, móveis e colisões |
 | `src/art/goals.ts` | Lembrete do que fazer em cada parte da história |
 | `src/state/save.ts` | O jogo salvo, guardado no navegador |
-| `src/game/warm.ts` | Pinta a vila e o festival aos poucos, antes da hora |
-| `src/art/festivalScript.ts` | Noite do festival: aviso dos dias e falas |
-| `src/game/crowd.ts` | Quem está na vila, onde e fazendo o quê, no dia comum e no festival |
-| `src/pixel/festival.ts` | Barracas, tambor, lanternas, noite e fogos |
+| `src/game/warm.ts` | Pinta a casa e a vila aos poucos, antes da hora |
+| `src/game/crowd.ts` | Quem está na vila, onde e fazendo o quê |
 | `src/pixel/rice.ts` | Arroz maduro, pedras, lama e a sacola |
 | `src/pixel/village.ts` | A vila vista de cima, construções e colisões |
 | `src/game/Player.ts` | Movimentos e golpes de quem joga, iguais na casa e na vila |
