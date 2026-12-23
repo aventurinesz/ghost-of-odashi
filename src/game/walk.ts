@@ -4,8 +4,10 @@ export type Way = 'left' | 'right' | 'up' | 'down';
 const held = new Set<Way>();
 
 export type Act = 'dodge' | 'punch' | 'strong' | 'jump' | 'talk';
-/** instante do último pedido de cada ação */
-const asked = new Map<Act, number>();
+/** ponto da janela para onde o mouse apontava */
+export type Spot = { x: number; y: number };
+/** instante do último pedido de cada ação e, se veio do mouse, para onde ele apontava */
+const asked = new Map<Act, { at: number; spot: Spot | undefined }>();
 
 export const walk = {
   press: (way: Way) => void held.add(way),
@@ -20,9 +22,10 @@ export const walk = {
     held.clear();
     asked.clear();
   },
-  ask: (act: Act) => void asked.set(act, performance.now()),
+  ask: (act: Act, spot?: Spot) => void asked.set(act, { at: performance.now(), spot }),
   /** há um pedido recente? Apertar um pouquinho antes da hora também vale */
-  wants: (act: Act): boolean => performance.now() - (asked.get(act) ?? -Infinity) < 180,
+  wants: (act: Act): boolean => performance.now() - (asked.get(act)?.at ?? -Infinity) < 180,
+  spot: (act: Act): Spot | undefined => asked.get(act)?.spot,
   done: (act: Act) => void asked.delete(act),
   /** -1 esquerda, 0 parado, 1 direita */
   get x(): number {

@@ -346,7 +346,8 @@ export interface Pose {
   /** joelhos absorvendo a queda, de 1 a 0 */
   land?: number;
   /** soco: qual da sequência (0, 1, 2) ou qual ataque forte (3 a 6) e o momento dele, de 0 a 1 */
-  punch?: { n: number; k: number } | undefined;
+  /** tilt: inclinação do golpe, em passos de 22,5 graus; de lado, positiva para baixo; de frente ou de costas, para a direita */
+  punch?: { n: number; k: number; tilt?: number } | undefined;
   /** rolamento, de 0 (começo) a 1 (de pé outra vez) */
   roll?: number;
   /** rastro: só a figura, sem sombra */
@@ -417,6 +418,8 @@ interface Frame {
   air: number;
   /** golpe da sequência (0, 1 ou 2), ataque forte (3 soco, 4 chute frontal, 5 chute giratório, 6 martelo) ou nenhum (-1) */
   blow: number;
+  /** inclinação do golpe, como em Pose */
+  tilt: number;
   /** braço do golpe, de 0 (recolhido) a 1 (esticado); no ataque forte, até -1 (puxado para trás) */
   reach: number;
 }
@@ -805,7 +808,8 @@ function build(who: Who, o: Frame): Sprite {
       ? { fwd: (1 - 4 * q) * o.amp, up: 0, late: q > 0.34 ? 1 : 0 }
       : { fwd: -cos((q - 0.5) * TAU) * o.amp, up: sin((q - 0.5) * TAU) * o.amp, late: q < 0.67 ? 1 : 0 };
   };
-  const kicks = o.blow === 4 || o.blow === 5;
+  const kicks = o.blow === 4 || o.blow === 5,
+    slant = o.tilt * STEP;
   let x = ctxOf(c);
   const { E, P, D, limb } = brush(() => x, C);
   x.translate(CX, FOOT);
@@ -864,7 +868,7 @@ function build(who: Who, o: Frame): Sprite {
           fy = e * (legs - 9);
         } else if (kick) {
           /* a perna gira no quadril até apontar para a frente */
-          const a = e * (o.blow === 5 ? 1.95 : 1.62);
+          const a = e * ((o.blow === 5 ? 1.95 : 1.62) - slant * (slant < 0 ? 0.8 : 0.72));
           fx = sin(a) * bone * (1.96 + e * 0.44);
           fy = hip + cos(a) * bone * 1.96 + 2.4;
         }
@@ -883,8 +887,8 @@ function build(who: Who, o: Frame): Sprite {
           o.blow === 5
             ? [-3.5 - e * 13, wy + 1 - e]
             : side === 'down'
-              ? [-3.5, wy + 11]
-              : [-4 - e * 11, wy + 7 - e * 5];
+              ? [-3.5 + o.tilt * 9, wy + 11]
+              : [-4 - e * 11 + o.tilt * (o.tilt > 0 ? 28 : 3), wy + 7 - e * 5];
         fx = -3.5 + (ax + 3.5) * e;
         fy = (ay + 2.4) * e;
         kx = o.blow === 5 ? fx * 0.6 : -4.4 - e * (side === 'up' ? 2 : 0);
@@ -1013,7 +1017,7 @@ function build(who: Who, o: Frame): Sprite {
   const swing = (hits: boolean): [number, number, number, number] => {
     if (o.blow === 6) {
       /* martelo: as duas mãos descrevem um arco, do alto da cabeça até a frente dos joelhos */
-      const a = -0.62 + o.reach * 1.2;
+      const a = -0.62 + o.reach * (1.2 + o.tilt * 0.16);
       return [
         cos(a + 0.25) * 8,
         sh + 2 + sin(a + 0.25) * 8,
@@ -1029,7 +1033,17 @@ function build(who: Who, o: Frame): Sprite {
       hx = up ? 2 + e * 11 : 2.6 + e * (o.blow === 3 ? 15.4 : 13.4),
       hy = up ? sh + 9 - e * 12 : sh + 5.4 - e * 2.6;
     if (e < 0) return [e * 9.5, sh + 7, 2.6 + e * 8, sh + 5.4 - e];
-    return [hx * 0.5 - (1 - e) * 2.4, (sh + 2.4 + hy) / 2 + (1 - e) * 3 + (up ? 2.4 : 0), hx, hy];
+    /* o braço todo gira no ombro até a direção do golpe */
+    const y0 = sh + 2.6,
+      /* o gancho já sobe sozinho */
+      spin = slant * e * (up && slant < 0 ? 0.35 : 1),
+      [ex, ey] = turnBy(
+        spin,
+        hx * 0.5 - (1 - e) * 2.4,
+        (y0 - 0.2 + hy) / 2 + (1 - e) * 3 + (up ? 2.4 : 0) - y0,
+      ),
+      [gx, gy] = turnBy(spin, hx, hy - y0);
+    return [ex, ey + y0, gx, gy + y0];
   };
   /* o braço de trás aparece quando balança ou bate */
   if (side === 'side' && o.blow >= 0) arm(1, sh + 2.6, ...swing(o.blow === 1), false);
@@ -1110,18 +1124,21 @@ function build(who: Who, o: Frame): Sprite {
             sh + 2.4,
             s * (9 - v),
             sh - 6 + v * (side === 'down' ? 14 : 9),
-            s * (1.8 + (side === 'up' ? v * 4 : 0)),
+            s * (1.8 + (side === 'up' ? v * 4 : 0)) + o.tilt * v * 5,
             sh - 16 + v * (low - sh + 16),
             s < 0,
           );
           if (v > 0.8 && side === 'down' && s < 0) {
             /* as duas mãos fechadas uma sobre a outra */
-            E('s', 0, low + 0.8, 3, 2.4);
-            limb('S', -2.4, low + 1.2, 0.5, 2.4, low + 1.2, 0.5);
+            const m = o.tilt * 5;
+            E('s', m, low + 0.8, 3, 2.4);
+            limb('S', m - 2.4, low + 1.2, 0.5, m + 2.4, low + 1.2, 0.5);
           }
           continue;
         }
-        const hits = !kicks && (o.blow === 1 ? s > 0 : s < 0),
+        /* de costas, bate o braço do lado do alvo, para o corpo não o esconder */
+        const right = side === 'up' && o.tilt ? o.tilt > 0 : o.blow === 1,
+          hits = !kicks && s > 0 === right,
           e = hits ? o.reach : 0,
           up = o.blow === 2;
         if (e < 0) {
@@ -1138,16 +1155,17 @@ function build(who: Who, o: Frame): Sprite {
           continue;
         }
         if (side === 'down') {
-          const hy = sh + 5 + e * (up ? 1 : 8);
-          arm(s * 6, sh + 2.4, s * (8.4 - e * 1.6), sh + 6.6 + e * 2, s * (4.6 - e * 1.6), hy, s < 0);
-          if (e > 0.4) E('s', s * (4.6 - e * 1.6), hy + 0.8, 1.7 + e * 1.1, 1.8 + e * 0.9);
+          const hy = sh + 5 + e * (up ? 1 : 8),
+            hx = s * (4.6 - e * 1.6) + o.tilt * e * 8;
+          arm(s * 6, sh + 2.4, s * (8.4 - e * 1.6) + o.tilt * e * 3, sh + 6.6 + e * 2, hx, hy, s < 0);
+          if (e > 0.4) E('s', hx, hy + 0.8, 1.7 + e * 1.1, 1.8 + e * 0.9);
         } else
           arm(
             s * 6,
             sh + 2.4,
-            s * (8.4 + e * 0.6),
+            s * (8.4 + e * 0.6) + o.tilt * e * 2,
             sh + 5 - e * 4,
-            s * (7.4 + e * 1.4),
+            s * (7.4 + e * 1.4) + o.tilt * e * 7,
             sh + 3 - e * (up ? 17 : 13),
             s < 0,
           );
@@ -1491,8 +1509,16 @@ const HITS: Record<number, Record<Side, [number, number]>> = {
   6: { side: [17, 31], down: [0, 38], up: [0, 14] },
 };
 
+/** um passo de inclinação dos golpes */
+const STEP = TAU / 16;
+/** gira um ponto em volta da origem */
+const turnBy = (a: number, X: number, Y: number): [number, number] => [
+  X * cos(a) - Y * sin(a),
+  X * sin(a) + Y * cos(a),
+];
+
 /** luz do ataque forte: pontos juntando no punho e, no golpe, um anel que se abre */
-function force(x: Ctx, side: Side, sh: number, k: number, n: number): void {
+function force(x: Ctx, side: Side, sh: number, k: number, n: number, tilt: number, slant: number): void {
   if (k > 0.08 && k < HEAVY) {
     const [hx, hy] =
       n === 6
@@ -1514,8 +1540,16 @@ function force(x: Ctx, side: Side, sh: number, k: number, n: number): void {
   const u = (k - 0.46) / 0.38,
     open = 1 - (1 - u) ** 3,
     fade = 1 - u,
-    [hx, dy] = (HITS[n] ?? HITS[3]!)[side],
-    hy = sh + dy,
+    [px, py] = (HITS[n] ?? HITS[3]!)[side],
+    /* o soco gira no ombro e o chute, no quadril; o martelo só muda o ponto do chão */
+    axle = n === 4 ? 13 : 3,
+    [tx, ty] = turnBy(slant, side === 'up' && tilt > 0 ? 9 : px, py - axle),
+    [hx, hy] =
+      n === 6
+        ? side === 'side'
+          ? [px, sh + py + tilt * 5]
+          : [px + tilt * 12, sh + py]
+        : [tx, sh + axle + ty],
     [rx, ry] =
       n === 6
         ? [6 + open * 17, 2 + open * 7]
@@ -1528,7 +1562,7 @@ function force(x: Ctx, side: Side, sh: number, k: number, n: number): void {
     /* meia-lua que acompanha a perna */
     const front = side === 'side' ? 0.5 : side === 'down' ? 2.4 : -2.4;
     for (let i = 0; i < 34; i++) {
-      const a = front - (side === 'down' ? -1 : 1) * i * 0.085 * (0.35 + open),
+      const a = front + slant - (side === 'down' ? -1 : 1) * i * 0.085 * (0.35 + open),
         thin = 1 - i / 34;
       R(
         x,
@@ -1544,14 +1578,15 @@ function force(x: Ctx, side: Side, sh: number, k: number, n: number): void {
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * TAU;
     /* de costas, o corpo cobre a parte do anel que fica atrás dele */
-    if (n === 6 && side === 'up' && abs(cos(a) * rx) < 8) continue;
-    R(x, i % 3 ? light : gold, hx + cos(a) * rx, hy + sin(a) * ry, 2, 2);
+    if (n === 6 && side === 'up' && abs(hx + cos(a) * rx) < 8) continue;
+    const [u1, v1] = turnBy(n === 6 ? 0 : slant, cos(a) * rx, sin(a) * ry);
+    R(x, i % 3 ? light : gold, hx + u1, hy + v1, 2, 2);
   }
   if (n === 6) {
     /* lascas que saltam do chão */
     for (let i = 0; i < 9; i++) {
       const s = (i - 4) / 4;
-      if (side === 'up' && abs(s) < 0.4) continue;
+      if (side === 'up' && abs(hx + s * (6 + open * 16)) < 8) continue;
       R(x, gold, hx + s * (6 + open * 16), hy - sin(u * Math.PI) * (7 + (i % 3) * 5), 2, 2);
     }
     return;
@@ -1560,13 +1595,18 @@ function force(x: Ctx, side: Side, sh: number, k: number, n: number): void {
   for (let i = 0; i < 7; i++) {
     const s = (i - 3) / 3,
       far = open * (16 + (i % 3) * 5);
-    if (side === 'side') R(x, gold, hx + far, hy + s * (4 + far * 0.5), 3, 1);
-    else R(x, gold, hx + s * (4 + far * 0.6), hy + (side === 'down' ? far : -far), 1, 3);
+    for (let j = 0; j < 3; j++) {
+      const [a, b] =
+        side === 'side'
+          ? turnBy(slant, far + j, s * (4 + far * 0.5))
+          : turnBy(slant, s * (4 + far * 0.6), side === 'down' ? far + j : -far - j);
+      R(x, gold, hx + a, hy + b, 1, 1);
+    }
   }
 }
 
 function sprite(who: Who, o: Frame): Sprite {
-  const key = `${who}${o.side}${o.f}/${o.amp}${o.shut}${o.low}${o.talk}${o.cook}/${o.air}${o.blow}${o.reach}`;
+  const key = `${who}${o.side}${o.f}/${o.amp}${o.shut}${o.low}${o.talk}${o.cook}/${o.air}${o.blow}${o.reach}/${o.tilt}`;
   let c = cache.get(key);
   if (!c) cache.set(key, (c = build(who, o)));
   return c;
@@ -1588,6 +1628,10 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     } = o,
     facing = punch?.n === 5 ? spun(ahead, punch.k) : ahead,
     side = facing === 'left' || facing === 'right' ? 'side' : facing,
+    /* girando, o corpo ainda não aponta para o alvo */
+    tilt = (facing === ahead && punch?.tilt) || 0,
+    /* o mesmo ângulo, no sentido em que a tela gira */
+    slant = tilt * STEP * (side === 'down' ? -1 : 1),
     beatOf = t + who.length,
     air = z > 0.5 ? (o.falling ? 2 : 1) : 0,
     /* parado e batendo, um pé vai à frente para dar firmeza */
@@ -1617,6 +1661,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
       amp,
       air,
       blow: punch ? punch.n : -1,
+      tilt: hit > 0 ? tilt : 0,
       reach: Math.round(max(heavy ? -1 : 0, hit) * 6) / 6,
       shut: !!o.asleep || beatOf % 3.7 < 0.13,
       low,
@@ -1631,7 +1676,7 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
     push = hit * (kick ? (hit < 0 ? 1 : -1.6) : heavy ? (hit < 0 ? 2.4 : 3.6) : punch?.n === 2 ? 3 : 2),
     rise =
       land * 2.6 +
-      (side === 'down' ? push * 0.7 : side === 'up' ? -push * 0.6 : 0) +
+      (side === 'down' ? push * 0.7 : side === 'up' ? -push * 0.6 : push * 0.6 * sin(slant)) +
       (air ? 0 : going ? (0.8 * cos(ph * 2) - 0.3) * pace : -0.45 - 0.45 * sin(beatOf * 2.1)),
     lean =
       (side === 'side' ? push : 0) +
@@ -1667,37 +1712,43 @@ export function person(x: Ctx, who: Who, X: number, Y: number, o: Pose = {}): vo
         1,
       );
   }
-  if (punch && heavy) force(x, side, -(14 + LOOKS[who].legs), punch.k, punch.n);
+  if (punch && heavy) force(x, side, -(14 + LOOKS[who].legs), punch.k, punch.n, tilt, slant);
   else if (punch && punch.k > 0.18 && punch.k < 0.6) {
     /* risco do golpe no ar */
     const sh = -(14 + LOOKS[who].legs),
       fade = 1 - (punch.k - 0.18) / 0.42,
       c = `rgba(255,244,214,${(0.85 * fade).toFixed(2)})`,
-      far = 20 + (1 - fade) * 5;
+      far = 20 + (1 - fade) * 5,
+      /* ponto do risco, girado no ombro para a direção do golpe */
+      dot = (X: number, Y: number, w = 1, h = 1) => {
+        const [a, b] = turnBy(slant, X, Y - sh - 3);
+        R(x, c, a, sh + 3 + b, w, h);
+      };
     if (punch.n === 2)
       for (let i = 0; i < 12; i++) {
         /* arco do golpe de baixo para cima */
         const b = 0.9 - (i / 11) * 2 * Math.min(1, (1 - fade) * 2 + 0.35),
           r = 17;
-        if (side === 'side') R(x, c, cos(b) * r, sh + 5 + sin(b) * r, i % 4 ? 2 : 1, 2);
-        else R(x, c, sin(b * 1.2) * 13, sh + (side === 'down' ? 12 : -10) - cos(b * 1.2) * 5, 2, 2);
+        if (side === 'side') dot(cos(b) * r, sh + 5 + sin(b) * r, i % 4 ? 2 : 1, 2);
+        else dot(sin(b * 1.2) * 13, sh + (side === 'down' ? 12 : -10) - cos(b * 1.2) * 5, 2, 2);
       }
     else if (side === 'side') {
-      R(x, c, far - 9 * fade, sh + 1, 9 * fade, 1);
-      R(x, c, far - 13 * fade + 3, sh + 4, 13 * fade, 1);
-      R(x, c, far - 8 * fade, sh + 7, 8 * fade, 1);
+      for (const [from, long, Y] of [
+        [far - 9 * fade, 9 * fade, 1],
+        [far - 13 * fade + 3, 13 * fade, 4],
+        [far - 8 * fade, 8 * fade, 7],
+      ] as const)
+        for (let i = 0; i < long; i++) dot(from + i, sh + Y);
     } else {
-      const hx = (punch.n === 1 ? 1 : -1) * (side === 'down' ? 3 : 9),
+      const right = side === 'up' && tilt ? tilt > 0 : punch.n === 1,
+        hx = (right ? 1 : -1) * (side === 'down' ? 3 : 9),
         hy = side === 'down' ? sh + 19 : sh - 22;
       for (const a of [-5, 0, 5])
-        R(
-          x,
-          c,
-          hx + a,
-          hy + (side === 'down' ? 1 : -1) * (1 - fade) * 4 + (a ? 0 : side === 'down' ? 2 : -2),
-          1,
-          5 * fade,
-        );
+        for (let i = 0; i < 5 * fade; i++)
+          dot(
+            hx + a,
+            hy + i + (side === 'down' ? 1 : -1) * (1 - fade) * 4 + (a ? 0 : side === 'down' ? 2 : -2),
+          );
     }
   }
   x.restore();
@@ -1715,6 +1766,7 @@ export function sleeper(x: Ctx, who: Who, X: number, Y: number, asleep: boolean)
       cook: -1,
       air: 0,
       blow: -1,
+      tilt: 0,
       reach: 0,
     }).top,
     face = FOOT - 26;

@@ -1,9 +1,10 @@
+import { H, W } from '../art/surface';
 import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
 import { R, type View } from '../pixel/draw';
 import { HEAVY, person, type Facing } from '../pixel/people';
 import { game } from '../state/game';
-import { walk } from './walk';
+import { walk, type Act } from './walk';
 import { look, steer, walker, type IsFree, type Walker } from './walker';
 
 /** velocidade, em pontos por segundo, e pontos andados a cada quadro da animação */
@@ -33,6 +34,17 @@ const STRONG_STEP = [260, 230, 200, 170];
 const SHAKE = [3, 2.5, 2.5, 5];
 /** instante em que o golpe dispara, em segundos */
 const strongAt = (n: number) => PUNCH_TIME[n]! * HEAVY;
+
+/**
+ * DIREÇÃO DO GOLPE: qualquer ângulo. O desenho usa dezesseis: o lado para onde o corpo olha e quanto o
+ * braço ou a perna se inclina a partir dele, em passos de 22,5 graus.
+ */
+function pose(dx: number, dy: number): { facing: Facing; tilt: number } {
+  const i = (Math.round((Math.atan2(dy, dx) / Math.PI) * 8) + 16) % 16;
+  if (i <= 2 || i >= 14) return { facing: 'right', tilt: i > 8 ? i - 16 : i };
+  if (i >= 6 && i <= 10) return { facing: 'left', tilt: 8 - i };
+  return i < 8 ? { facing: 'down', tilt: 4 - i } : { facing: 'up', tilt: i - 12 };
+}
 
 interface Dodge {
   /** segundos desde o começo */
@@ -64,7 +76,9 @@ export class Player {
   /** segundos desde a última aterrissagem */
   private landed = 9;
   /** golpe atual ou o último dado, com o tempo desde o começo */
-  private blow = { n: 2, t: 9 };
+  private blow = { n: 2, t: 9, dx: 0, dy: 1, tilt: 0 };
+  /** o que a tela mostra, para saber para onde o mouse aponta */
+  private shown = { ox: 0, oy: 0, scale: 1 };
   /** o que é duro o bastante para um golpe bater e soltar lascas */
   hard: IsFree = () => false;
   /** último golpe que acertou algo duro */
@@ -174,10 +188,10 @@ export class Player {
       snap = (c: number, a: number) => q(a) - q(a - c),
       /* tremor curto no impacto do ataque forte */
       quake = since > 0 && since < 0.22 ? SHAKE[this.blow.n - STRONG]! * (1 - since / 0.22) : 0;
-    return {
-      ox: axis(snap(this.cam.x, h.x) + quake * Math.sin(since * 95), v.w, map.w),
-      oy: axis(snap(this.cam.y, h.y) + quake * 0.6 * Math.cos(since * 80), v.h, map.h),
-    };
+    const ox = axis(snap(this.cam.x, h.x) + quake * Math.sin(since * 95), v.w, map.w),
+      oy = axis(snap(this.cam.y, h.y) + quake * 0.6 * Math.cos(since * 80), v.h, map.h);
+    this.shown = { ox, oy, scale: v.scale };
+    return { ox, oy };
   }
 
   private get hitting(): boolean {
@@ -194,6 +208,22 @@ export class Player {
     return [Number(f === 'right') - Number(f === 'left'), Number(f === 'down') - Number(f === 'up')];
   }
 
+  /** para onde o golpe vai: o ponteiro do mouse, as teclas de andar ou, parado, para onde se olha */
+  private aim(act: Act): [number, number] {
+    const spot = walk.spot(act),
+      { ox, oy, scale } = this.shown;
+    let { x: dx, y: dy } = walk;
+    if (spot) {
+      /* mede a partir do meio do corpo */
+      const a = (spot.x / window.innerWidth) * (W / scale) + ox - this.body.x,
+        b = (spot.y / window.innerHeight) * (H / scale) + oy - (this.body.y - 18);
+      if (Math.hypot(a, b) > 6) [dx, dy] = [a, b];
+    }
+    if (!dx && !dy) return this.ahead();
+    const n = Math.hypot(dx, dy);
+    return [dx / n, dy / n];
+  }
+
   /** som de cada passo: são dois por passada */
   private treading(): void {
     const { body: h } = this,
@@ -204,11 +234,16 @@ export class Player {
 
   /** o golpe chegou ao fim do braço: acertou algo? */
   private strike(strong: boolean): void {
-    const [dx, dy] = this.ahead(),
+    const { dx, dy } = this.blow,
       { x, y } = this.body,
       far = [12, 20, strong ? 28 : 22].find((d) => this.hard(x + dx * d, y + dy * d * 0.8));
     if (far === undefined) return;
-    this.knock = { x: x + dx * (far + 4), y: y - (dy < 0 ? 26 : dy > 0 ? 8 : 20), at: this.t, strong };
+    this.knock = {
+      x: x + dx * (far + 4),
+      y: y - lerp(20, dy < 0 ? 26 : 8, Math.abs(dy)),
+      at: this.t,
+      strong,
+    };
     audio.knock(strong);
   }
 
@@ -243,7 +278,7 @@ export class Player {
     b.t += dt;
     if (b.n >= STRONG && before < strongAt(b.n) && b.t >= strongAt(b.n)) {
       /* o golpe dispara e leva o corpo junto */
-      const [dx, dy] = this.ahead();
+      const { dx, dy } = b;
       h.vx += dx * STRONG_STEP[b.n - STRONG]!;
       h.vy += dy * STRONG_STEP[b.n - STRONG]!;
       audio.strong(b.n - STRONG);
@@ -254,15 +289,16 @@ export class Player {
     /* o ataque forte precisa dos pés no chão */
     const strong = walk.wants('strong') && this.air < 0;
     if (this.hitting || (!strong && !walk.wants('punch'))) return;
+    const [dx, dy] = this.aim(strong ? 'strong' : 'punch'),
+      { facing, tilt } = pose(dx, dy);
     walk.done('punch');
     if (strong) walk.done('strong');
     /* emendando os golpes: esquerda, direita e o último de baixo para cima */
     const n = strong ? this.drawStrong() : b.n < 2 && b.t < PUNCH_TIME[b.n]! + PUNCH_CHAIN ? b.n + 1 : 0;
-    this.blow = { n, t: 0 };
-    const { x, y } = walk;
-    if (x || y) h.facing = x ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
+    this.blow = { n, t: 0, dx, dy, tilt };
+    h.facing = facing;
+    h.turn = 0;
     if (strong) return;
-    const [dx, dy] = this.ahead();
     h.vx += dx * PUNCH_STEP[n]!;
     h.vy += dy * PUNCH_STEP[n]!;
     audio.punch(n);
@@ -340,10 +376,10 @@ export class Player {
       }
     const u = this.air / JUMP_TIME,
       z = this.air >= 0 ? 4 * JUMP_HIGH * u * (1 - u) : 0,
-      { n, t: spent } = this.blow;
+      { n, t: spent, tilt } = this.blow;
     /* poeira que o ataque forte levanta atrás dos pés */
     if (since > 0 && since < 0.45) {
-      const [dx, dy] = this.ahead(),
+      const { dx, dy } = this.blow,
         k = since / 0.45,
         far = 1 - (1 - k) ** 2;
       for (let i = 0; i < 10; i++) {
@@ -352,8 +388,8 @@ export class Player {
         R(
           x,
           `rgba(255,240,214,${(0.55 * (1 - k)).toFixed(2)})`,
-          h.x - dx * back + (dy ? side * (4 + far * 3) : 0),
-          h.y - 2 - dy * back * 0.6 + (dx ? side * 2 : 0) - k * (3 + (i % 4) * 2),
+          h.x - dx * back - dy * side * (4 + far * 3),
+          h.y - 2 - dy * back * 0.6 + dx * side * 2 - k * (3 + (i % 4) * 2),
           2 + (i % 2),
           2 + (i % 2),
         );
@@ -382,7 +418,7 @@ export class Player {
       z,
       falling: u > 0.5,
       land: Math.max(0, 1 - this.landed / 0.14),
-      punch: this.hitting ? { n, k: spent / PUNCH_TIME[n]! } : undefined,
+      punch: this.hitting ? { n, k: spent / PUNCH_TIME[n]!, tilt } : undefined,
     });
     /* lascas de onde o golpe acertou */
     const { knock } = this,

@@ -62,13 +62,14 @@ export function HomeScreen({ director }: { director: Director }) {
       const way = KEYS[e.key.toLowerCase()];
       if (way) walk.release(way);
     };
-    /* mouse, fora dos botões da tela: esquerdo dá um soco, direito dá o ataque forte */
+    /* mouse, fora dos botões da tela: esquerdo dá um soco, direito dá o ataque forte, na direção do ponteiro */
     let touch = false;
     const pointer = (e: PointerEvent) => void (touch = e.pointerType !== 'mouse');
     const click = (e: MouseEvent) => {
       if (touch || (e.target as Element).closest('button')) return;
-      if (e.button === 0) walk.ask('punch');
-      if (e.button === 2) walk.ask('strong');
+      const spot = { x: e.clientX, y: e.clientY };
+      if (e.button === 0) walk.ask('punch', spot);
+      if (e.button === 2) walk.ask('strong', spot);
     };
     /* sem o menu do navegador, que apareceria por cima do jogo */
     const menu = (e: MouseEvent) => e.preventDefault();
