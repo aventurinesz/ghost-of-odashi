@@ -378,6 +378,7 @@ export class CityScene extends HighScene {
       /* o jogo foi fechado no meio da última conversa: ela recomeça */
       if (this.met(FALLEN)) return yield* this.legacy(boss);
       audio.mood('siege');
+      this.watch(boss);
       yield* wait(1.9);
       yield* this.voices.say(this.met('overlord-met') ? CITY_TALK.chefeVolta : CITY_TALK.chefeSurge);
       this.meet('overlord-met');

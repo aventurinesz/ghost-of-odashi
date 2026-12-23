@@ -16,9 +16,9 @@ export const CITY_FOLK = {
 export type CityId = keyof typeof CITY_FOLK;
 
 /** O CHEFE do bairro queimado, e o que o poder dele faz */
-export const OVERLORD_NAME = 'Yurai-chefe';
+export const OVERLORD_NAME = 'Kurogane';
 export const EMBER_WON = 'O seu braço ficou mais forte! Golpes de luz: +25% de dano';
-export const EMBER_TEXT = 'Fogo do Yurai-chefe: golpes de luz com +25% de dano';
+export const EMBER_TEXT = 'Fogo de Kurogane: golpes de luz com +25% de dano';
 
 export const CITY_NAME = 'Cidade do Grande Shogunato';
 
@@ -48,8 +48,8 @@ export const CITY_TASKS: Record<
     coins: 90,
   },
   giant: {
-    name: 'O Yurai-chefe',
-    todo: 'Derrote o Yurai-chefe no bairro queimado, a sudeste',
+    name: 'Kurogane, o General das Cinzas',
+    todo: 'Derrote Kurogane no bairro queimado, a sudeste',
     back: 'Volte ao comandante, no quartel',
     total: 1,
     xp: 200,
@@ -137,8 +137,11 @@ export const CITY_TALK = {
   ],
   giant: [
     { quem: 'captain', fala: 'No bairro queimado, a sudeste, mora o que começou o incêndio.' },
-    { quem: 'captain', fala: 'Usa armadura e espada, e os outros obedecem a ele. Perdi bons soldados ali.' },
-    { quem: 'heroi', fala: 'O chefe dos Yurais... Foi um deles que levou o meu braço.' },
+    {
+      quem: 'captain',
+      fala: 'Kurogane, o General das Cinzas. Os outros Yurais obedecem a ele. Perdi bons soldados ali.',
+    },
+    { quem: 'heroi', fala: 'Um general dos Yurais... Foi um deles que levou o meu braço.' },
     { quem: 'captain', fala: '...Ninguém vai pensar menos de você se disser não.' },
     { quem: 'heroi', fala: 'Naquela noite eu não consegui. Agora eu consigo.' },
   ],
@@ -261,12 +264,12 @@ export const CITY_TALK = {
 
   /** quando os Yurais surgem, e quando acabam */
   surgem: [{ quem: 'heroi', fala: 'O chão está tremendo... Yurais!' }],
-  /** o Yurai-chefe: ao surgir, e nas outras vezes em que se volta a enfrentá-lo */
+  /** Kurogane, o chefe dos Yurais: ao surgir, e nas outras vezes em que se volta a enfrentá-lo */
   chefeSurge: [
     { quem: 'chefe', fala: 'Luz azul... Então é você que anda apagando os meus.' },
     { quem: 'heroi', fala: 'Você... fala?' },
-    { quem: 'chefe', fala: 'Os pequenos só têm fome. Eu penso. E me lembro de todos que enfrentei.' },
-    { quem: 'heroi', fala: 'Então vai se lembrar de mim. Desta vez, eu não vou cair.' },
+    { quem: 'chefe', fala: 'Os pequenos só têm fome. Eu penso. E tenho um nome: Kurogane.' },
+    { quem: 'heroi', fala: 'Então guarde o meu rosto, Kurogane. Desta vez, eu não vou cair.' },
   ],
   chefeVolta: [{ quem: 'chefe', fala: 'De pé outra vez? Que bom. Eu detesto lutas curtas.' }],
   /** quando a armadura se parte, e já em chamas */
