@@ -1,10 +1,11 @@
 import { fade } from '../../art/frame';
 import { TASK_DONE, TASKS } from '../../art/smithScript';
-import type { Ctx } from '../../art/util';
+import { cl, type Ctx } from '../../art/util';
 import type { Port } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import type { LoopName } from '../../audio/scores';
 import { mood, openView, pixelPetals, showView, type View } from '../../pixel/draw';
+import { haze, shafts, skyShade } from '../../pixel/land';
 import { fog, kitten, lostHammer, snowfall } from '../../pixel/highland';
 import type { Box, Prop } from '../../pixel/house';
 import { night, type Light } from '../../pixel/night';
@@ -418,6 +419,7 @@ export abstract class HighScene extends StageScene {
     ];
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
+    skyShade(v, t, ox, oy, 1 - look.gloom);
     night(v, ox, oy, t, look.gloom, [[h.x, h.y - 18, 70, 0.4], ...this.warp.lights()], look.lights);
     x.save();
     x.translate(-ox, -oy);
@@ -425,6 +427,8 @@ export abstract class HighScene extends StageScene {
     this.warp.air(x, h, t);
     player.shine(x);
     x.restore();
+    haze(v, t, ox, oy, (look.snow ? 0.17 : 0.03) + look.gloom * 0.07);
+    if (!look.snow) shafts(v, t, ox, 0.15 * cl(1 - look.gloom * 2));
     if (look.snow) snowfall(x, v.w, v.h, t, ox, oy, look.snow);
     if (look.petals) pixelPetals(x, v.w, v.h, t, look.petals);
     this.close(v, look.gloom);

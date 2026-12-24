@@ -19,6 +19,7 @@ import {
   wood,
   type Tones,
 } from './draw';
+import { vapor } from './land';
 
 /** A CASA vista de cima, em pontos: quarto à esquerda, cozinha à direita. */
 export const MAP = { w: 864, h: 416 };
@@ -883,9 +884,7 @@ export function steam(x: Ctx, t: number): void {
         r = floor((3 + u * 9) * k) + 1,
         px = floor(X + sin(u * 5 + i * 1.7 + t * 0.5) * 7 * k),
         py = floor(Y - u * 58 * k);
-      x.fillStyle = `rgba(255,248,240,${(0.34 * sin(u * 3.14)).toFixed(2)})`;
-      x.fillRect(px - r, py - (r >> 1), r * 2, r);
-      x.fillRect(px - (r >> 1), py - r, r, r * 2);
+      vapor(x, px, py, r, 0.36 * sin(u * 3.14), i, '255,248,240');
     }
   /* fagulhas do fogão */
   for (const X of FIRES)

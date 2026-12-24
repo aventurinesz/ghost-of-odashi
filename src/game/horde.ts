@@ -1,7 +1,8 @@
 import { cl, hash, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
 import { SIZE, beast, eyes, rift } from '../pixel/beasts';
-import { R } from '../pixel/draw';
+import { BLOOD, SMOKE, cracks, puff, rgba, rocks, sparks, swoosh, type Paint } from '../pixel/brush';
+import { R, glow } from '../pixel/draw';
 import type { Prop } from '../pixel/house';
 import type { Light } from '../pixel/night';
 import { digits } from '../pixel/training';
@@ -24,6 +25,8 @@ const KINDS: Record<
 /** tempos, em segundos: sair do chão, bater, descansar entre dois golpes e se desfazer */
 const RISE = 0.9;
 const CLAW = 0.3;
+/** a cor dos talhos: vermelho fundo, quase sem branco */
+const GORE: Paint = ['255,120,84', '206,30,28', '92,6,18'];
 const REST = 1.1;
 const MELT = 0.6;
 /** quantas podem armar o golpe ao mesmo tempo */
@@ -176,7 +179,7 @@ export class Horde {
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v * 0.7 - 30,
         t: Math.random() * 0.2,
-        c: ['#ff7a3c', '#cc3428', '#7a1418', '#ffd070'][i % 4]!,
+        c: ['255,122,60', '204,52,40', '122,20,24', '255,208,112'][i % 4]!,
       });
     }
   }
@@ -304,6 +307,7 @@ export class Horde {
     for (const f of this.foes)
       if (f.state === 'rise') {
         const u = f.t / RISE;
+        cracks(x, f.x, f.y, 34 * SIZE[f.kind], cl(u * 3), cl((1 - u) * 5), 1 - u * 0.5, BLOOD, 9);
         rift(x, f.x, f.y, SIZE[f.kind], Math.min(1, u * 4) * cl((1 - u) * 5), this.t);
       }
   }
@@ -331,29 +335,37 @@ export class Horde {
           out: f.state === 'rise' ? cl((f.t - 0.15) / (RISE * 0.7)) : 1,
           melt: f.state === 'melt' ? f.t / MELT : 0,
         });
-        if (f.state === 'claw' && f.t < 0.2) this.slash(x, f);
+        if (f.state === 'claw') this.slash(x, f);
       },
     }));
   }
 
-  /** três riscos no ar, no caminho das garras */
+  /** as garras rasgam o ar: três talhos vermelhos, um atrás do outro */
   private slash(x: Ctx, f: Foe): void {
     const k = SIZE[f.kind],
-      u = f.t / 0.2;
-    for (let n = 0; n < 3; n++)
-      for (let i = 0; i < 16; i++) {
-        const a = -1.5 + (i / 16) * 2.3 * Math.min(1, u * 1.8),
-          r = (19 + n * 3.4) * k;
-        if (i / 16 < u - 0.35) continue;
-        R(
-          x,
-          n === 1 ? '#fff0d8' : '#ff8a5c',
-          f.x + f.s * (4 * k + Math.cos(a) * r),
-          f.y - 19 * k + Math.sin(a) * r,
-          2,
-          n === 1 ? 2 : 1,
-        );
-      }
+      u = f.t / CLAW;
+    for (let n = 0; n < 3; n++) {
+      const go = cl((u - n * 0.06) / 0.3),
+        r = (17 + n * 6.5) * k;
+      if (!go) continue;
+      swoosh(
+        x,
+        (q, v) => {
+          const a = -1.7 + 2.6 * go * q;
+          return [f.x + f.s * (6 * k + Math.cos(a) * (r - v)), f.y - 18 * k + Math.sin(a) * (r - v)];
+        },
+        {
+          paint: GORE,
+          long: 2.6 * r,
+          wide: 6 * k,
+          age: cl((u - 0.3) / 0.7),
+          seed: n + 3,
+          lead: 0.5,
+          ink: 0.95,
+        },
+      );
+    }
+    sparks(x, f.x + f.s * 22 * k, f.y - 14 * k, f.s > 0 ? 0.6 : 2.5, 1.4, 7, 30, u, BLOOD, 12, 4);
   }
 
   lights(): Light[] {
@@ -362,11 +374,54 @@ export class Horde {
       .map((f) => [f.x, f.y - 16 * SIZE[f.kind], 34 * SIZE[f.kind], 0.55]);
   }
 
+  /** o que se vê antes e depois de cada uma: sair do chão, armar o golpe e virar cinza */
+  private omen(x: Ctx, f: Foe): void {
+    const k = SIZE[f.kind];
+    if (f.state === 'rise') {
+      const u = f.t / RISE;
+      rocks(x, f.x, f.y, u * 1.2, 7, 60 * k, 34 * k);
+      for (let i = 0; i < 6; i++) {
+        const v = cl(u * 1.4 - i * 0.07);
+        puff(x, f.x + (hash(i, 2) - 0.5) * 40 * k, f.y - v * 30, 2 + v * 7, 0.55 * v * (1 - u), SMOKE);
+      }
+    } else if (f.state === 'wind') {
+      /* as garras se acendem: é a hora de esquivar */
+      const u = cl(f.t / KINDS[f.kind].wind),
+        X = f.x - f.s * 9 * k,
+        Y = f.y - f.z - 34 * k;
+      glow(x, X, Y, (9 + 13 * u) * k, '255,54,26', 0.3 + 0.65 * u);
+      for (let i = 0; i < 7; i++) {
+        const v = (u * 2.2 + i / 7) % 1,
+          a = i * 2.4,
+          r = 24 * k * (1 - v);
+        for (let j = 0; j < 4; j++)
+          R(x, rgba(BLOOD[j < 2 ? 0 : 1], v), X + Math.cos(a) * (r + j), Y + Math.sin(a) * (r + j), 1, 1);
+      }
+    } else if (f.state === 'melt') {
+      const u = f.t / MELT;
+      for (let i = 0; i < 9; i++)
+        puff(
+          x,
+          f.x + (hash(i, 5) - 0.5) * 30 * k + u * 8,
+          f.y - 6 - hash(i, 6) * 34 * k - u * 24,
+          2 + u * 6,
+          0.6 * (1 - u) * cl(u * 5),
+          SMOKE,
+        );
+    }
+  }
+
   /** olhos, brasas e números, por cima da noite */
   over(x: Ctx): void {
     for (const f of this.foes)
       if (f.state === 'hunt') eyes(x, f.kind, f.x, f.y - f.z, f.s, this.t + hash(f.hp, 1));
-    for (const b of this.bits) R(x, b.c, b.x, b.y, b.t < 0.4 ? 2 : 1, b.t < 0.4 ? 2 : 1);
+    for (const f of this.foes) this.omen(x, f);
+    /* brasas: riscos curtos na direção em que voam */
+    for (const b of this.bits)
+      for (let i = 0; i < 5; i++) {
+        const s = b.t < 0.35 && i < 2 ? 2 : 1;
+        R(x, rgba(b.c, (0.8 - b.t) * 3 * (1 - i / 5)), b.x - b.vx * i * 0.012, b.y - b.vy * i * 0.012, s, s);
+      }
     for (const h of this.tags) {
       const up = 1 - (1 - Math.min(1, h.t / 0.35)) ** 3;
       x.globalAlpha = Math.min(1, (0.9 - h.t) * 4);

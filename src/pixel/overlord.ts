@@ -1,6 +1,20 @@
-import { TAU, abs, cl, cos, ctxOf, floor, hash, lerp, max, sheet, sin, type Ctx } from '../art/util';
+import { TAU, abs, cl, cos, ctxOf, floor, hash, lerp, max, min, sheet, sin, type Ctx } from '../art/util';
 import { copy } from './beasts';
 import { R, glow, shadow } from './draw';
+import {
+  BLOOD,
+  SMOKE,
+  SOUL,
+  bolt,
+  cracks,
+  crescent,
+  dustRing,
+  enso,
+  rocks,
+  sparks,
+  swoosh,
+  type Paint,
+} from './brush';
 import { brush, crisp } from './people';
 
 /*
@@ -713,79 +727,80 @@ export function overlordAir(x: Ctx, X: number, Y: number, o: Stance, t: number):
   x.globalAlpha = 1;
 }
 
-/** o caminho da lâmina no ar; u de 0 a 1; up: de baixo para cima */
+const EMBER: Paint = ['255,243,204', '255,140,54', '178,38,20'];
+
+/** o caminho da lâmina no ar; u de 0 a 1; up: de baixo para cima; wild: em chamas */
 export function arc(x: Ctx, X: number, Y: number, s: number, u: number, up: boolean, wild: boolean): void {
   if (u >= 1) return;
-  const from = up ? 1.15 : -2.2,
-    to = up ? -1.3 : 0.5;
-  for (let n = 0; n < 16; n++) {
-    const r = 42 + n * 2.6;
-    for (let i = 0; i < 70; i++) {
-      const k = i / 69;
-      if (k > u * 1.7 || k < u * 1.7 - 0.8) continue;
-      const a = lerp(from, to, k),
-        light = 1 - (u * 1.7 - k) / 0.8;
-      if (hash(i, n) > light * 1.5) continue;
-      x.globalAlpha = cl(light) * (1 - u * 0.5);
-      R(
-        x,
-        n > 12 ? '#fff3cc' : n > 6 ? (wild ? '#ffc45c' : '#ffd9b0') : wild ? '#ff7a34' : '#d2452c',
-        X + s * (14 + cos(a) * r),
-        Y - 58 + sin(a) * r * 0.92,
-        3,
-        2,
-      );
-    }
-  }
-  x.globalAlpha = 1;
+  const from = up ? 1.25 : -2.3,
+    to = up ? -1.4 : 0.6,
+    go = min(1, u * 2.3),
+    age = cl((u - 0.38) / 0.62),
+    paint = wild ? EMBER : BLOOD;
+  for (const [r, wide, seed] of [
+    [88, 34, 3],
+    [96, 6, 11],
+  ] as const)
+    swoosh(
+      x,
+      (q, v) => {
+        const a = from + (to - from) * go * q;
+        return [X + s * (14 + cos(a) * (r - v)), Y - 58 + sin(a) * (r - v) * 0.92];
+      },
+      { paint, long: abs(to - from) * go * r, wide, age, seed, lead: 0.7, ink: 0.95 },
+    );
+  const a = from + (to - from) * go,
+    turn = a + (up ? -1.3 : 1.3);
+  sparks(
+    x,
+    X + s * (14 + cos(a) * 84),
+    Y - 58 + sin(a) * 78,
+    s > 0 ? turn : Math.PI - turn,
+    1.3,
+    wild ? 20 : 12,
+    64,
+    u,
+    paint,
+    wild ? -14 : 18,
+    7,
+  );
 }
 
-/** onde o salto vai cair: um círculo que se fecha; u de 0 a 1 */
+/** onde o salto vai cair: um círculo de tinta vermelha, e outro que se fecha nele; u de 0 a 1 */
 export function target(x: Ctx, X: number, Y: number, r: number, u: number, t: number): void {
   x.save();
   x.translate(X, Y);
   x.scale(1, 0.68);
-  glow(x, 0, 0, r, '255,60,30', 0.2 + 0.4 * u);
+  glow(x, 0, 0, r, '255,40,20', 0.2 + 0.5 * u);
   x.restore();
-  for (const [far, n] of [
-    [r, 60],
-    [r * (1 - u) + 4, 34],
-  ] as const)
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + t * 0.8;
-      R(x, i % 5 ? '#ff5a34' : '#ffe08a', X + cos(a) * far, Y + sin(a) * far * 0.68, 2, 2);
-    }
+  enso(x, X, Y, r, 1, BLOOD, 0.75 + 0.25 * sin(t * 16), 5, 0.68);
+  enso(x, X, Y, r * (1 - u) + 5, 1, EMBER, 0.4 + 0.6 * u, 8, 0.68);
+  cracks(x, X, Y, r * 0.7, u, 0.4 + 0.6 * u, u, EMBER, 9);
 }
-/** a onda de quando ele cai */
+/** a onda de quando ele cai: a terra racha, e pedra e poeira correm para fora */
 export function shock(x: Ctx, X: number, Y: number, r: number, u: number): void {
   if (u >= 1) return;
   const open = 1 - (1 - u) ** 3;
-  for (const [k, c, n] of [
-    [1.15, '#ff7a34', 90],
-    [0.95, '#ffe0a0', 74],
-    [0.7, '#7c3a2c', 50],
-  ] as const)
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU;
-      x.globalAlpha = 1 - u;
-      R(x, c, X + cos(a) * r * k * open, Y + sin(a) * r * k * open * 0.68 - hash(i, n) * 12 * (1 - u), 3, 3);
-    }
-  x.globalAlpha = 1;
+  cracks(x, X, Y, r * 1.1, open, (1 - u) ** 0.5, 1 - u, EMBER, 13);
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.57 + 0.5;
+    crescent(x, X, Y, r * (0.4 + 0.75 * open), a, a + 1.35, 0.68, {
+      paint: EMBER,
+      wide: 17 * (1 - u) + 3,
+      age: u,
+      seed: i + 2,
+      lead: 0,
+      ink: 0.9,
+    });
+  }
+  dustRing(x, X, Y, r * 1.15, u, 18);
+  dustRing(x, X, Y, r * 0.7, u, 10, SMOKE);
+  rocks(x, X, Y, u, 14, r * 2, 54);
 }
 /** o aviso do fogo que vai sair do chão: rachaduras que se acendem */
 export function crack(x: Ctx, X: number, Y: number, u: number): void {
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * TAU + X;
-    for (let r = 1; r < 15 * cl(u * 1.6); r += 2)
-      R(
-        x,
-        abs(r - u * 15) < 4 ? '#ffd070' : '#d2452c',
-        X + cos(a + sin(r) * 0.2) * r,
-        Y + sin(a) * r * 0.5,
-        2,
-        1,
-      );
-  }
+  cracks(x, X, Y, 24, cl(u * 1.6), 0.6 + 0.4 * u, 0.25 + u, EMBER, 8);
+  glow(x, X, Y, 12 + 14 * u, '255,90,30', 0.55 * u);
 }
 
 /** o poder dele corre para o braço de luz: sai vermelho e chega azul; k: força */
@@ -799,21 +814,26 @@ export function bequest(
   if (k <= 0) return;
   glow(x, from.x, from.y, 46, '255,120,50', 0.6 * k);
   glow(x, to.x, to.y, 52, '90,180,255', 0.6 * k);
-  for (let n = 0; n < 7; n++)
-    for (let i = 0; i < 34; i++) {
-      const u = (i / 34 + t * 0.55 + n * 0.17) % 1,
-        wide = sin(u * Math.PI);
-      x.globalAlpha = k * wide ** 0.5;
-      R(
-        x,
-        i % 6 === 0 ? '#ffffff' : u < 0.4 ? '#ff7a34' : u < 0.58 ? '#ffd9f0' : n % 2 ? '#4aa8ff' : '#a8e4ff',
-        lerp(from.x, to.x, u) + cos(u * 11 + t * 4 + n) * 5 * wide,
-        lerp(from.y, to.y, u) - wide * (8 + n * 6) + sin(u * 10 + t * 5 + n * 1.7) * 5,
-        i % 3 ? 2 : 3,
-        i % 3 ? 2 : 3,
-      );
-    }
-  x.globalAlpha = 1;
+  const long = Math.hypot(to.x - from.x, to.y - from.y),
+    beat = floor(t * 12);
+  for (let n = 0; n < 6; n++) {
+    /* cada fio de energia faz a sua curva, e muda de cor no meio do caminho */
+    const high = 6 + n * 9,
+      path = (u: number, v: number): [number, number] => {
+        const w = sin(u * Math.PI);
+        return [
+          lerp(from.x, to.x, u) + sin(u * 9 + t * 5 + n) * 6 * w,
+          lerp(from.y, to.y, u) - w * high + cos(u * 8 + t * 4 + n * 1.7) * 6 * w + v * w,
+        ];
+      },
+      look = { long: long * 0.6, wide: 5, age: 0.15, seed: n + (beat >> 1), ink: 0.5, alpha: k, lead: 0.4 };
+    swoosh(x, (u, v) => path(u * 0.55, v), { ...look, paint: EMBER });
+    swoosh(x, (u, v) => path(0.42 + u * 0.58, v), { ...look, paint: SOUL });
+  }
+  const mx = lerp(from.x, to.x, 0.5),
+    my = lerp(from.y, to.y, 0.5) - 20 + sin(t * 7) * 8;
+  bolt(x, from.x, from.y, mx, my, 11, beat, k, EMBER);
+  bolt(x, mx, my, to.x, to.y, 11, beat + 5, k, SOUL);
 }
 
 /** pinta adiantado, um quadro por vez */

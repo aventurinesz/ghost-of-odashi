@@ -1,5 +1,6 @@
 import { cl, ctxOf, lerp, mk, sin } from '../art/util';
 import type { View } from './draw';
+import { moonPatches } from './land';
 import { LAMPS } from './village';
 
 /*
@@ -10,7 +11,7 @@ export const DUSK = 16;
 type Rgb = readonly [number, number, number];
 const DAY: Rgb = [255, 255, 255];
 const SUNSET: Rgb = [236, 164, 132];
-const NIGHT: Rgb = [72, 78, 138];
+const NIGHT: Rgb = [66, 76, 142];
 
 /** [x, y, raio, força] */
 export type Light = [number, number, number, number];
@@ -56,6 +57,8 @@ export function night(
   k: number,
   more: Light[],
   fixed: Light[] = LIGHTS,
+  /** debaixo de um telhado o luar não chega */
+  sky = true,
 ): void {
   const w = v.w + 2,
     h = v.h + 2,
@@ -67,8 +70,13 @@ export function night(
   d.fillStyle = air(k);
   d.fillRect(0, 0, w, h);
   d.globalCompositeOperation = 'lighter';
-  for (const [X, Y, r, a] of [...fixed, ...more]) {
-    if (X + r < ox || X - r > ox + w || Y + r < oy || Y - r > oy + h) continue;
+  if (sky) moonPatches(d, w, h, t, ox, oy, k * k * 0.42);
+  d.globalCompositeOperation = 'lighter';
+  const seen = ([X, Y, r]: Light) => X + r > ox && X - r < ox + w && Y + r > oy && Y - r < oy + h;
+  for (const l of [...fixed, ...more]) {
+    if (!seen(l)) continue;
+    const [X, Y, , a] = l,
+      r = l[2] * 1.18;
     d.globalAlpha = cl(a * k * (1 + 0.05 * sin(t * 7 + X)));
     d.drawImage(round(), X - ox - r, Y - oy - r * 0.86, r * 2, r * 1.72);
   }
@@ -76,6 +84,14 @@ export function night(
   x.globalCompositeOperation = 'multiply';
   x.imageSmoothingEnabled = true;
   x.drawImage(dark, 0, 0);
+  /* o ar em volta de cada lanterna também se acende */
+  x.globalCompositeOperation = 'lighter';
+  for (const l of fixed) {
+    if (!seen(l)) continue;
+    const [X, Y, r, a] = l;
+    x.globalAlpha = cl(a * k * 0.15 * (1 + 0.08 * sin(t * 7 + X)));
+    x.drawImage(round(), X - ox - r, Y - oy - r, r * 2, r * 2);
+  }
   x.restore();
   x.imageSmoothingEnabled = false;
 }

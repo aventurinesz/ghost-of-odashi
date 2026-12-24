@@ -1,7 +1,8 @@
-import { abs, cl, ctxOf, floor, hash, mk, sheet, sin, type Ctx } from '../art/util';
+import { abs, cl, ctxOf, floor, hash, sheet, sin, type Ctx } from '../art/util';
 import { R, cloud, form, glow, shadow, sway, tone, type Tones } from './draw';
 import { DIRT } from './dream';
 import type { Prop } from './house';
+import { bank, dress, pebble, tuft } from './land';
 import { bush, cedar } from './village';
 
 /*
@@ -62,7 +63,7 @@ export function groveMap(): HTMLCanvasElement {
 }
 function* paint(): Generator<void> {
   const { w, h } = GROVE,
-    c = mk(w, h),
+    c = sheet(w, h),
     x = ctxOf(c),
     strip = sheet(w, 20),
     s = ctxOf(strip);
@@ -92,7 +93,13 @@ function* paint(): Generator<void> {
       R(x, '#241a18', X - 1, Y + 1, 5, 2);
       R(x, '#6c6460', X, Y, 3, 2);
       R(x, '#8f867e', X, Y, 2, 1);
-    } else R(x, i % 2 ? '#4f6e43' : '#2a4032', X, Y, 1, 2 + (i % 2));
+    } else if (i % 3 === 0) tuft(x, X, Y, FERN, i);
+    else R(x, i % 2 ? '#4f6e43' : '#2a4032', X, Y, 1, 2 + (i % 2));
+  }
+  for (let i = 0; i < 1500; i++) {
+    const X = floor(hash(i, 41) * w),
+      Y = floor(hash(i, 42) * h);
+    if (edge(X, Y) < 0) pebble(x, X, Y, i, ['#241a18', '#6c6058', '#94877a']);
   }
   yield;
   for (let i = 0; i < 34; i++) {
@@ -115,7 +122,7 @@ function* paint(): Generator<void> {
       x.drawImage(cedar(kind), floor(X) - 36, floor(Y) - 126);
       if (kind === 0) yield;
     }
-  ground = c;
+  ground = yield* dress(c, { props: GROVE_PROPS, dark: 0.36, macro: 0.24, seed: 3 });
 }
 
 /** samambaia com o pé em (X, Y) */
@@ -231,9 +238,7 @@ export function groveAir(x: Ctx, t: number, top: number, high: number): void {
   for (let i = 0; i < 9; i++) {
     const Y = floor(top / 61 + i) * 61 + sin(t * 0.2 + i) * 12,
       X = trail(Y) + sin(t * 0.16 + i * 1.9) * 90 - 60;
-    x.fillStyle = 'rgba(150,176,214,.055)';
-    x.fillRect(floor(X), floor(Y), 130, 7);
-    x.fillRect(floor(X + 18), floor(Y - 4), 88, 15);
+    bank(x, X + 65, Y, 210, 34, 0.17);
   }
   for (let i = 0; i < 52; i++) {
     const Y = 70 + ((i * 29) % (GROVE.h - 160)) + sin(t * 0.5 + i * 2) * 16,

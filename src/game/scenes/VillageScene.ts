@@ -5,6 +5,7 @@ import { ELDER_TALK, LESSONS } from '../../art/trainingScript';
 import { ss, type Ctx } from '../../art/util';
 import type { Speech } from '../../art/villageScript';
 import { audio } from '../../audio/AudioDirector';
+import { shafts, skyShade } from '../../pixel/land';
 import { R, mood, openView, pixelPetals, showView } from '../../pixel/draw';
 import type { Prop } from '../../pixel/house';
 import { DUSK, night, type Light } from '../../pixel/night';
@@ -698,6 +699,12 @@ export class VillageScene extends StageScene {
     const chip = (t - this.chop.at) / 0.5;
     if (chip < 1) chaff(x, this.chop.x, this.chop.y, chip);
     if (!siege) villageAir(x, t);
+    if (!siege && this.dusk < 1) {
+      x.restore();
+      skyShade(v, t, ox, oy, 1 - this.dusk);
+      x.save();
+      x.translate(-ox, -oy);
+    }
     if (this.dusk) {
       const h = player.body,
         lights: Light[] = [[h.x, h.y - 18, 84, 0.7]];
@@ -718,6 +725,7 @@ export class VillageScene extends StageScene {
       mood(v, '34,4,8', 0.6, '#ffc2a8');
       siege.screen(v, ox, oy);
     } else {
+      shafts(v, t, ox, 0.16 * (1 - this.dusk));
       pixelPetals(x, v.w, v.h, t, 22);
       mood(v, '20,10,24', 0.42, '#fff2dc');
     }

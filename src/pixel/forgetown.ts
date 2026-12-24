@@ -31,6 +31,7 @@ import {
 import type { Box } from './house';
 import type { Light } from './night';
 import { chochin, house, still, type VillageProp } from './village';
+import { dress } from './land';
 
 /*
  * A VILA DOS FERREIROS vista de cima. Ao sul, a crista de pedra com as fendas por onde se chega; no meio,
@@ -129,15 +130,24 @@ const LAMPS: [number, number][] = [
   [514, 902],
 ];
 
+function* paint(): Generator<void, HTMLCanvasElement> {
+  const c = yield* paintLand({ land: TOWN_LAND, low, road, stair: STAIR });
+  bridge(c.getContext('2d')!);
+  return yield* dress(c, {
+    props: TOWN_PROPS,
+    blocks: RISES,
+    takes: (X, Y) => ground(X, Y) !== 'gap',
+    dark: 0.42,
+    macro: 0.13,
+    seed: 13,
+  });
+}
 let map: HTMLCanvasElement | undefined;
 let painting: Generator<void, HTMLCanvasElement> | undefined;
 export function stepTown(): boolean {
   if (!map) {
-    const r = (painting ??= paintLand({ land: TOWN_LAND, low, road, stair: STAIR })).next();
-    if (r.done) {
-      map = r.value;
-      bridge(map.getContext('2d')!);
-    }
+    const r = (painting ??= paint()).next();
+    if (r.done) map = r.value;
   }
   return !!map;
 }

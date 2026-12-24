@@ -1,4 +1,4 @@
-import { TAU, abs, cl, cos, ctxOf, floor, hash, min, mk, sheet, sin, type Ctx } from '../art/util';
+import { TAU, abs, cl, cos, ctxOf, floor, hash, min, sheet, sin, type Ctx } from '../art/util';
 import {
   DARK,
   INK,
@@ -20,6 +20,7 @@ import {
 } from './draw';
 import { DIRT, STONE, lantern, torii } from './dream';
 import type { Box, Prop } from './house';
+import { caustic, dress, pebble, plume, ripple, tuft } from './land';
 import { PADDIES } from './rice';
 
 /*
@@ -229,10 +230,29 @@ function* paintGround(x: Ctx): Generator<void> {
         /* mais fundo no meio, com correnteza riscada na direção do rio */
         const n =
           0.3 + cloud(X * 2.2, Y * 0.5, 9, 6) * 0.35 + (d / BANK) ** 3 * 0.3 + (hash(X, Y) - 0.5) * 0.06;
-        c = tone(WATER, X < mid && d > BANK - 6 ? n - 0.34 : n, X, Y);
+        /* fios de luz no fundo, espuma desfiada junto da margem */
+        const foam = d > BANK - 3 - cloud(X, Y, 7, 14) * 5 && hash(X >> 1, Y >> 1) > 0.42;
+        c = tone(
+          WATER,
+          foam ? 0.86 : (X < mid && d > BANK - 7 ? n - 0.36 : n) + caustic(X, Y * 0.6) - 0.05,
+          X,
+          Y,
+        );
       } else if (d < BANK + 7) c = tone(DIRT, 0.2 + cloud(X, Y, 5, 8) * 0.5 - (d < BANK + 2 ? 0.2 : 0), X, Y);
       else if (far < 0)
-        c = tone(DIRT, cloud(X, Y, 8, 5) * 0.55 + hash(X, Y) * 0.2 + 0.24 - (far > -3 ? 0.28 : 0), X, Y);
+        /* terra batida: mais clara no meio, onde se pisa, com sulcos e rachaduras */
+        c = tone(
+          DIRT,
+          cloud(X, Y, 8, 5) * 0.4 +
+            cloud(X, Y, 27, 15) * 0.26 +
+            hash(X, Y) * 0.14 +
+            0.16 +
+            min(0.12, -far * 0.012) -
+            (far > -3 ? 0.26 : 0) -
+            (abs(2 * cloud(X, Y, 15, 16) - 1) < 0.035 ? 0.2 : 0),
+          X,
+          Y,
+        );
       else
         c = tone(
           GRASS,
@@ -294,7 +314,7 @@ export function villageMap(): HTMLCanvasElement {
 }
 function* paintMap(): Generator<void> {
   const { w, h } = VILLAGE,
-    c = mk(w, h),
+    c = sheet(w, h),
     x = ctxOf(c);
   yield* paintGround(x);
   /* capim, flores do campo e pétalas caídas */
@@ -303,6 +323,7 @@ function* paintMap(): Generator<void> {
     const X = hash(i, 1) * w,
       Y = hash(i, 2) * h;
     if (!onGrass(X, Y)) continue;
+    if (i % 4 === 0 && cloud(X, Y, 34, 17) > 0.42) tuft(x, floor(X), floor(Y), GRASS, i);
     const g = GRASS[i % 3 ? 4 : 0]!;
     R(x, g, X, Y, 1, 3);
     R(x, g, X + 2, Y + 1, 1, 2);
@@ -312,8 +333,16 @@ function* paintMap(): Generator<void> {
     R(x, f, X, Y - 2, 1, 3);
     R(x, '#6b5a2c', X, Y - 1, 1, 1);
   }
+  /* pedrinhas nos caminhos */
+  for (let i = 0; i < 2600; i++) {
+    const X = floor(hash(i, 31) * w),
+      Y = floor(hash(i, 32) * h);
+    if (abs(X - river(Y)) < BANK + 9 || toRoad(X, Y) > (i % 3 ? 2 : -6)) continue;
+    pebble(x, X, Y, i, i % 4 ? ['#3a2a22', '#8a7058', '#b59a78'] : ['#2c2622', '#77706a', '#a8a094']);
+  }
+  yield;
   for (const [k, a, b] of SAKURA)
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 150; i++) {
       const r = hash(i, k + a) ** 0.6 * 62,
         q = hash(i, b) * TAU;
       R(x, i % 3 ? '#c98a93' : '#8a4a5c', a + cos(q) * r, b + sin(q) * r * 0.5, 2, 1);
@@ -397,7 +426,7 @@ function* paintMap(): Generator<void> {
   wood(x, PLAZA.x - 29, SOUTH - 3, 58, 5, DARK, 5);
   wood(x, PLAZA.x - 46, SOUTH - 45, 92, 8, DARK, 6);
   rim(x, PLAZA.x - 46, SOUTH - 45, 92, 8);
-  base = c;
+  base = yield* dress(c, { props: VILLAGE_PROPS });
 }
 
 function railing(x: Ctx, Y: number): void {
@@ -966,14 +995,14 @@ export function hen(
 }
 
 /* ---------- vida do lugar ---------- */
-/** correnteza e sombras de nuvem, por baixo das pessoas; só no trecho visível */
+/** correnteza e brilho da água, por baixo das pessoas; só no trecho visível */
 export function villageFlow(x: Ctx, t: number, top: number, high: number): void {
-  for (let i = 0; i < 176; i++) {
+  for (let i = 0; i < 230; i++) {
     const Y = (hash(i, 1) * VILLAGE.h + t * (18 + hash(i, 4) * 16)) % VILLAGE.h;
     if (Y < top - 4 || Y > top + high || (Y > BRIDGE.y - 4 && Y < BRIDGE.y + BRIDGE.h + 4)) continue;
     const X = river(Y) + (hash(i, 2) - 0.5) * 50,
       a = sin(((t * 0.6 + hash(i, 3)) % 1) * Math.PI);
-    R(x, `rgba(190,222,216,${(0.5 * a).toFixed(2)})`, X, Y, 3 + (i % 4) * 2, 1);
+    ripple(x, X, Y, 4 + (i % 4) * 3, 0.5 * a);
     if (i % 5 === 0) R(x, `rgba(242,196,204,${(0.9 * a).toFixed(2)})`, X + 4, Y + 2, 2, 2);
   }
   /* brilho nos arrozais */
@@ -989,12 +1018,6 @@ export function villageFlow(x: Ctx, t: number, top: number, high: number): void 
         1,
       );
     }
-  for (let i = 0; i < 4; i++) {
-    const X = ((hash(i, 21) * 1760 + t * 9) % 1760) - 190,
-      Y = 140 + i * 230;
-    shadow(x, X, Y, 130, 48, 0.1);
-    shadow(x, X + 70, Y + 22, 90, 34, 0.1);
-  }
 }
 
 /** luz das lanternas e fumaça das casas, por cima de tudo */
@@ -1007,13 +1030,5 @@ export function villageAir(x: Ctx, t: number): void {
     [762, 152],
     [169, 535],
   ] as const)
-    for (let i = 0; i < 9; i++) {
-      const u = (t * 0.13 + i / 9) % 1,
-        r = floor(3 + u * 11),
-        px = floor(X + u * 26 + sin(u * 5 + i + t * 0.4) * 5),
-        py = floor(Y - u * 62);
-      x.fillStyle = `rgba(226,220,220,${(0.26 * sin(u * 3.14)).toFixed(2)})`;
-      x.fillRect(px - r, py - (r >> 1), r * 2, r);
-      x.fillRect(px - (r >> 1), py - r, r, r * 2);
-    }
+    plume(x, X, Y, t + X, { high: 74, wind: 34, r: 10, a: 0.42, rate: 0.12 });
 }

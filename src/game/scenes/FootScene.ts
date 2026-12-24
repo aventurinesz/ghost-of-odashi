@@ -21,6 +21,7 @@ import {
 } from '../../pixel/foothill';
 import type { Prop } from '../../pixel/house';
 import { FIRE, ROOM, ROOM_PROPS, SEAT, bowl, fallenCloth, roomAir, roomFire, roomMap } from '../../pixel/hut';
+import { haze, shafts, skyShade } from '../../pixel/land';
 import { burst } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
 import { person } from '../../pixel/people';
@@ -456,15 +457,19 @@ export class FootScene extends StageScene {
     things.push(...this.warp.props());
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
+    const day = cl((DARK - gloom) / (DARK - DAY));
+    skyShade(v, t, ox, oy, day);
     const lights: Light[] = [[h.x, h.y - 18, 74, 0.4], ...this.warp.lights()];
     if (this.door > 0) lights.push([DOOR.x, DOOR.y + 4, 84, this.door]);
     night(v, ox, oy, t, gloom, lights, FOOT_LIGHTS);
     x.save();
     x.translate(-ox, -oy);
-    footAir(x, t, cl((DARK - gloom) / (DARK - DAY)));
+    footAir(x, t, day);
     this.warp.air(x, h, t);
     player.shine(x);
     x.restore();
+    haze(v, t, ox, oy, lerp(0.16, 0.05, day));
+    shafts(v, t, ox, 0.15 * day);
     mood(v, '6,6,16', lerp(0.3, 0.6, gloom), '#f2ecf4');
     swoon(v, this.ebb, t);
     showView(v.scale, true);
@@ -485,7 +490,7 @@ export class FootScene extends StageScene {
     if (cloth !== undefined) fallenCloth(x, h.x - 9, h.y - 14, h.y + 7, cloth);
     [...ROOM_PROPS, ...this.people(x)].sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
-    night(v, ox, oy, t, 0.6, [[FIRE.x, FIRE.y, 175, 0.95]], [[FIRE.x, 44, 60, 0.5]]);
+    night(v, ox, oy, t, 0.6, [[FIRE.x, FIRE.y, 175, 0.95]], [[FIRE.x, 44, 60, 0.5]], false);
     x.save();
     x.translate(-ox, -oy);
     roomAir(x, t);

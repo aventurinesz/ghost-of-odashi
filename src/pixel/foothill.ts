@@ -1,4 +1,4 @@
-import { abs, cl, ctxOf, floor, hash, min, mk, sheet, sin, type Ctx } from '../art/util';
+import { abs, cl, ctxOf, floor, hash, min, sheet, sin, type Ctx } from '../art/util';
 import {
   DARK,
   INK,
@@ -18,6 +18,7 @@ import {
 import { DIRT, STONE, lantern } from './dream';
 import { fern, rock, type GroveProp } from './grove';
 import type { Box } from './house';
+import { bank, dress, pebble, plume, tuft } from './land';
 import { bush, cedar, chochin, house, still } from './village';
 
 /*
@@ -98,13 +99,17 @@ export function crag(X: number, Y: number): number {
 }
 export function cliffTone(X: number, Y: number, low: number): string {
   /* degraus naturais na rocha: beirada clara e sombra logo abaixo */
-  const shelf = ((Y + cloud(X, 1, 34, 6) * 58) % 66) / 66,
-    lip = shelf < 0.07 ? 0.22 : shelf < 0.3 ? -0.14 : 0,
+  const shelf = ((Y + cloud(X, 1, 58, 6) * 40 + cloud(X, 2, 11, 7) * 15 + cloud(X, Y, 5, 9) * 5) % 58) / 58,
+    /* cada degrau só aparece em alguns trechos, e fendas estreitas cortam a pedra */
+    worn = cl((cloud(X, Y, 38, 12) - 0.4) * 5),
+    split = abs(2 * cloud(X + cloud(X, Y, 14, 13) * 16, Y * 0.42, 21, 14) - 1),
+    lip = (shelf < 0.05 ? 0.16 : shelf < 0.2 ? -0.16 + shelf * 0.6 : 0) * worn - (split < 0.05 ? 0.26 : 0),
     n =
       0.5 +
       (crag(X + 3, Y + 3) - crag(X, Y)) * 1.5 +
+      (cloud(X + 1, Y + 1, 5, 15) - cloud(X, Y, 5, 15)) * 0.7 +
       lip +
-      (hash(X, Y) - 0.5) * 0.08 -
+      (hash(X, Y) - 0.5) * 0.1 -
       (low - Y < 9 ? 0.26 : 0) +
       (90 - Y) * 0.0008;
   return n > 0.53 && Y < 58 + cloud(X, Y, 24, 8) * 76
@@ -125,7 +130,7 @@ export function footMap(): HTMLCanvasElement {
 
 function* paint(): Generator<void> {
   const { w, h } = FOOT,
-    c = mk(w, h),
+    c = sheet(w, h),
     x = ctxOf(c),
     strip = sheet(w, 10),
     s = ctxOf(strip),
@@ -180,7 +185,13 @@ function* paint(): Generator<void> {
       R(x, '#23262a', X - 1, Y + 1, 5, 2);
       R(x, '#70747a', X, Y, 3, 2);
       R(x, '#a2a29c', X, Y, 2, 1);
-    } else R(x, ['#8a9264', '#a39a66', '#31443a'][i % 3]!, X, Y, 1, 2 + (i % 2));
+    } else if (i % 4 === 0) tuft(x, X, Y, TURF, i);
+    else R(x, ['#8a9264', '#a39a66', '#31443a'][i % 3]!, X, Y, 1, 2 + (i % 2));
+  }
+  for (let i = 0; i < 1400; i++) {
+    const X = floor(hash(i, 41) * w),
+      Y = floor(hash(i, 42) * h);
+    if (Y > lows[X]! + 8 && edge(X, Y) < 0) pebble(x, X, Y, i, ['#3a2a22', '#8a7058', '#b59a78']);
   }
   yield;
   /* horta: canteiros com as folhas dos nabos */
@@ -216,7 +227,7 @@ function* paint(): Generator<void> {
       (u, v) => (u ** 4 + (v * 2 - 1) ** 4 > 0.92 ? -1 : cl(0.72 - v * 0.3 - u * 0.1, 0, 0.99)),
       '#332a26',
     );
-  ground = c;
+  ground = yield* dress(c, { props: FOOT_PROPS, seed: 5 });
 }
 
 /** pilha de lenha encostada na parede */
@@ -368,22 +379,12 @@ export const FOOT_LIGHTS: [number, number, number, number][] = [
 
 /** fumaça da casinha, névoa na montanha, pássaros e folhas; day: de 0, madrugada, a 1, dia claro */
 export function footAir(x: Ctx, t: number, day: number): void {
-  for (let i = 0; i < 14; i++) {
-    const u = (t * 0.075 + i / 14) % 1,
-      r = floor(3 + u * 13),
-      X = floor(334 + u * 44 + sin(u * 7 + t * 0.4 + i) * (3 + u * 9)),
-      Y = floor(284 - u * 176);
-    x.fillStyle = `rgba(226,222,226,${(0.3 * sin(Math.min(1, u * 1.15) * Math.PI)).toFixed(3)})`;
-    x.fillRect(X - r, Y - (r >> 1), r * 2, r);
-    x.fillRect(X - (r >> 1), Y - r, r, r * 2);
-  }
+  plume(x, 334, 286, t, { n: 16, high: 172, wind: 50, r: 13, a: 0.46, rate: 0.075 });
   for (let i = 0; i < 9; i++) {
     const X = ((hash(i, 1) * 900 + t * (5 + i)) % 900) - 200,
       Y = 24 + i * 23 + sin(t * 0.2 + i) * 5,
       w = 130 + hash(i, 2) * 120;
-    x.fillStyle = `rgba(222,228,240,${(0.05 + 0.05 * (1 - i / 9)).toFixed(3)})`;
-    x.fillRect(floor(X), floor(Y), floor(w), 7);
-    x.fillRect(floor(X + 18), floor(Y - 5), floor(w - 36), 17);
+    bank(x, X + w / 2, Y, w * 1.5, 40, 0.3 - i * 0.02);
   }
   glow(x, FOOT.w - 20, 240, 330, '255,186,120', 0.1 + 0.16 * day);
   for (let i = 0; i < 4; i++) {

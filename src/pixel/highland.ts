@@ -1,10 +1,11 @@
 import type { Land, Rise } from '../game/terrain';
-import { abs, cl, ctxOf, floor, hash, min, mk, sheet, sin, type Ctx } from '../art/util';
+import { abs, cl, ctxOf, floor, hash, min, sheet, sin, type Ctx } from '../art/util';
 import { INK, OAK, R, cloud, form, glow, rim, shadow, sway, tone, wood, type Tones } from './draw';
 import { STONE } from './dream';
 import { CLIFF, SNOW, crag, cliffTone } from './foothill';
 import { rock } from './grove';
 import type { Box } from './house';
+import { bank, plume, tuft } from './land';
 import { cedar, type VillageProp } from './village';
 
 /*
@@ -44,10 +45,16 @@ export interface Painted {
   stair: { x: number; half: number };
 }
 
+/** a neve amontoada pelo vento: lombos compridos e baixos, de tamanhos diferentes */
+const drifts = (X: number, Y: number): number =>
+  cloud(X * 0.55 + Y * 0.24, Y * 1.05 - X * 0.12, 34, 2) * 0.7 +
+  cloud(X * 0.8, Y * 1.5 + X * 0.1, 15, 12) * 0.22 +
+  cloud(X, Y, 6, 13) * 0.05;
+
 /** pinta o chão de um lugar, com as fendas e as pedras; o que fica em pé vem depois */
 export function* paintLand({ land, low, road, stair }: Painted): Generator<void, HTMLCanvasElement> {
   const { w, h, ground, rises } = land,
-    c = mk(w, h),
+    c = sheet(w, h),
     x = ctxOf(c),
     img = x.createImageData(w, h),
     px = new Uint32Array(img.data.buffer),
@@ -134,17 +141,24 @@ export function* paintLand({ land, low, road, stair }: Painted): Generator<void,
                 );
             if (cloud(X, Y, 15, 8) > 0.7) col = tone(FIELD, 0.62 + hash(X, Y) * 0.2, X, Y);
           } else {
-            const bare = cloud(X, Y, 36, 2) * 0.7 + cloud(X, Y, 11, 9) * 0.3;
+            const bare = cloud(X, Y, 44, 2) * 0.62 + cloud(X, Y, 13, 9) * 0.28 + cloud(X, Y, 4, 10) * 0.1;
             col =
-              bare > 0.6
-                ? tone(EARTH, cloud(X, Y, 8, 5) * 0.6 + 0.16 + hash(X, Y) * 0.2 - near, X, Y)
+              bare > 0.61
+                ? tone(
+                    EARTH,
+                    /* a beirada da neve faz sombra na terra */
+                    cloud(X, Y, 8, 5) * 0.55 + 0.2 + hash(X, Y) * 0.16 - near - (bare < 0.63 ? 0.26 : 0),
+                    X,
+                    Y,
+                  )
                 : tone(
                     FIELD,
-                    0.46 +
-                      cloud(X, Y, 30) * 0.34 +
-                      (cloud(X + 2, Y + 2, 9, 2) - cloud(X, Y, 9, 2)) * 1.3 +
-                      hash(X, Y) * 0.05 -
-                      (bare > 0.57 ? 0.22 : 0) -
+                    0.56 +
+                      cloud(X, Y, 74, 3) * 0.26 +
+                      (drifts(X + 3, Y + 4) - drifts(X, Y)) * 1.7 +
+                      hash(X, Y) * 0.04 +
+                      (hash(X, Y + 7) > 0.994 ? 0.4 : 0) +
+                      (bare > 0.592 ? 0.2 : bare > 0.55 ? -0.1 : 0) -
                       (r < 3 ? 0.18 : 0) -
                       near,
                     X,
@@ -167,7 +181,9 @@ export function* paintLand({ land, low, road, stair }: Painted): Generator<void,
       Y = floor(hash(i, 22) * h);
     if (ground(X, Y) !== 'land' || ground(X, Y + 5) !== 'land' || Y < lows[X]! + 4 || road(X, Y) < 4)
       continue;
-    if (i % 7 === 0) {
+    if (i % 5 === 1 && cloud(X, Y, 44, 2) > 0.5)
+      tuft(x, X, Y, ['#3a3a32', '#5c5f4c', '#7d7a5e', '#a39c7c'], i);
+    else if (i % 7 === 0) {
       R(x, '#2b3036', X - 1, Y + 1, 5, 2);
       R(x, '#7b8087', X, Y, 3, 2);
       R(x, '#e9eff4', X, Y - 1, 3, 1);
@@ -370,10 +386,7 @@ export function fog(x: Ctx, t: number, land: Land, ox: number, oy: number, vw: n
     if (X < ox - 80 || X > ox + vw + 80 || Y < oy - 20 || Y > oy + vh + 20) continue;
     if (land.ground(X, Y) !== 'gap' || land.ground(X - 40, Y) !== 'gap' || land.ground(X + 40, Y) !== 'gap')
       continue;
-    const w = 26 + hash(i, 3) * 26;
-    x.fillStyle = `rgba(190,206,226,${(0.07 + 0.05 * sin(t * 0.5 + i)).toFixed(3)})`;
-    x.fillRect(floor(X - w), floor(Y - 3), floor(w * 2), 7);
-    x.fillRect(floor(X - w * 0.6), floor(Y - 7), floor(w * 1.2), 15);
+    bank(x, X, Y, 90 + hash(i, 3) * 70, 26, 0.26 + 0.12 * sin(t * 0.5 + i));
   }
 }
 /** em pontos da tela, e não do mapa; (ox, oy) faz os flocos acompanharem a câmera */
@@ -388,15 +401,7 @@ export function snowfall(x: Ctx, w: number, h: number, t: number, ox: number, oy
 }
 /** fumaça de chaminé, soprada para o lado; size 1 é a de uma casa */
 export function chimneySmoke(x: Ctx, X: number, Y: number, t: number, size = 1): void {
-  for (let i = 0; i < 11; i++) {
-    const u = (t * 0.09 + i / 11) % 1,
-      r = floor((2 + u * 11) * size),
-      a = floor(X + (u * 38 + sin(u * 7 + t * 0.4 + i) * (2 + u * 8)) * size),
-      b = floor(Y - u * 96 * size);
-    x.fillStyle = `rgba(206,208,218,${(0.34 * sin(min(1, u * 1.15) * Math.PI)).toFixed(3)})`;
-    x.fillRect(a - r, b - (r >> 1), r * 2, r);
-    x.fillRect(a - (r >> 1), b - r, r, r * 2);
-  }
+  plume(x, X, Y, t, { n: 13, high: 96 * size, wind: 42 * size, r: 11 * size, a: 0.5 });
 }
 /** brasas e faíscas subindo de um fogo */
 export function sparks(x: Ctx, X: number, Y: number, t: number, wide: number, high: number, n = 10): void {

@@ -1,11 +1,12 @@
 import type { Port } from '../art/yuraiScript';
 import { TAU, cl, cos, ctxOf, floor, hash, sheet, sin, ss, type Ctx } from '../art/util';
+import { SOUL, bolt, cracks, dot, enso, grain, rgba, swoosh } from './brush';
 import { R, glow } from './draw';
 import { VIEW, paintPort } from './portIcon';
 
 /*
  * O PORTAL que o braço de luz abre: um rasgo azul no ar que se alarga, com a paisagem do outro lado tremendo
- * lá dentro; a energia que sai da mão; e o túnel de luz que se atravessa entre um portal e o outro.
+ * lá dentro; a energia que sai da mão; e o túnel que se atravessa entre um portal e o outro.
  */
 export interface Gate {
   /** onde ele toca o chão */
@@ -75,26 +76,14 @@ export function portal(x: Ctx, g: Gate, t: number): void {
     X = g.x,
     Y = g.y - MIDDLE,
     full = cl((g.open - 0.3) / 0.7);
-  /* a luz no chão, com um círculo de pontos e pétalas girando em volta */
+  /* a luz no chão: o círculo de uma pincelada só, e a terra que racha em volta */
   x.save();
   x.translate(X, g.y + 2);
   x.scale(1, 0.34);
-  glow(x, 0, 0, 20 + rx * 1.9, '90,180,255', 0.62 * g.open);
+  glow(x, 0, 0, 20 + rx * 1.9, '60,140,255', 0.62 * g.open);
   x.restore();
-  for (let i = 0; i < 44; i++) {
-    const a = (i / 44) * TAU + t * 0.9 * g.flow,
-      far = rx + 12 + (i % 4 ? 0 : 3);
-    x.globalAlpha = full * (0.55 + 0.45 * sin(i * 1.7 + t * 4));
-    R(
-      x,
-      i % 4 ? '#7cc8ff' : '#ffd3de',
-      X + cos(a) * far,
-      g.y + 2 + sin(a) * far * 0.34,
-      i % 4 ? 2 : 3,
-      i % 4 ? 1 : 2,
-    );
-  }
-  x.globalAlpha = 1;
+  cracks(x, X, g.y + 2, 46, full, full * 0.9, 0.55 + 0.25 * sin(t * 5), SOUL, 10);
+  enso(x, X, g.y + 2, rx + 15, full, SOUL, 0.85 * full, 6, 0.34);
   if (rx > 2) {
     window_(x, g.view, X, Y, rx, ry, t);
     /* um véu azul, mais forte junto da borda, e a espiral que corre por cima da paisagem */
@@ -110,56 +99,69 @@ export function portal(x: Ctx, g: Gate, t: number): void {
         R(x, `rgba(70,160,255,${a})`, X + half - w, Y + j, w, 1);
       }
     }
-    for (let n = 0; n < 4; n++)
-      for (let i = 0; i < 34; i++) {
-        const k = i / 34,
-          a = (n / 4) * TAU + k * 4.4 - t * 2.4 * g.flow,
-          r = 0.16 + k * 0.8;
-        x.globalAlpha = (0.2 + 0.6 * k) * full;
-        R(
-          x,
-          i % 5 ? '#8fd4ff' : '#ffffff',
-          X + cos(a) * rx * r,
-          Y + sin(a) * ry * r,
-          k > 0.5 ? 2 : 1,
-          k > 0.7 ? 2 : 1,
-        );
-      }
-    x.globalAlpha = 1;
-  }
-  /* a borda: azul funda por fora, clara no meio e branca por dentro, tremendo como fogo */
-  for (const [far, c, size, wave] of [
-    [3.4, '#1c49b4', 3, 2.2],
-    [1.8, '#3f9dff', 3, 1.6],
-    [0.4, '#a8e4ff', 2, 1],
-    [-0.8, '#ffffff', 1, 0.7],
-  ] as const) {
-    const n = 170;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU,
-        shake = sin(a * 7 + t * 9 + far) * wave + sin(a * 12 - t * 13) * wave * 0.5,
-        w = Math.min(1, rx / 8);
-      R(
+    /* fios de tinta e de luz que giram por cima da paisagem, sugados para o meio */
+    for (let n = 0; n < 6; n++) {
+      const a0 = (n / 6) * TAU - t * 1.7 * g.flow;
+      swoosh(
         x,
-        c,
-        X + cos(a) * (rx + (far + shake) * w) - size / 2,
-        Y + sin(a) * (ry + far + shake) - size / 2,
-        size,
-        size,
+        (u, v) => {
+          const a = a0 - (1 - u) * 2.1 * g.flow,
+            r = 0.3 + 0.68 * u;
+          return [X + cos(a) * (rx * r - v), Y + sin(a) * (ry * r - v)];
+        },
+        { paint: SOUL, long: 54, wide: 5, age: 0.3, seed: n + 2, lead: 0.4, ink: 0.9, alpha: 0.8 * full },
       );
     }
   }
-  /* línguas de luz que se soltam da borda, no sentido do giro */
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * TAU + t * 1.7 * g.flow;
-    for (let k = 0; k < 9; k++) {
-      const b = a - k * 0.07 * g.flow,
-        up = 4 + k * 1.1;
-      x.globalAlpha = full * (1 - k / 9);
-      R(x, k < 3 ? '#d8f4ff' : '#4aa8ff', X + cos(b) * (rx + up), Y + sin(b) * (ry + up), k < 5 ? 2 : 1, 2);
+  /* a borda: um rasgo de beiras vivas, que ardem como fogo; tinta por fora, branco por dentro */
+  const w = Math.min(1, rx / 9),
+    N = 150;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * TAU,
+      c = cos(a),
+      s = sin(a),
+      f =
+        0.65 * grain(c * 7 + 40, s * 7 + 40 - t * 5, 3) + 0.35 * grain(c * 19 + 60, s * 19 + 60 - t * 11, 5),
+      reach = 3 + 24 * f ** 2.2;
+    for (let r = -2; r <= reach; r += 1.6) {
+      const q = r / reach,
+        b = a + Math.max(0, r) * 0.022 * g.flow,
+        far = r * (0.35 + 0.65 * w);
+      dot(
+        x,
+        r < 0
+          ? '#f4fbff'
+          : q < 0.22
+            ? rgba(SOUL[0], 0.95)
+            : q < 0.5
+              ? rgba(SOUL[1], 0.95)
+              : q < 0.8
+                ? rgba(SOUL[2], 0.9)
+                : 'rgba(8,10,34,.75)',
+        X + cos(b) * (rx + far),
+        Y + sin(b) * (ry + far),
+        2,
+      );
     }
   }
-  x.globalAlpha = 1;
+  /* raios que escapam e se agarram ao chão e ao ar */
+  const beat = floor(t * 13);
+  for (let i = 0; i < 4; i++) {
+    if (hash(beat, i) < 0.4) continue;
+    const a = hash(beat, i + 9) * TAU,
+      r = 16 + hash(beat, i + 20) * 24;
+    bolt(
+      x,
+      X + cos(a) * rx,
+      Y + sin(a) * ry,
+      X + cos(a + 0.3) * (rx + r),
+      Math.min(g.y + 5, Y + sin(a + 0.3) * (ry + r)),
+      6,
+      beat + i,
+      g.open,
+      SOUL,
+    );
+  }
 }
 
 /** o brilho do portal, e as faíscas e pétalas que ele puxa ou sopra, por cima da noite */
@@ -171,21 +173,24 @@ export function portalAir(x: Ctx, g: Gate, t: number): void {
     beat = 1 + 0.08 * sin(t * 6);
   glow(x, X, Y, 60 + rx * 2.4, '70,150,255', 0.42 * g.open * beat);
   glow(x, X, Y, 24 + rx, '170,225,255', 0.22 * g.open * beat);
-  for (let i = 0; i < 64; i++) {
+  /* fagulhas e cinza, em riscos, que ele puxa ou sopra */
+  for (let i = 0; i < 46; i++) {
     const u = (t * (0.5 + hash(i, 1) * 0.5) + hash(i, 2)) % 1,
       out = g.flow > 0 ? u : 1 - u,
-      a = hash(i, 3) * TAU + (1 - out) * 1.6 * g.flow,
-      r = 0.9 + out * (0.9 + hash(i, 4) * 0.9),
-      px = X + cos(a) * rx * r * 1.15,
-      py = Y + sin(a) * ry * r;
-    x.globalAlpha = g.open * sin(u * Math.PI);
-    if (i % 6) R(x, i % 3 ? '#8fdcff' : '#ffffff', px, py, i % 4 ? 1 : 2, i % 4 ? 1 : 2);
-    else {
-      R(x, '#f7b4c6', px, py, floor(t * 6 + i) % 2 ? 3 : 2, floor(t * 6 + i) % 2 ? 1 : 2);
-      R(x, '#fff0f4', px, py, 1, 1);
+      light = g.open * sin(u * Math.PI);
+    for (let n = 0; n < 6; n++) {
+      const o = out + n * 0.02,
+        a = hash(i, 3) * TAU + (1 - o) * 1.6 * g.flow,
+        r = 0.9 + o * (0.9 + hash(i, 4) * 0.9);
+      dot(
+        x,
+        rgba(i % 5 ? SOUL[n < 2 ? 0 : n < 4 ? 1 : 2] : '10,12,34', light * (1 - n / 6)),
+        X + cos(a) * rx * r * 1.15,
+        Y + sin(a) * ry * r,
+        n < 2 && i % 3 === 0 ? 2 : 1,
+      );
     }
   }
-  x.globalAlpha = 1;
 }
 
 /** a energia que corre do ar para a mão, antes de o portal se abrir; k: força */
@@ -193,22 +198,25 @@ export function gathering(x: Ctx, X: number, Y: number, k: number, t: number): v
   if (k <= 0) return;
   glow(x, X, Y, 30 + 34 * k, '90,180,255', 0.6 * k);
   glow(x, X, Y, 8 + 10 * k, '255,255,255', 0.85 * k);
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 44; i++) {
     const u = (t * (0.9 + hash(i, 1) * 0.6) + hash(i, 2)) % 1,
       far = (1 - u) ** 1.4 * (34 + hash(i, 4) * 46),
       a = hash(i, 3) * TAU + u * 3;
-    x.globalAlpha = k * u;
-    for (let n = 0; n < 3; n++)
-      R(
+    for (let n = 0; n < 9; n++)
+      dot(
         x,
-        i % 4 ? '#7cc8ff' : '#ffffff',
-        X + cos(a - n * 0.06) * (far + n * 2),
-        Y + sin(a - n * 0.06) * (far + n * 2) * 0.8,
-        n ? 1 : 2,
-        n ? 1 : 2,
+        rgba(SOUL[n < 2 ? 0 : n < 5 ? 1 : 2], k * u * (1 - n / 9)),
+        X + cos(a - n * 0.035) * (far + n),
+        Y + sin(a - n * 0.035) * (far + n) * 0.8,
+        n < 2 && i % 3 === 0 ? 2 : 1,
       );
   }
-  x.globalAlpha = 1;
+  const beat = floor(t * 15);
+  for (let i = 0; i < 3; i++) {
+    const a = hash(beat, i) * TAU,
+      r = 16 + 26 * k * hash(beat, i + 5);
+    bolt(x, X, Y, X + cos(a) * r, Y + sin(a) * r * 0.85, 5, beat + i * 3, k, SOUL);
+  }
 }
 
 /** o raio que sai da mão e abre o portal */
@@ -216,22 +224,50 @@ export function beam(x: Ctx, X: number, Y: number, g: Gate, k: number, t: number
   if (k <= 0) return;
   const ex = g.x,
     ey = g.y - MIDDLE;
-  for (let n = 0; n < 5; n++)
-    for (let i = 0; i <= 26; i++) {
-      const u = i / 26,
-        wave = sin(u * 8 + t * 22 + n * 1.9) * 5 * sin(u * Math.PI);
-      x.globalAlpha = k * (n ? 0.75 : 1);
-      R(
-        x,
-        n ? (n % 2 ? '#4aa8ff' : '#a8e4ff') : '#ffffff',
-        X + (ex - X) * u + wave * (n ? 1 : 0.3),
-        Y + (ey - Y) * u + cos(u * 9 + t * 17 + n) * 1.6,
-        n ? 1 : 2,
-        2,
-      );
-    }
-  x.globalAlpha = 1;
+  const beat = floor(t * 18);
+  for (let n = 0; n < 4; n++) bolt(x, X, Y, ex, ey, 4 + n * 4, beat * 5 + n, k * (n ? 0.8 : 1), SOUL);
   glow(x, ex, ey, 40, '200,240,255', 0.7 * k);
+}
+
+/** cada ponto das paredes do túnel vale por um quadrado deste tamanho */
+const CELL = 5;
+const INKS = [
+  [3, 4, 14],
+  [6, 9, 30],
+  [10, 20, 58],
+  [16, 38, 104],
+  [28, 68, 164],
+  [62, 124, 224],
+  [140, 200, 255],
+] as const;
+let mist: HTMLCanvasElement | undefined;
+/** as paredes do túnel: nuvens de tinta e de luz que giram e correm para fora */
+function walls(x: Ctx, w: number, h: number, X: number, Y: number, t: number): void {
+  const cols = Math.ceil(w / CELL),
+    rows = Math.ceil(h / CELL);
+  if (!mist || mist.width !== cols || mist.height !== rows) mist = sheet(cols, rows);
+  const q = ctxOf(mist),
+    img = q.createImageData(cols, rows);
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const dx = i * CELL - X,
+        dy = (j * CELL - Y) / 0.86,
+        deep = Math.log(Math.hypot(dx, dy) + 8),
+        a = Math.atan2(dy, dx) + deep * 1.15 - t * 0.45,
+        run = deep * 1.7 - t * 1.9,
+        n =
+          0.64 * grain(cos(a) * 2.2 + 30 + run * 0.5, sin(a) * 2.2 + 90 - run, 7) +
+          0.36 * grain(cos(a) * 6 + 30 + run, sin(a) * 6 + 90 - run * 2.3, 9),
+        /* dois tons vizinhos se misturam em xadrez */
+        c = INKS[cl(floor((n - 0.24) * 9.4 + ((i + j) % 2) * 0.5), 0, 6)]!,
+        k = (j * cols + i) * 4;
+      img.data[k] = c[0];
+      img.data[k + 1] = c[1];
+      img.data[k + 2] = c[2];
+      img.data[k + 3] = 255;
+    }
+  q.putImageData(img, 0, 0);
+  x.drawImage(mist, 0, 0, cols * CELL, rows * CELL);
 }
 
 /**
@@ -250,84 +286,50 @@ export function tunnel(
   const X = w / 2 + sin(t * 0.9) * 8,
     Y = h / 2 - 14 + cos(t * 1.2) * 5,
     far = Math.hypot(w, h) * 0.62;
-  R(x, '#071033', 0, 0, w, h);
-  glow(x, X, Y, far, '40,104,226', 0.75);
-  glow(x, X, Y, far * 0.45, '110,190,255', 0.6);
-  /* riscos que saem do fundo e passam por quem viaja */
-  for (let i = 0; i < 90; i++) {
-    const a = hash(i, 1) * TAU + t * 0.25,
-      z = (t * (0.7 + hash(i, 2) * 0.7) + hash(i, 3)) % 1,
-      r = 14 + z * z * far * 1.2,
-      long = 3 + floor(z * 12);
-    x.globalAlpha = z;
-    for (let n = 0; n < long; n++)
-      R(
+  /* as paredes: pinceladas de tinta e de luz, torcidas, que correm do fundo até quem viaja */
+  walls(x, w, h, X, Y, t);
+  glow(x, X, Y, far, '26,72,190', 0.45);
+  glow(x, X, Y, far * 0.4, '90,170,255', 0.6);
+  for (let i = 0; i < 230; i++) {
+    const z = (t * (0.45 + hash(i, 2) * 0.6) + hash(i, 3)) % 1,
+      a = hash(i, 1) * TAU + t * 0.35,
+      r = 12 + z * z * far * 1.25,
+      long = 9 + z * z * 170,
+      thick = 1 + floor(z * z * (1.5 + hash(i, 4) * 3.5)),
+      dark = i % 3 === 0,
+      c = dark ? '4,6,20' : SOUL[hash(i, 5) > 0.82 ? 0 : hash(i, 5) > 0.35 ? 1 : 2],
+      gap = Math.max(1, thick * 0.7);
+    for (let n = 0; n < long; n += gap) {
+      const q = n / long,
+        b = a + (r + n) * 0.0042;
+      if (hash(floor(n / 3), i) < 0.12 + q * 0.3) continue;
+      dot(
         x,
-        i % 5 ? '#6cbcff' : '#ffffff',
-        X + cos(a) * (r + n * 2),
-        Y + sin(a) * (r + n * 2) * 0.86,
-        z > 0.6 ? 2 : 1,
-        z > 0.6 ? 2 : 1,
-      );
-  }
-  /* as paredes: faixas de luz que giram do fundo até quem viaja */
-  for (let n = 0; n < 7; n++)
-    for (let i = 0; i < 74; i++) {
-      const z = i / 74,
-        a = (n / 7) * TAU + z * 3.4 - t * 1.5,
-        r = 13 + z ** 1.9 * far * 1.2,
-        size = 2 + floor(z * 11);
-      for (let k = 0; k < 4; k++) {
-        const b = a + k * 0.075;
-        x.globalAlpha = (0.2 + 0.32 * sin(i * 0.5 - t * 12) ** 2) * (1 - k * 0.2) * cl(z * 5);
-        R(
-          x,
-          k ? (n % 2 ? '#2f7cf0' : '#5cb0ff') : '#d2efff',
-          X + cos(b) * r,
-          Y + sin(b) * r * 0.86,
-          k ? size : (size >> 1) + 1,
-          k ? size : (size >> 1) + 1,
-        );
-      }
-    }
-  /* os anéis, torcidos como uma espiral */
-  for (let i = 0; i < 11; i++) {
-    const z = (i / 11 + t * 0.55) % 1,
-      r = 12 + z ** 2.1 * far * 1.25,
-      size = z > 0.7 ? 4 : z > 0.35 ? 3 : 2,
-      n = floor((r * TAU) / size);
-    x.globalAlpha = cl(z * 3) * (0.9 - z * 0.5);
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * TAU + z * 2.6 + t * 0.6,
-        wave = 1 + 0.06 * sin(a * 5 + t * 4 + i);
-      if (sin(a * 3 + i * 1.3) < -0.8) continue;
-      R(
-        x,
-        k % 7 ? (i % 2 ? '#3f8fff' : '#7cc8ff') : '#f0fbff',
-        X + cos(a) * r * wave,
-        Y + sin(a) * r * wave * 0.86,
-        size,
-        size,
+        rgba(c, cl(z * 3) * (dark ? 0.8 : 0.75) * (1 - q)),
+        X + cos(b) * (r + n),
+        Y + sin(b) * (r + n) * 0.86,
+        Math.max(1, floor(thick * (1 - q * 0.7))),
       );
     }
   }
-  /* pétalas levadas pela corrente */
-  for (let i = 0; i < 26; i++) {
-    const z = (t * (0.4 + hash(i, 5) * 0.4) + hash(i, 6)) % 1,
-      a = hash(i, 7) * TAU + z * 2,
-      r = 16 + z * z * far,
-      s = z > 0.5 ? 2 : 1;
-    x.globalAlpha = cl(z * 4);
-    R(
+  /* raios que correm em volta, e às vezes atravessam o caminho */
+  const beat = floor(t * 11);
+  for (let i = 0; i < 5; i++) {
+    const a = hash(beat, i) * TAU,
+      r = 30 + hash(beat, i + 7) * far * 0.6,
+      b = a + 0.5 + hash(beat, i + 13) * 0.6;
+    bolt(
       x,
-      i % 3 ? '#f7b4c6' : '#ffe3ea',
       X + cos(a) * r,
       Y + sin(a) * r * 0.86,
-      s + (floor(t * 8 + i) % 2 ? 2 : 1),
-      s,
+      X + cos(b) * r * 1.5,
+      Y + sin(b) * r * 1.3,
+      13,
+      beat + i,
+      0.9,
+      SOUL,
     );
   }
-  x.globalAlpha = 1;
   /* o destino, no fim do túnel */
   const k = 0.16 + 0.84 * ss(0.35, 1, u) ** 2,
     rx = 34 * k + far * 0.5 * ss(0.8, 1, u),

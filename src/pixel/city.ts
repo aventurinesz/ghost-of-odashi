@@ -1,4 +1,4 @@
-import { TAU, abs, cl, cos, ctxOf, floor, hash, min, mk, sin, type Ctx } from '../art/util';
+import { TAU, abs, cl, cos, ctxOf, floor, hash, min, sheet, sin, type Ctx } from '../art/util';
 import type { Land, Rise } from '../game/terrain';
 import {
   boat,
@@ -44,6 +44,7 @@ import { DIRT, STONE, lantern } from './dream';
 import { rock } from './grove';
 import { along, chimneySmoke, nobori, pad, paintRise, type Way } from './highland';
 import type { Box } from './house';
+import { caustic, dress, pebble, ripple, tuft, vapor } from './land';
 import type { Light } from './night';
 import { blaze, ruined, scorch, smoke } from './ruin';
 import { bench, bush, cedar, house, parasol, still, type VillageProp } from './village';
@@ -323,7 +324,9 @@ function soil(X: number, Y: number): string {
       cloud(X * 0.6, Y * 2, 15, 6) * 0.4 +
       cl(1 - d / 26) * 0.16 +
       (hash(X, Y) - 0.5) * 0.05 -
-      (wet(X, Y - 22) <= 0 ? 0.2 : 0);
+      (wet(X, Y - 22) <= 0 ? 0.2 : 0) +
+      caustic(X, Y);
+    if (d < 2 + cloud(X, Y, 7, 14) * 4 && hash(X >> 1, Y >> 1) > 0.5) return tone(WATER, 0.9, X, Y);
     return tone(WATER, cl(n, 0, 0.99), X, Y);
   }
   if (d > -8) return blocks(STONE, X, Y, 13, 8, 0.72 - (d > -2 ? 0.2 : 0));
@@ -347,8 +350,11 @@ function soil(X: number, Y: number): string {
     const r = Math.hypot(X - PLAZA.x, (Y - PLAZA.y) * 1.12);
     if (r < PLAZA.r) {
       const ring = floor(r / 14),
-        a = floor(((Math.atan2(Y - PLAZA.y, X - PLAZA.x) + Math.PI) * r) / 17 + ring * 0.5);
-      if (r % 14 < 1.2) return tone(PAVE, 0.12, X, Y);
+        turn =
+          ((Math.atan2((Y - PLAZA.y) * 1.12, X - PLAZA.x) + Math.PI) / TAU) * Math.max(6, ring * 5) +
+          ring * 0.5,
+        a = floor(turn);
+      if (r % 14 < 1.2 || (turn - a) * 17 < 1) return tone(PAVE, 0.12, X, Y);
       return tone(
         PAVE,
         cl(
@@ -404,7 +410,7 @@ function railing(x: Ctx, X: number, w: number, Y: number): void {
 
 function* paintCity(): Generator<void, HTMLCanvasElement> {
   const { w, h } = CITY,
-    c = mk(w, h),
+    c = sheet(w, h),
     x = ctxOf(c),
     img = x.createImageData(w, h),
     px = new Uint32Array(img.data.buffer),
@@ -434,6 +440,8 @@ function* paintCity(): Generator<void, HTMLCanvasElement> {
       continue;
     }
     if (pad(X, Y, 1080, 712, 98, 42, 12) < 4) continue;
+    if (i % 6 === 0) pebble(x, X, Y, i, ['#3a2a22', '#80705e', '#aa9a82']);
+    if (i % 3 === 0 && cloud(X, Y, 34, 17) > 0.45) tuft(x, X, Y, GRASS, i);
     R(x, GRASS[i % 3 ? 4 : 0]!, X, Y, 1, 3);
     R(x, GRASS[i % 3 ? 3 : 0]!, X + 2, Y + 1, 1, 2);
     if (i % 17) continue;
@@ -529,7 +537,7 @@ function* paintCity(): Generator<void, HTMLCanvasElement> {
       x.drawImage(cedar((i + (s > 9 ? 1 : 0)) % 3), s - 36, 420 + i * 40 - 126);
       if (i % 8 === 0) yield;
     }
-  return c;
+  return yield* dress(c, { props: CITY_PROPS, blocks: RISES, seed: 17 });
 }
 let map: HTMLCanvasElement | undefined;
 let painting: Generator<void, HTMLCanvasElement> | undefined;
@@ -688,7 +696,7 @@ export function cityFloor(x: Ctx, t: number, seen: (X: number, Y: number, r: num
     }
     if (!seen(X, Y, 8)) continue;
     const a = sin(((t * 0.5 + hash(i, 3)) % 1) * Math.PI);
-    R(x, `rgba(196,230,230,${(0.5 * a).toFixed(2)})`, X, Y, 4 + (i % 4) * 2, 1);
+    ripple(x, X, Y, 5 + (i % 4) * 3, 0.5 * a);
   }
   if (seen(POND.x, POND.y, 130))
     for (let i = 0; i < 7; i++) {
@@ -740,8 +748,15 @@ export function cityAir(
   if (seen(708, 1160, 60))
     for (let i = 0; i < 9; i++) {
       const u = (t * 0.32 + i / 9) % 1;
-      x.fillStyle = `rgba(244,240,232,${(0.34 * sin(u * 3.14)).toFixed(2)})`;
-      x.fillRect(floor(706 + (i % 4) * 6 + sin(u * 5 + i) * 5), floor(1160 - u * 40), 5, 4);
+      vapor(
+        x,
+        708 + (i % 4) * 6 + sin(u * 5 + i) * 5,
+        1160 - u * 40,
+        3 + u * 5,
+        0.4 * sin(u * 3.14),
+        i,
+        '244,240,232',
+      );
     }
   for (const [X, Y] of [
     [176, 762],

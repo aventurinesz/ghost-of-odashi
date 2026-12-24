@@ -6,6 +6,7 @@ import { CLIFF, SNOW, crag } from './foothill';
 import { oreCart } from './forgetown';
 import { along, nobori, pad, paintLand, plantWoods, type Way } from './highland';
 import type { Box } from './house';
+import { bank, dress } from './land';
 import type { Light } from './night';
 import { still, type VillageProp } from './village';
 
@@ -80,11 +81,22 @@ const WAYS: Way[] = [
 ];
 const road = (x: number, y: number): number => along(WAYS, x, y);
 
+function* paint(): Generator<void, HTMLCanvasElement> {
+  const c = yield* paintLand({ land: PEAK_LAND, low, road, stair: { x: -99, half: 0 } });
+  return yield* dress(c, {
+    props: PEAK_PROPS,
+    blocks: RISES,
+    takes: (X, Y) => ground(X, Y) !== 'gap',
+    dark: 0.42,
+    macro: 0.13,
+    seed: 11,
+  });
+}
 let map: HTMLCanvasElement | undefined;
 let painting: Generator<void, HTMLCanvasElement> | undefined;
 export function stepPeak(): boolean {
   if (!map) {
-    const r = (painting ??= paintLand({ land: PEAK_LAND, low, road, stair: { x: -99, half: 0 } })).next();
+    const r = (painting ??= paint()).next();
     if (r.done) map = r.value;
   }
   return !!map;
@@ -204,9 +216,7 @@ export function peakAir(x: Ctx, t: number): void {
     const X = ((hash(i, 1) * 1200 + t * (7 + i)) % 1200) - 200,
       Y = 30 + i * 24 + sin(t * 0.2 + i) * 5,
       w = 140 + hash(i, 2) * 130;
-    x.fillStyle = `rgba(222,230,242,${(0.05 + 0.05 * (1 - i / 9)).toFixed(3)})`;
-    x.fillRect(floor(X), floor(Y), floor(w), 7);
-    x.fillRect(floor(X + 18), floor(Y - 5), floor(w - 36), 17);
+    bank(x, X + w / 2, Y, w * 1.5, 40, 0.32 - i * 0.02);
   }
   for (let i = 0; i < 3; i++) {
     /* uma águia dando voltas */

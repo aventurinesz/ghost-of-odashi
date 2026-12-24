@@ -16,6 +16,7 @@ import { summon } from '../pixel/matsumai';
 import { kindle } from '../pixel/ruin';
 import { ashes } from '../pixel/wrecks';
 import { VILLAGE_PROPS, stepMap } from '../pixel/village';
+import { weave } from '../pixel/land';
 import type { Save } from '../state/save';
 
 /*
@@ -96,6 +97,7 @@ function* places(list: Place[]): Generator<void> {
 /** o lugar pedido, os retratos, os lugares que vêm depois na história e, por fim, os que já passaram */
 function* everything(first: Place): Generator<void> {
   const i = ORDER.indexOf(first);
+  yield* weave();
   yield* places([first]);
   yield* sittings();
   yield* places([...ORDER.slice(i + 1), ...ORDER.slice(0, i)]);

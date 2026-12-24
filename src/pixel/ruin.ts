@@ -1,6 +1,7 @@
 import { TAU, abs, cl, cos, ctxOf, floor, hash, max, min, sheet, sin, type Ctx } from '../art/util';
 import { R, cloud, glow } from './draw';
 import type { VillageProp } from './village';
+import { vapor } from './land';
 
 /*
  * FOGO E DESTRUIÇÃO: labaredas, construções queimadas, terra rachada, fumaça e fagulhas.
@@ -153,9 +154,7 @@ export function smoke(x: Ctx, X: number, Y: number, t: number, size = 1): void {
       r = floor((4 + u * 17) * size),
       px = floor(X + u * 46 + sin(u * 6 + i * 2 + t * 0.5) * (4 + u * 10)),
       py = floor(Y - u * 130 * size);
-    x.fillStyle = `rgba(22,12,18,${(0.42 * max(0, sin(u * 3.14)) ** 0.8).toFixed(2)})`;
-    x.fillRect(px - r, py - (r >> 1), r * 2, r);
-    x.fillRect(px - (r >> 1), py - r, r, r * 2);
+    vapor(x, px, py, r, 0.62 * max(0, sin(u * 3.14)) ** 0.8, i, '40,24,32');
     if (u < 0.3) {
       x.fillStyle = `rgba(190,60,30,${(0.3 - u).toFixed(2)})`;
       x.fillRect(px - (r >> 1), py, r, max(2, r >> 1));

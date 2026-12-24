@@ -1,7 +1,8 @@
 import { cl, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
 import { boar, type Gait } from '../pixel/boar';
-import { R } from '../pixel/draw';
+import { BLOOD, lance, puff, type Paint } from '../pixel/brush';
+import { R, glow } from '../pixel/draw';
 import type { Prop } from '../pixel/house';
 import { digits } from '../pixel/training';
 import { caught, damageOf, type Spot, type Swing } from './blows';
@@ -22,6 +23,8 @@ const PAIN = 0.32;
 const FADE = 1.3;
 const BACK = 28;
 const FAST = 250;
+/** neve levantada e bafo */
+const SNOW: Paint = ['246,250,255', '206,216,232', '146,158,184'];
 
 type State = 'graze' | 'warn' | 'dash' | 'daze' | 'hurt' | 'down' | 'gone';
 interface Boar {
@@ -171,12 +174,12 @@ export class Boars {
       if (b.state === 'warn') {
         this.slide(b, dt, 9);
         b.s = tx > 0 ? 1 : -1;
+        b.dx = tx / far;
+        b.dy = ty / far;
         b.step = b.t * 3;
         if (Math.random() < dt * 9) this.puff(b, -b.s * 30);
         if (b.t < WARN) continue;
         this.turn(b, 'dash');
-        b.dx = tx / far;
-        b.dy = ty / far;
         continue;
       }
       if (b.state === 'dash') {
@@ -257,38 +260,53 @@ export class Boars {
       }));
   }
 
-  /** neve levantada, aviso da corrida, vida e números */
+  /** neve levantada, bafo, aviso da corrida, vida e números */
   over(x: Ctx): void {
     for (const d of this.dust) {
       const u = d.t / 0.5;
-      R(x, `rgba(240,246,250,${(0.8 * (1 - u)).toFixed(2)})`, d.x, d.y - u * 9, 3 - u, 3 - u);
+      puff(x, d.x, d.y - 2 - u * 8, 2.5 + u * 5, 0.7 * (1 - u), SNOW);
     }
-    if (this.asleep)
-      for (const b of this.all)
-        for (let i = 0; i < 2; i++) {
-          /* zzz */
-          const u = (b.t * 0.32 + i / 2) % 1,
-            k = u < 0.45 ? 4 : 6,
-            X = Math.floor(b.x + b.s * (22 + u * 14)),
-            Y = Math.floor(b.y - 20 - u * 26);
-          x.globalAlpha = Math.sin(u * Math.PI);
-          R(x, '#dce8f8', X, Y, k, 1);
-          for (let j = 1; j < k - 1; j++) R(x, '#dce8f8', X + k - 1 - j, Y + j, 1, 1);
-          R(x, '#dce8f8', X, Y + k - 1, k, 1);
-          x.globalAlpha = 1;
-        }
     for (const b of this.all) {
-      if (b.state === 'warn') {
-        const Y = b.y - 52 - (b.t < 0.15 ? b.t * 30 : 4);
-        R(x, '#23131f', b.x - 3, Y - 1, 6, 15);
-        R(x, '#ff6a3c', b.x - 2, Y, 4, 8);
-        R(x, '#ff6a3c', b.x - 2, Y + 10, 4, 3);
-      }
-      if (b.state === 'daze')
-        for (let i = 0; i < 3; i++) {
-          const a = b.t * 6 + i * 2.1;
-          R(x, '#ffe08a', b.x + b.s * 16 + Math.cos(a) * 11, b.y - 36 + Math.sin(a) * 4, 2, 2);
+      if (b.state === 'gone' || b.state === 'down') continue;
+      const nose = b.x + b.s * 27,
+        angry = b.state === 'warn' || b.state === 'daze';
+      /* o bafo no ar frio: lento no sono, em jatos quando está bravo ou tonto */
+      if (this.asleep || angry)
+        for (let i = 0; i < (angry ? 4 : 2); i++) {
+          const u = (b.t * (angry ? 1.9 : 0.3) + i / (angry ? 4 : 2)) % 1;
+          puff(
+            x,
+            nose + b.s * u * (angry ? 17 : 11),
+            b.y - 13 - u * (angry ? 3 : 13),
+            1.5 + u * 5,
+            (angry ? 0.6 : 0.34) * (1 - u) * Math.min(1, u * 5),
+            SNOW,
+          );
         }
+      if (b.state === 'warn') {
+        /* o aviso: o olho se acende e o caminho da corrida aparece no chão */
+        const u = cl(b.t / WARN);
+        glow(x, b.x + b.s * 24, b.y - 15, 8 + 9 * u, '255,60,30', 0.4 + 0.6 * u);
+        R(x, '#ffd9b0', b.x + b.s * 24 - 1, b.y - 16, 2, 2);
+        lance(x, b.x, b.y - 2, Math.atan2(b.dy * 0.92, b.dx), 26, 34 + 92 * u, {
+          paint: BLOOD,
+          wide: 9,
+          age: 0.35 - 0.2 * u,
+          seed: 4,
+          lead: -0.4,
+          alpha: 0.25 + 0.45 * u,
+        });
+      }
+      if (b.state === 'dash')
+        /* o ar rasgado dos lados do corpo */
+        for (const o of [-13, -4, 5])
+          lance(x, b.x - b.dx * 16, b.y - 16 + o, Math.atan2(b.dy * 0.92, b.dx), -40 + o, 0, {
+            paint: SNOW,
+            wide: 4,
+            age: 0.2,
+            seed: o + 20 + Math.floor(b.t * 14),
+            alpha: 0.7,
+          });
       if (b.hp < LIFE && b.hp > 0) {
         R(x, '#1a0d14', b.x - 15, b.y - 42, 30, 4);
         R(x, '#c8432c', b.x - 14, b.y - 41, Math.max(1, (28 * b.hp) / LIFE), 2);

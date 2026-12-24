@@ -1,5 +1,6 @@
 import type { WeaponId } from '../art/arsenal';
 import { cos, sin, type Ctx } from '../art/util';
+import { crescent, dot, lance, rgba, sparks, swoosh } from './brush';
 import { INK, R } from './draw';
 import {
   WHIRL,
@@ -138,117 +139,95 @@ export function wield(x: Ctx, side: Side, sh: number, n: number, k: number, slan
   put(x, by, h.x, sh + h.y, h, side === 'side' ? 1 : 0.86);
 }
 
-/** comprimento da arma, da mão à ponta, e a grossura do rastro */
+/** comprimento da arma, da mão à ponta, e a grossura da pincelada que ela deixa */
 const TRAIL: Record<WeaponId, { tip: number; thick: number }> = {
-  katana: { tip: 22, thick: 9 },
-  naginata: { tip: 32, thick: 12 },
-  kanabo: { tip: 27, thick: 14 },
+  katana: { tip: 24, thick: 12 },
+  naginata: { tip: 34, thick: 15 },
+  kanabo: { tip: 28, thick: 19 },
 };
-const rgba = (c: string, a: number) => `rgba(${c},${a.toFixed(2)})`;
 
-/** o rastro que a arma deixa no ar */
-export function trail(x: Ctx, side: Side, sh: number, n: number, k: number, slant: number): void {
+/** o rastro que a arma deixa no ar; lit: só a luz, para brilhar por cima da noite */
+export function trail(
+  x: Ctx,
+  side: Side,
+  sh: number,
+  n: number,
+  k: number,
+  slant: number,
+  lit = false,
+): void {
   const by = wielded(n);
-  if (!by || n === WHIRL || k < 0.16 || k > 0.84) return;
+  if (!by || n === WHIRL || k < 0.16 || k > 0.88) return;
   const p = passed(k),
-    fade = k < 0.45 ? 1 : 1 - (k - 0.45) / 0.39,
-    [white, bright, deep] = GLOW[by],
+    /* a tinta fica cheia até o fim do corte, e então seca */
+    age = k < 0.42 ? 0 : (k - 0.42) / 0.46,
+    paint = GLOW[by],
     { tip, thick } = TRAIL[by],
-    flat = side === 'side' ? 1 : 0.8;
+    flat = side === 'side' ? 1 : 0.8,
+    look = {
+      paint,
+      age,
+      seed: n * 7 + 1,
+      ink: lit ? 0 : by === 'kanabo' ? 0.95 : 0.75,
+      alpha: lit ? 0.5 : 1,
+    };
   if (n === THRUST) {
-    /* riscos retos que acompanham a ponta e um clarão no fim */
+    /* estocada: uma agulha comprida, com o ar se abrindo em volta da ponta */
     const h = hold(side, n, p, slant),
-      c = cos(h.a),
-      s = sin(h.a);
-    for (const o of [-6, -3, 0, 3, 6]) {
-      const long = (o ? 22 - Math.abs(o) * 1.6 : 34) * fade;
-      for (let i = 0; i < long; i++) {
-        const r = tip + 6 - Math.abs(o) * 1.4 - i;
-        R(
-          x,
-          rgba(o ? bright : white, fade * (1 - i / long)),
-          h.x + c * r - s * o,
-          sh + h.y + s * r * flat + c * o,
-          2,
-          o ? 1 : 2,
-        );
-      }
-    }
-    for (let i = 0; i < 10; i++) {
-      const a = h.a + (i / 9 - 0.5) * 2.4,
-        r = 4 + (1 - fade) * (12 + (i % 3) * 5);
-      R(
-        x,
-        rgba(i % 2 ? white : bright, fade),
-        h.x + c * tip + cos(a) * r,
-        sh + h.y + s * tip * flat + sin(a) * r,
-        2,
-        2,
-      );
-    }
+      X = h.x + cos(h.a) * tip,
+      Y = sh + h.y + sin(h.a) * tip * flat,
+      turn = Math.atan2(sin(h.a) * flat, cos(h.a));
+    lance(x, X, Y, turn, -46, 20 + 8 * age, { ...look, wide: 11, lead: 0.5 });
+    for (const s of [-1, 1])
+      lance(x, X, Y, turn + s * 0.3, -30, -2, { ...look, wide: 5, seed: 9 + s, alpha: look.alpha * 0.8 });
+    if (!lit) sparks(x, X, Y, turn, 1.1, 9, 30, age, paint, 4, n);
     return;
   }
   if (overhead(side, n)) {
-    /* por sobre a cabeça: uma lua em pé, que desce à frente do corpo e se afina para trás */
+    /* por sobre a cabeça: a pincelada desce à frente do corpo e se afina para trás */
     const h = hold(side, n, p, slant),
       dir = side === 'down' ? 1 : -1,
-      end = h.y + (tip + 3) * h.long * dir * 0.86,
-      rows = Math.max(6, 40 * p);
-    for (let i = 0; i < rows; i++) {
-      const u = i / rows,
-        w = thick * 0.85 * (1 - u) ** 0.8;
-      for (let o = -w; o <= w; o += 1.6) {
-        const q = Math.abs(o) / (w + 0.01);
-        /* a frente é redonda */
-        if (i < q * q * 7) continue;
-        R(
-          x,
-          rgba(q < 0.3 ? white : q < 0.7 ? bright : deep, fade * (i < 9 ? 0.95 : 0.7) * (1 - u) ** 0.9),
-          h.x + cos(h.a) * tip * (1 - u) + o,
-          sh + end - dir * i,
-          2,
-          2,
-        );
-      }
-    }
+      end = sh + h.y + (tip + 5) * h.long * dir * 0.86,
+      long = Math.max(10, 50 * p);
+    for (const s of [-1, 1])
+      swoosh(x, (u, v) => [h.x + cos(h.a) * tip * u + s * v, end - dir * long * (1 - u)], {
+        ...look,
+        long,
+        wide: thick * 0.62,
+        lead: 1,
+        seed: look.seed + s,
+      });
+    if (!lit) sparks(x, h.x + cos(h.a) * tip, end, dir * 1.57, 1.8, 9, 30, age, paint, 6, n);
     return;
   }
   const cx = side === 'side' ? 1 : 0,
-    out = tip + 11,
-    tail = Math.max(0, p - 0.9),
-    steps = Math.round(out * 1.5);
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps,
-      a = angleOf(side, n, tail + (p - tail) * u, slant),
-      w = 1 + thick * u * sin(Math.min(1, u * 1.1) * Math.PI * 0.86);
-    for (let j = 0; j < w; j += 1.6) {
-      const v = j / w,
-        r = out - j;
-      R(
-        x,
-        rgba(
-          v < 0.22 ? white : v < 0.6 ? bright : deep,
-          fade * (v < 0.22 ? 0.4 + 0.6 * u : u * (0.85 - v * 0.6)),
-        ),
-        cx + cos(a) * r,
-        sh + 5 + sin(a) * r * flat,
-        2,
-        2,
-      );
-    }
-    /* faíscas, flocos ou brasas que se soltam da ponta */
-    if (i % 7 === 3) {
-      const r = out + 2 + (1 - fade) * (6 + (i % 5) * 3);
-      R(
-        x,
-        rgba(i % 2 ? white : bright, fade * u),
-        cx + cos(a) * r,
-        sh + 5 + sin(a) * r * flat + (by === 'kanabo' ? -(1 - fade) * 9 : 0),
-        i % 3 ? 1 : 2,
-        i % 3 ? 1 : 2,
-      );
-    }
-  }
+    out = tip + 12,
+    a0 = angleOf(side, n, Math.max(0, p - 0.95), slant),
+    a1 = angleOf(side, n, p, slant);
+  swoosh(
+    x,
+    (u, v) => {
+      const a = a0 + (a1 - a0) * u,
+        r = out - v;
+      return [cx + cos(a) * r, sh + 5 + sin(a) * r * flat];
+    },
+    { ...look, long: Math.abs(a1 - a0) * out, wide: thick, lead: 0.5 },
+  );
+  if (lit) return;
+  /* faíscas, flocos ou brasas que se soltam da ponta, no sentido do corte */
+  sparks(
+    x,
+    cx + cos(a1) * out,
+    sh + 5 + sin(a1) * out * flat,
+    a1 + Math.sign(a1 - a0) * 1.2,
+    1.3,
+    by === 'kanabo' ? 13 : 9,
+    34,
+    age,
+    paint,
+    by === 'kanabo' ? -10 : 8,
+    n,
+  );
 }
 
 /** a naginata girando em volta do corpo; front: a metade que passa na frente dele */
@@ -256,45 +235,47 @@ export function whirl(x: Ctx, sh: number, k: number, front: boolean): void {
   const a = whirlAt(k),
     half = front ? 1 : -1,
     fade = k > 0.86 ? (1 - k) / 0.14 : Math.min(1, k / 0.1),
-    [white, bright, deep] = GLOW.naginata,
+    paint = GLOW.naginata,
+    [white, bright, deep] = paint,
     Y = sh + 11,
     flat = 0.46;
-  /* o meio da haste fica no meio do corpo */
-  for (const [end, r0] of [
-    [0, 38],
-    [Math.PI, 27],
+  /* o meio da haste fica no meio do corpo; cada metade do giro é pintada na sua vez */
+  x.save();
+  x.beginPath();
+  x.rect(-90, front ? Y : Y - 90, 180, 90);
+  x.clip();
+  for (const [end, r0, wide] of [
+    [0, 44, 15],
+    [Math.PI, 32, 10],
+    [0.5, 54, 5],
   ] as const)
-    for (let i = 0; i < 64; i++) {
-      const u = 1 - i / 64,
-        b = a + end - i * 0.036;
-      if (Math.sign(sin(b) || 1) !== half) continue;
-      for (let j = 0; j < 8 * u; j += 1.7)
-        R(
-          x,
-          rgba(j < 2 ? white : j < 5 ? bright : deep, fade * u * (j < 2 ? 0.95 : 0.6)),
-          cos(b) * (r0 + 4 - j),
-          Y + sin(b) * (r0 + 4 - j) * flat,
-          2,
-          2,
-        );
-    }
+    crescent(x, 0, Y, r0, a + end - 2.5, a + end, flat, {
+      paint,
+      wide,
+      age: 1 - fade,
+      seed: r0 + Math.floor(k * 14),
+      lead: 0.8,
+      ink: 0.6,
+      alpha: 0.55 + 0.45 * fade,
+    });
   put(x, 'naginata', 0, Y, { a, long: 1 }, flat, half);
-  /* flocos levados pelo vento */
-  for (let i = 0; i < 26; i++) {
-    const b = a * 0.8 + i * 2.4,
-      r = 24 + ((i * 13) % 32) + 8 * k;
+  x.restore();
+  /* lascas de gelo levadas pelo vento, cada uma com a sua esteira */
+  for (let i = 0; i < 24; i++) {
+    const b = a * 0.9 + i * 2.4,
+      r = 26 + ((i * 13) % 36) + 10 * k,
+      up = ((i * 7) % 30) - 8;
     if (Math.sign(sin(b) || 1) !== half) continue;
-    R(
-      x,
-      rgba(i % 3 ? white : bright, fade * 0.9),
-      cos(b) * r,
-      Y + sin(b) * r * flat - ((i * 7) % 26) + 8,
-      i % 4 ? 1 : 2,
-      i % 4 ? 1 : 2,
-    );
+    for (let j = 0; j < 7; j++)
+      dot(
+        x,
+        rgba(j < 2 ? white : j < 4 ? bright : deep, fade * (1 - j / 7)),
+        cos(b - j * 0.045) * r,
+        Y + sin(b - j * 0.045) * r * flat - up,
+        j < 2 && i % 3 === 0 ? 2 : 1,
+      );
   }
 }
-
 /** a bainha da katana na cintura, do lado esquerdo; held: ela está na mão, e a bainha, vazia */
 function sheath(x: Ctx, side: Side, hip: number, held: boolean): void {
   const [ax, ay, bx, by] =

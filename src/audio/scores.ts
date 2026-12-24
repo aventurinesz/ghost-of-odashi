@@ -641,51 +641,54 @@ function cityTurn(K: Instruments, turn: number): void {
   if (turn % 2 === 0) K.bell(15, 86, 0.014);
 }
 
-/* ---------- o portal: a luz se junta, o ar se abre, e a melodia de Matsumai corre pelo túnel ---------- */
+/* ---------- o portal: vozes graves, tambor lento e a flauta de Matsumai, distante, dentro do túnel ---------- */
 function portalIntro(K: Instruments): void {
-  /* notas que sobem cada vez mais depressa, até o portal se rasgar em 1 segundo */
-  let a = 0;
-  [50, 57, 62, 64, 69, 74, 76, 81, 86, 88, 93, 98].forEach((m, i) => {
-    K.harp(a, m, 0.05 + i * 0.004);
-    a += 0.17 - i * 0.013;
-  });
-  K.pad(-0.1, 2, [38, 50, 57, 64], 0.03);
-  /* aberto: o tambor, o acorde inteiro e o koto que chama para dentro */
-  K.thud(1, 0.34, 44);
-  K.pad(1, 4.2, [43, 55, 62, 66, 69], 0.032);
-  [
-    [1.05, 67],
-    [1.3, 74],
-    [1.55, 78],
-    [1.95, 81],
-    [2.35, 78],
-    [2.6, 81],
-    [2.85, 86],
-  ].forEach(([at, m]) => {
-    K.koto(at!, m!, 0.24);
-    K.koto(at! + 0.015, m! - 12, 0.12);
-  });
-  K.flute(1.95, 1.4, 86, 0.04);
-  K.bell(1, 86, 0.05);
-  K.bell(1.95, 93, 0.03);
+  /* um acorde fechado que cresce até o portal se rasgar, em 1 segundo */
+  K.pad(-0.1, 1.9, [26, 38, 45, 50], 0.05, 'sawtooth');
+  K.pad(0, 1.2, [57, 62], 0.022, 'sawtooth');
+  for (const [a, v] of [
+    [0, 0.12],
+    [0.34, 0.16],
+    [0.6, 0.22],
+    [0.8, 0.28],
+  ] as const)
+    K.thud(a, v, 46);
+  /* aberto: o tambor grande, o acorde inteiro e o koto no fundo */
+  K.thud(1, 0.5, 34);
+  K.pad(1, 4.4, [38, 45, 50, 53], 0.042, 'sawtooth');
+  for (const [a, m, v] of [
+    [1.1, 38, 0.34],
+    [1.6, 50, 0.24],
+    [2.1, 51, 0.2],
+    [2.6, 45, 0.28],
+  ] as const)
+    K.koto(a, m, v);
+  K.flute(1.7, 1.5, 69, 0.036);
 }
 function portalTurn(K: Instruments, turn: number): void {
-  const up = turn % 2 ? 2 : 0,
-    chord = [55, 62, 66, 69, 74, 78].map((m) => m + up);
-  K.pad(-0.3, 4.6, chord.slice(0, 4), 0.026);
-  /* a corrente do túnel */
-  for (let i = 0; i < 32; i++)
-    K.harp(i * 0.125, chord[[0, 2, 3, 5, 4, 3, 5, 2][i % 8]!]! + 12, i % 4 ? 0.024 : 0.042);
-  for (let i = 0; i < 8; i++) K.thud(i * 0.5, i % 2 ? 0.09 : 0.2, i % 2 ? 60 : 46);
-  [
-    [0, 0.9, 81],
-    [1, 0.45, 83],
-    [1.5, 0.45, 86],
-    [2, 1.7, 90],
-  ].forEach(([at, d, m]) => K.flute(at!, d!, m! + up, 0.042));
-  K.bell(2, 98, 0.022);
+  const root = [38, 36, 34, 37][turn % 4]!;
+  K.pad(-0.3, 4.6, [root - 12, root, root + 7, root + 12], 0.044, 'sawtooth');
+  K.pad(0, 4.4, [root + 19, root + 24], 0.012);
+  /* tambor de marcha, pesado no primeiro tempo */
+  [3, 0, 0, 1, 2, 0, 1, 1].forEach((v, i) => {
+    if (v) K.thud(i * 0.5, 0.13 * v, v === 3 ? 36 : 52);
+    if (v > 1) K.pat(i * 0.5, 0.08 * v, 520);
+  });
+  /* koto grave que não para, como água por baixo do gelo */
+  for (let i = 0; i < 16; i++)
+    K.koto(i * 0.25, root + [0, 12, 7, 12, 13, 12, 7, 5][i % 8]!, i % 4 ? 0.09 : 0.17);
+  (turn % 2
+    ? [
+        [0.2, 1.5, 74],
+        [2, 1.8, 70],
+      ]
+    : [
+        [0.2, 0.8, 69],
+        [1.2, 0.6, 70],
+        [2, 1.8, 74],
+      ]
+  ).forEach(([at, d, m]) => K.flute(at!, d!, m!, 0.034));
 }
-
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;

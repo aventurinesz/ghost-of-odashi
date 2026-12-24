@@ -24,6 +24,7 @@ import {
 import type { SceneSpeech } from '../../art/villageScript';
 import { START } from '../../pixel/foothill';
 import type { Prop } from '../../pixel/house';
+import { haze } from '../../pixel/land';
 import { burst, healing, matsumai, type Spirit } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
 import { person } from '../../pixel/people';
@@ -472,6 +473,7 @@ export class GroveScene extends StageScene {
     }
     player.shine(x);
     x.restore();
+    haze(v, t, ox, oy, 0.1);
     if (fire > 0.3) cinders(x, v.w, v.h, t, Math.round(22 * Math.min(1, fire)), ox, oy);
     mood(v, '4,6,16', 0.66, '#dfe6ff');
     swoon(v, this.ebb, t);

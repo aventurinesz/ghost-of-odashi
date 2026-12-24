@@ -1,86 +1,110 @@
 import type { WeaponId } from '../art/arsenal';
-import { TAU, cos, sin, type Ctx } from '../art/util';
-import { INK, R, glow } from './draw';
+import { TAU, abs, cl, cos, floor, hash, sin, type Ctx } from '../art/util';
+import {
+  EARTH,
+  SMOKE,
+  SOUL,
+  STEEL,
+  bolt,
+  bow,
+  cracks,
+  crescent,
+  dot,
+  dustRing,
+  ease,
+  enso,
+  lance,
+  puff,
+  pyre,
+  rgba,
+  rocks,
+  sparks,
+  spatter,
+} from './brush';
+import { glow } from './draw';
 import { GLOW } from './weapons';
 
 /* OS CLARÕES: a força do braço de luz, os golpes carregados e o impacto de cada arma. u vai de 0 a 1. */
-const rgba = (c: string, a: number) => `rgba(${c},${Math.max(0, a).toFixed(2)})`;
-const ease = (u: number) => 1 - (1 - u) ** 3;
 
-/** o soco de luz: anéis que se abrem na direção dele */
+/** o soco de luz: uma lança curta de força que rasga o ar, com raios em volta */
 export function palmBlast(x: Ctx, X: number, Y: number, dx: number, dy: number, u: number): void {
   if (u <= 0 || u >= 1) return;
-  const open = ease(u),
-    fade = (1 - u) ** 0.8,
-    turn = Math.atan2(dy, dx);
-  glow(x, X + dx * 10, Y + dy * 8, 30 + 38 * open, '90,170,255', 0.85 * fade);
-  for (const [off, size, c] of [
-    [0, 1.1, '90,170,255'],
-    [9, 0.95, '159,226,255'],
-    [18, 0.7, '255,255,255'],
-    [27, 0.42, '159,226,255'],
+  const open = ease(u * 1.5),
+    fade = (1 - u) ** 1.1,
+    turn = Math.atan2(dy, dx),
+    beat = floor(u * 9);
+  glow(x, X + dx * 16, Y + dy * 13, 26 + 44 * open, '60,140,255', 0.75 * fade);
+  if (u < 0.2) glow(x, X, Y, 26, '235,248,255', 1 - u * 4);
+  /* o estouro à frente: três lâminas de pressão, cada uma mais longe e mais fina */
+  for (const [far, size, wide, late] of [
+    [10, 20, 11, 0],
+    [24, 15, 7, 0.08],
+    [35, 9, 4, 0.16],
   ] as const) {
-    const cx = X + dx * (6 + off * open),
-      cy = Y + dy * (6 + off * open) * 0.85;
-    for (let i = 0; i < 38; i++) {
-      const a = (i / 38) * TAU,
-        /* anel visto quase de lado, atravessado na direção do golpe */
-        p = cos(a) * (3 + 5 * open) * size,
-        q = sin(a) * (6 + 18 * open) * size;
-      R(
-        x,
-        rgba(c, fade),
-        cx + p * cos(turn) - q * sin(turn),
-        cy + (p * sin(turn) + q * cos(turn)) * 0.9,
-        2,
-        2,
-      );
-    }
+    const k = cl((u - late) / (1 - late));
+    if (!k) continue;
+    const r = size * (0.7 + 0.5 * ease(k)),
+      back = far * open - r * 0.7;
+    bow(x, X + dx * back, Y + dy * back * 0.9, r, turn, 1.35, 0.95, {
+      paint: SOUL,
+      wide,
+      age: k ** 1.6,
+      seed: far + beat,
+      ink: 0.35,
+    });
   }
-  /* raios que correm para a frente */
-  for (let i = 0; i < 16; i++) {
-    const s = (i / 15 - 0.5) * 1.5,
-      far = open * (22 + ((i * 7) % 5) * 7);
-    for (let j = 0; j < 4; j++)
-      R(
-        x,
-        rgba(i % 2 ? '255,255,255' : '159,226,255', fade * (1 - j / 5)),
-        X + cos(turn + s) * (far - j * 2),
-        Y + sin(turn + s) * (far - j * 2) * 0.9,
-        fade > 0.5 && !j ? 2 : 1,
-        2,
-      );
+  lance(x, X, Y, turn, -10, 20 + 46 * open, {
+    paint: SOUL,
+    wide: 13 * fade + 2,
+    age: u,
+    seed: 8,
+    lead: -0.3,
+  });
+  /* raios que se agarram ao braço e ao alvo */
+  for (let i = 0; i < 2; i++) {
+    const a = turn + (hash(i, beat) - 0.5) * 1.6,
+      r = 24 + hash(beat, i + 4) * 26 * open;
+    bolt(x, X, Y, X + cos(a) * r, Y + sin(a) * r * 0.9, 5, beat * 7 + i, fade * 0.95, SOUL);
   }
+  sparks(x, X + dx * 12, Y + dy * 10, turn, 1.7, 16, 62, u, SOUL, 4, 3);
 }
 
-/** a onda do salto duplo: um disco de força azul que se abre embaixo dos pés */
+/** a onda do salto duplo: o ar é esmagado contra o chão */
 export function liftWave(x: Ctx, X: number, Y: number, u: number): void {
   if (u <= 0 || u >= 1) return;
-  const open = ease(u),
-    fade = (1 - u) ** 0.8;
-  glow(x, X, Y, 24 + 26 * open, '80,160,255', 0.8 * fade);
-  for (const [k, c, lift] of [
-    [1, '159,226,255', 0],
-    [0.68, '255,255,255', 3],
-    [0.4, '90,170,255', 7],
-  ] as const)
-    for (let i = 0; i < 40; i++) {
-      const a = (i / 40) * TAU,
-        r = (7 + 25 * open) * k;
-      R(x, rgba(c, fade), X + cos(a) * r, Y + sin(a) * r * 0.42 + lift * open, 2, 2);
+  const open = ease(u * 1.2),
+    fade = (1 - u) ** 1.1,
+    beat = floor(u * 8);
+  glow(x, X, Y + 4, 22 + 34 * open, '56,132,255', 0.8 * fade);
+  dustRing(x, X, Y + 6, 40, u, 12, ['206,220,238', '128,146,176', '58,66,92']);
+  /* a frente da onda, partida em quatro pinceladas que não se encontram */
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.57 + 0.4 + hash(i, 2) * 0.4;
+    crescent(x, X, Y + 5, 10 + 30 * open, a, a + 1.25, 0.42, {
+      paint: SOUL,
+      wide: 9 * fade + 3,
+      age: u,
+      seed: i + 3,
+      ink: 0.4,
+      lead: 0,
+    });
+  }
+  /* a força que desce do braço */
+  if (u < 0.5)
+    for (let i = 0; i < 5; i++) {
+      const s = (i - 2) * 7,
+        k = cl(u * 2 + hash(i, 8) * 0.3);
+      lance(x, X + s * 0.5, Y - 14 - hash(i, 4) * 8, 1.57 - s * 0.035, 14 * k, 12 + 22 * k, {
+        paint: SOUL,
+        wide: i === 2 ? 8 : 4,
+        age: k ** 2,
+        seed: i,
+        ink: 0.2,
+      });
     }
-  /* riscos de luz que descem do braço */
-  for (let i = 0; i < 9; i++) {
-    const s = (i - 4) * 3.4;
-    for (let j = 0; j < 8 * fade; j++)
-      R(
-        x,
-        rgba('200,236,255', fade * (1 - j / 9)),
-        X + s * (1 + open),
-        Y - 6 + open * 12 + j * 1.6 - Math.abs(s) * 0.4,
-        1,
-        2,
-      );
+  for (let i = 0; i < 3; i++) {
+    const a = hash(i, beat + 3) * TAU;
+    bolt(x, X, Y, X + cos(a) * 32 * open, Y + 5 + sin(a) * 13 * open, 4, beat * 5 + i, fade, SOUL);
   }
 }
 
@@ -88,33 +112,55 @@ export function liftWave(x: Ctx, X: number, Y: number, u: number): void {
 export function moon(x: Ctx, X: number, Y: number, dx: number, dy: number, u: number, t: number): void {
   if (u >= 1) return;
   const turn = Math.atan2(dy, dx),
-    fade = u > 0.65 ? (1 - u) / 0.35 : 1,
-    size = 14 + 14 * Math.min(1, u * 5),
-    c = cos(turn),
-    s = sin(turn),
-    dot = (p: number, q: number, color: string, w = 2) =>
-      R(x, color, X + p * c - q * s, Y + (p * s + q * c) * 0.92, w, w);
-  glow(x, X, Y, 50, '70,140,255', 0.75 * fade);
-  for (let i = 0; i <= 48; i++) {
-    const a = (i / 48 - 0.5) * 2.7,
-      w = 11 * cos(a * 1.12) ** 0.8 || 0;
-    for (let j = 0; j < w; j += 1.5) {
-      const v = j / w;
-      dot(
-        cos(a) * size - j - size * 0.6,
-        sin(a) * size,
-        rgba(GLOW.katana[v < 0.3 ? 0 : v < 0.65 ? 1 : 2], fade * (1 - v * 0.55)),
-      );
-    }
+    late = u > 0.62 ? (u - 0.62) / 0.38 : 0,
+    fade = 1 - late,
+    size = 17 + 15 * Math.min(1, u * 5),
+    beat = floor(t * 18),
+    cx = X - dx * size * 0.7,
+    cy = Y - dy * size * 0.65;
+  glow(x, X, Y, 62, '46,116,255', 0.7 * fade);
+  glow(x, X, Y, 24, '190,226,255', 0.4 * fade);
+  /* o vento que ela arrasta: riscos compridos de tinta e luz */
+  for (let i = 0; i < 6; i++) {
+    const life = (t * 3.2 + hash(i, 6)) % 1,
+      s = (hash(i, floor(t * 3.2 + hash(i, 6))) - 0.5) * 1.9,
+      ox = -dy * size * s,
+      oy = dx * size * s * 0.92,
+      from = -8 - (1 - Math.abs(s)) * 8 - life * 34;
+    lance(x, X + ox, Y + oy, turn, from - 10 - 22 * (1 - life), from, {
+      paint: SOUL,
+      wide: 2 + hash(i, 3) * 4,
+      age: Math.min(1, 0.2 + life * 0.7 + late),
+      seed: i,
+      ink: 0.6,
+      alpha: 0.8,
+    });
   }
-  /* poeira de luz que fica para trás */
-  for (let i = 0; i < 18; i++) {
-    const v = (t * 2.6 + i * 0.37) % 1;
-    dot(
-      -8 - v * 34,
-      sin(i * 2.3) * size * (0.9 - v * 0.3),
-      rgba(i % 2 ? GLOW.katana[0] : GLOW.katana[1], fade * (1 - v)),
-      v < 0.4 ? 2 : 1,
+  /* a lua: gume branco por fora, tinta por dentro */
+  for (const [k, wide, ink] of [
+    [1, 17, 0.85],
+    [0.86, 7, 0],
+  ] as const)
+    bow(x, cx, cy, size * k * 1.15, turn, 1.6, 0.96, {
+      paint: SOUL,
+      wide,
+      age: late,
+      seed: (beat >> 1) + wide,
+      ink,
+      alpha: k,
+    });
+  for (let i = 0; i < 2; i++) {
+    const a = turn + (i ? 1.3 : -1.3);
+    bolt(
+      x,
+      cx + cos(a) * size,
+      cy + sin(a) * size,
+      X - dx * (20 + hash(beat, i) * 22),
+      Y - dy * 20 + (hash(beat, i + 5) - 0.5) * 34,
+      6,
+      beat + i * 9,
+      0.8 * fade,
+      SOUL,
     );
   }
 }
@@ -122,162 +168,181 @@ export function moon(x: Ctx, X: number, Y: number, dx: number, dy: number, u: nu
 /** uma rachadura do VULCÃO: o chão se abre, pedras saltam e o fogo sobe */
 export function eruption(x: Ctx, X: number, Y: number, u: number, big = 1): void {
   if (u <= 0 || u >= 1) return;
-  const open = ease(Math.min(1, u * 1.6)),
-    fade = u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55,
-    [white, bright, deep] = GLOW.kanabo;
-  /* buraco e rachaduras em brasa */
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * TAU + X;
-    for (let r = 2; r < 20 * open * big; r += 1.6) {
-      const b = a + sin(r * 0.7 + i) * 0.22;
-      R(x, r < 9 ? rgba(bright, fade) : rgba('58,20,18', fade), X + cos(b) * r, Y + sin(b) * r * 0.45, 2, 2);
-    }
+  const open = ease(Math.min(1, u * 2)),
+    fade = u < 0.4 ? 1 : 1 - (u - 0.4) / 0.6,
+    paint = GLOW.kanabo;
+  cracks(x, X, Y, 27 * big, open, Math.min(1, fade * 1.6), 1.1 * fade, paint, 9);
+  glow(x, X, Y - 14, 58 * big, '255,96,30', 0.75 * fade);
+  if (u < 0.16) glow(x, X, Y - 4, 34 * big, '255,240,200', 1 - u * 6);
+  dustRing(x, X, Y, 30 * big, u, 9, SMOKE);
+  /* a fumaça sobe acima do fogo e fica depois dele */
+  for (let i = 0; i < 7; i++) {
+    const k = cl(u * 1.25 - i * 0.05);
+    puff(
+      x,
+      X + (hash(i, 4) - 0.5) * 24 * big + sin(u * 5 + i) * 3,
+      Y - k * (52 + i * 8) * big,
+      (3 + k * 9) * big,
+      0.5 * k * (1 - u),
+      SMOKE,
+    );
   }
-  for (let i = 0; i < 30; i++) {
-    const a = (i / 30) * TAU,
-      r = (6 + 22 * open) * big;
-    R(x, rgba(i % 3 ? bright : white, fade * 0.8), X + cos(a) * r, Y + sin(a) * r * 0.42, 2, 2);
-  }
-  glow(x, X, Y - 10, 44 * big, '255,130,50', 0.7 * fade);
-  /* coluna de fogo */
-  const high = 40 * big * sin(Math.min(1, u * 1.7) * Math.PI * 0.62);
-  for (let j = 0; j < high; j += 2) {
-    const v = j / high,
-      w = (8 * (1 - v) ** 0.7 + 1.5) * big * (0.4 + 0.6 * fade),
-      wave = sin(j * 0.3 + u * 26) * 2.4 * v;
-    for (let o = -w; o <= w; o += 2) {
-      const q = Math.abs(o) / w;
-      R(
-        x,
-        rgba(q < 0.35 - v * 0.3 ? white : q < 0.75 - v * 0.3 ? bright : deep, fade * (1 - v * 0.55)),
-        X + o + wave,
-        Y - j,
-        2,
-        2,
-      );
-    }
-  }
-  /* pedras e brasas */
-  for (let i = 0; i < 12; i++) {
-    const s = ((i * 7) % 12) / 11 - 0.5,
-      up = (46 + ((i * 5) % 7) * 9) * u - 92 * u * u,
-      a = X + s * 58 * u * big,
-      b = Y - 4 - up;
-    if (up < -6) continue;
-    if (i % 3) R(x, rgba(i % 2 ? white : bright, fade), a, b, 2, 2);
-    else {
-      R(x, INK, a - 2, b - 2, 5, 5);
-      R(x, '#6e5a58', a - 1, b - 1, 3, 3);
-      R(x, '#a89088', a - 1, b - 1, 2, 1);
-    }
-  }
+  pyre(
+    x,
+    X,
+    Y,
+    12 * big,
+    66 * big * sin(Math.min(1, u * 1.9) * Math.PI * 0.6),
+    u * 0.7 + hash(floor(X), 1),
+    fade,
+    paint,
+  );
+  sparks(x, X, Y - 6, -1.57, 1.5, 14, 74 * big, u, paint, 26, floor(X) % 50);
+  rocks(x, X, Y, u * 1.1, 7, 62 * big, 40 * big);
 }
 
-/** a martelada da clava no chão: um anel de poeira e brasas */
+/** a martelada da clava no chão: a terra afunda, racha e levanta poeira */
 export function thump(x: Ctx, X: number, Y: number, u: number): void {
   if (u <= 0 || u >= 1) return;
-  const open = ease(u),
-    [white, bright] = GLOW.kanabo;
-  for (let i = 0; i < 40; i++) {
-    const a = (i / 40) * TAU,
-      r = 6 + 30 * open;
-    R(x, rgba(i % 3 ? bright : white, 1 - u), X + cos(a) * r, Y + sin(a) * r * 0.42, 2, 2);
-    if (i % 4 === 0)
-      R(x, rgba('226,206,190', 0.7 * (1 - u)), X + cos(a) * r * 0.8, Y + sin(a) * r * 0.34 - u * 10, 4, 3);
+  const open = ease(u * 1.6);
+  cracks(x, X, Y, 38, open, (1 - u) ** 0.6, 0.7 * (1 - u * 1.4), GLOW.kanabo, 10);
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.09 + 0.3;
+    crescent(x, X, Y, 12 + 32 * open, a, a + 1.7, 0.43, {
+      paint: ['255,236,206', '206,158,116', '104,72,64'],
+      wide: 8 * (1 - u) + 2,
+      age: u,
+      seed: i + 5,
+      lead: 0,
+    });
   }
-  for (let i = 0; i < 7; i++) {
-    const a = i * 0.9 + 0.3;
-    for (let r = 3; r < 17 * open; r += 1.7)
-      R(x, rgba('58,24,22', 0.8 * (1 - u)), X + cos(a) * r, Y + sin(a + sin(r) * 0.2) * r * 0.45, 2, 1);
-  }
+  dustRing(x, X, Y, 42, u, 14);
+  rocks(x, X, Y, u * 1.05, 9, 74, 26);
 }
 
 /** a força se juntando enquanto se segura o ataque; full: de 0 a 1, já pode soltar */
 export function gather(x: Ctx, by: WeaponId, X: number, Y: number, full: number, t: number): void {
-  const [white, bright, deep] = GLOW[by],
+  const paint = GLOW[by],
+    [, , deep] = paint,
     ready = full >= 1,
-    beat = ready ? 0.75 + 0.25 * sin(t * 16) : full;
-  glow(x, X, Y - 20, 26 + 22 * full, deep, 0.5 * beat);
-  /* círculo no chão, que se completa quando a força está pronta */
-  for (let i = 0; i < 44 * full; i++) {
-    const a = (i / 44) * TAU - Math.PI / 2;
-    R(x, rgba(ready ? white : bright, 0.9 * beat + 0.1), X + cos(a) * 20, Y + sin(a) * 8.5, 2, 2);
-  }
-  if (ready)
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU + t * 3;
-      R(x, rgba(bright, 0.9), X + cos(a) * 25, Y + sin(a) * 10.5, 3, 2);
+    beat = ready ? 0.82 + 0.18 * sin(t * 13) : full,
+    tick = floor(t * 14);
+  glow(x, X, Y - 18, 26 + 26 * full, deep, 0.5 * beat);
+  /* o círculo de uma pincelada só, que se fecha quando a força está pronta */
+  enso(x, X, Y, 23, Math.min(1, full * 1.02), paint, 0.35 + 0.6 * beat, 4);
+  if (ready) enso(x, X, Y, 29 + sin(t * 5), 1, paint, 0.32, 9);
+  for (let i = 0; i < 16; i++) {
+    const v = (t * (ready ? 1.5 : 1.9) + hash(i, 1)) % 1,
+      a = hash(i, 2) * TAU;
+    if (ready) {
+      /* labaredas finas sobem em volta do corpo */
+      const X0 = X + cos(a) * 19,
+        Y0 = Y + sin(a) * 8 - v * 46;
+      for (let j = 0; j < 9 * (1 - v); j++)
+        dot(x, rgba(paint[j < 2 ? 0 : j < 5 ? 1 : 2], (1 - v) * 0.9), X0 + sin(v * 7 + i) * 2, Y0 + j);
+    } else {
+      /* o ar é puxado para a arma, em riscos */
+      const r = (1 - v) ** 1.5 * 46;
+      for (let j = 0; j < 3 + 7 * v; j++) {
+        const q = r + j;
+        dot(
+          x,
+          rgba(paint[j < 2 ? 0 : 1], v * (0.25 + 0.75 * full) * (1 - j / 11)),
+          X + cos(a) * q,
+          Y - 20 + sin(a) * q * 0.8,
+        );
+      }
     }
-  /* o ar é puxado para dentro; com ela pronta, sobe em volta do corpo */
-  for (let i = 0; i < 18; i++) {
-    const v = (t * (ready ? 1.7 : 1.3) + i * 0.217) % 1,
-      a = i * 2.4;
-    if (ready)
-      R(x, rgba(i % 2 ? white : bright, 1 - v), X + cos(a) * 17, Y + sin(a) * 6 - v * 44, i % 3 ? 1 : 2, 3);
-    else
-      R(
-        x,
-        rgba(i % 2 ? white : bright, v * (0.3 + 0.7 * full)),
-        X + cos(a) * 36 * (1 - v),
-        Y - 20 + sin(a) * 30 * (1 - v),
-        v > 0.6 ? 2 : 1,
-        v > 0.6 ? 2 : 1,
-      );
+  }
+  if (ready && hash(tick, 1) > 0.35) {
+    const a = hash(tick, 2) * TAU;
+    bolt(
+      x,
+      X + cos(a) * 21,
+      Y + sin(a) * 9,
+      X + cos(a + 1) * 12,
+      Y - 24 - hash(tick, 3) * 18,
+      5,
+      tick,
+      0.8,
+      paint,
+      0,
+    );
   }
 }
 
 /** onde a arma acertou */
 export function impact(
   x: Ctx,
-  by: WeaponId,
+  by: WeaponId | undefined,
   X: number,
   Y: number,
   turn: number,
   strong: boolean,
   u: number,
 ): void {
-  const [white, bright, deep] = GLOW[by],
-    fade = 1 - u,
-    open = ease(u),
-    big = strong ? 1.45 : 1;
+  if (u >= 1) return;
+  const paint = by ? GLOW[by] : STEEL,
+    open = ease(u * 1.4),
+    big = strong ? 1.45 : 1,
+    seed = floor(abs(X * 3 + Y)) % 97;
+  if (u < 0.24) glow(x, X, Y, 26 * big, by === 'kanabo' ? '255,190,110' : '225,240,255', 0.85 * (1 - u * 4));
   if (by === 'katana') {
-    /* um talho fino atravessado, com faíscas para os lados */
-    const long = 26 * big * (0.5 + 0.5 * open);
-    for (let i = -long; i <= long; i += 1.4) {
-      const w = 1 + 2.4 * (1 - Math.abs(i) / long) * fade,
-        a = turn + 1.1;
-      R(x, rgba(Math.abs(i) < long * 0.6 ? white : bright, fade), X + cos(a) * i, Y + sin(a) * i, w, w);
-    }
+    /* um talho só, fino e comprido, que continua aberto por um instante */
+    const a = turn + 1.05,
+      long = 36 * big * (0.55 + 0.45 * open);
+    lance(x, X, Y, a, -long, long, { paint, wide: 7 * big * (1 - u) + 1, age: u * 0.9, seed, lead: -0.4 });
   } else if (by === 'naginata') {
-    /* estrela de gelo de seis pontas */
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * TAU + 0.26,
-        long = 15 * big * (0.4 + 0.6 * open);
-      for (let r = long * u * 0.7; r < long; r += 1.5)
-        R(x, rgba(r < long * 0.6 ? white : bright, fade), X + cos(a) * r, Y + sin(a) * r, 2, 2);
-      for (const s of [-0.5, 0.5])
-        R(x, rgba(bright, fade), X + cos(a + s * 0.6) * long * 0.7, Y + sin(a + s * 0.6) * long * 0.7, 2, 2);
+    /* lascas de gelo, facetadas: um lado claro e outro escuro */
+    for (let i = 0; i < 9; i++) {
+      const a = turn + (i / 9) * TAU + hash(i, seed) * 0.5,
+        long = (9 + hash(i, seed + 1) * 17) * big,
+        from = long * u * 0.9;
+      for (let r = from; r < long * (0.4 + 0.6 * open); r += 0.8) {
+        const w = (1 - r / long) * 3.2;
+        for (let o = -w; o <= w; o += 1)
+          dot(
+            x,
+            rgba(o < -0.6 ? paint[0] : o < 0.8 ? paint[1] : paint[2], 1 - u),
+            X + cos(a) * r - sin(a) * o,
+            Y + (sin(a) * r + cos(a) * o) * 0.9,
+          );
+      }
     }
   } else {
-    /* anel de choque com fogo */
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * TAU,
-        r = (4 + 17 * open) * big;
-      R(x, rgba(i % 3 ? bright : white, fade), X + cos(a) * r, Y + sin(a) * r * 0.9, 3, 3);
-      if (i % 2) R(x, rgba(deep, fade), X + cos(a) * r * 0.72, Y + sin(a) * r * 0.65, 2, 2);
+    /* pancada: o ar se comprime em volta do ponto */
+    const r = (by ? 24 : 17) * big * (0.6 + 0.4 * open);
+    bow(x, X + cos(turn) * (8 * open - r * 0.6), Y + sin(turn) * (8 * open - r * 0.6), r, turn, 1.3, 0.94, {
+      paint,
+      wide: (by ? 13 : 7) * (1 - u) + 1,
+      age: u,
+      seed,
+      ink: 0.9,
+    });
+    /* espinhos de luz que saltam do ponto da pancada */
+    for (let i = 0; i < 6; i++) {
+      const a = turn + (i / 6) * TAU + hash(i, seed) * 0.8,
+        far = (9 + hash(i, seed + 2) * 15) * big;
+      lance(x, X, Y, a, far * open * 0.8, far * (0.5 + 0.5 * open), {
+        paint,
+        wide: 4,
+        age: u,
+        seed: i,
+        ink: 0,
+      });
     }
+    if (by)
+      for (let i = 0; i < 5; i++)
+        puff(
+          x,
+          X + cos(i * 1.3) * r * 0.7,
+          Y + sin(i * 1.3) * r * 0.5 - u * 12,
+          3 + 6 * open,
+          0.5 * (1 - u),
+          SMOKE,
+        );
+    else if (strong) dustRing(x, X, Y + 6, 20, u, 7, EARTH);
   }
-  /* lascas que voam na direção do golpe */
-  for (let i = 0; i < 9; i++) {
-    const a = turn + (i / 8 - 0.5) * 2.2,
-      r = open * (14 + ((i * 5) % 4) * 6) * big;
-    R(
-      x,
-      rgba(i % 2 ? white : bright, fade),
-      X + cos(a) * r,
-      Y + sin(a) * r + (by === 'kanabo' ? u * u * 14 : u * u * 5),
-      i % 3 ? 2 : 3,
-      2,
-    );
-  }
+  spatter(x, X, Y, turn, 1.7, strong ? 15 : 8, 34 * big, u, undefined, seed);
+  sparks(x, X, Y, turn, 1.5, strong ? 15 : 8, 44 * big, u, paint, by === 'kanabo' ? 16 : 9, seed);
 }

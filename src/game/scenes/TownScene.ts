@@ -864,7 +864,16 @@ export class TownScene extends HighScene {
     }
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
-    night(v, ox, oy, t, morning ? 0.24 : 0.6, [[DEN_FIRE.x, DEN_FIRE.y, 175, 0.95]], [[226, 90, 70, 0.4]]);
+    night(
+      v,
+      ox,
+      oy,
+      t,
+      morning ? 0.24 : 0.6,
+      [[DEN_FIRE.x, DEN_FIRE.y, 175, 0.95]],
+      [[226, 90, 70, 0.4]],
+      false,
+    );
     x.save();
     x.translate(-ox, -oy);
     denAir(x, t, morning);

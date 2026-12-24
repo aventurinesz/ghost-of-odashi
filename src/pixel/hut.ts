@@ -16,6 +16,7 @@ import {
   type Tones,
 } from './draw';
 import { embers, houseMap, type Prop } from './house';
+import { vapor } from './land';
 
 /** DENTRO DA CASINHA: um cômodo só, com o braseiro no meio. */
 const FLOOR = 234;
@@ -311,8 +312,7 @@ export function roomAir(x: Ctx, t: number): void {
   for (let i = 0; i < 8; i++) {
     const u = (t * 0.24 + i / 8) % 1,
       r = floor(2 + u * 8);
-    x.fillStyle = `rgba(255,246,236,${(0.3 * sin(u * 3.14)).toFixed(2)})`;
-    x.fillRect(floor(FIRE.x + sin(u * 5 + i * 1.7) * 7) - r, floor(146 - u * 50) - (r >> 1), r * 2, r);
+    vapor(x, FIRE.x + sin(u * 5 + i * 1.7) * 7, 146 - u * 50, r, 0.36 * sin(u * 3.14), i, '255,246,236');
   }
   for (let i = 0; i < 16; i++) {
     const u = (t * 0.05 + hash(i, 1)) % 1;

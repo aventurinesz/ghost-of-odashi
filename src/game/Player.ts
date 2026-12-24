@@ -3,6 +3,7 @@ import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
 import type { WeaponId } from '../art/arsenal';
 import { eruption, gather, impact, liftWave, moon, palmBlast, thump } from '../pixel/bursts';
+import { EARTH, dustRing, puff, rocks } from '../pixel/brush';
 import { R, glow, type View } from '../pixel/draw';
 import { MOON, PALM, SLAM, SWEEP, VOLCANO, WAVE, WHIRL, wielded } from '../pixel/moves';
 import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
@@ -164,7 +165,7 @@ export class Player {
   /** para que lado a cabeça cai: 1 direita, -1 esquerda */
   private side = 1;
   /** último golpe que acertou algo duro */
-  private knock = { x: 0, y: 0, at: -9, strong: false };
+  private knock = { x: 0, y: 0, at: -9, strong: false, turn: 0 };
   /** sem o braço esquerdo */
   maimed = maimed(game.get().quest);
   /** com o braço esquerdo feito de luz */
@@ -485,6 +486,7 @@ export class Player {
       y: y - lerp(20, dy < 0 ? 26 : 8, Math.abs(dy)),
       at: this.t,
       strong,
+      turn: Math.atan2(dy, dx),
     };
     audio.knock(strong);
   }
@@ -747,7 +749,7 @@ export class Player {
     return true;
   }
 
-  /** deitado de costas, com estrelas rodando sobre a cabeça enquanto está desmaiado */
+  /** deitado de costas; desmaiado, só o bafo curto mostra que está vivo */
   private drawLying(x: Ctx, fall: number, shut: boolean): void {
     const { t, body: h } = this,
       who = game.get().hero,
@@ -773,15 +775,16 @@ export class Player {
     });
     x.restore();
     if (!flat || !shut) return;
-    for (let i = 0; i < 4; i++) {
-      const a = t * 3.4 + (i * Math.PI) / 2,
-        X = h.x + 16 * this.side + Math.cos(a) * 13,
-        Y = h.y - 26 + Math.sin(a) * 4;
-      R(x, '#5e4628', X - 2, Y, 5, 1);
-      R(x, '#5e4628', X, Y - 2, 1, 5);
-      R(x, '#ffe08a', X - 1, Y, 3, 1);
-      R(x, '#ffe08a', X, Y - 1, 1, 3);
-    }
+    const u = (t * 0.55) % 1;
+    for (let i = 0; i < 3; i++)
+      puff(
+        x,
+        h.x + (24 + i * 2 + u * 9) * this.side,
+        h.y - 14 - u * 12 - i * 2,
+        1.5 + u * 3.5,
+        0.34 * Math.sin(u * Math.PI),
+        ['236,240,248', '206,214,230', '170,180,204'],
+      );
   }
 
   /** como o corpo está agora, para person() */
@@ -937,114 +940,63 @@ export class Player {
       });
     }
     x.globalAlpha = 1;
-    /* poeira levantada no impulso */
-    if (d && d.t < 0.5)
+    /* poeira levantada no impulso, que fica para trás */
+    if (d && d.t < 0.6)
       for (let i = 0; i < 9; i++) {
-        const u = d.t / 0.5,
-          far = (6 + (i % 4) * 5) * (1 - (1 - u) ** 2),
-          a = (i / 9) * Math.PI * 2,
-          size = 2 + ((i + 1) % 3);
-        R(
+        const u = d.t / 0.6,
+          far = (4 + (i % 5) * 8) * (1 - (1 - u) ** 2),
+          s = (i % 3) - 1;
+        puff(
           x,
-          `rgba(255,240,214,${(0.5 * (1 - u)).toFixed(2)})`,
-          d.x - d.dx * far + Math.cos(a) * far * 0.7,
-          d.y - 2 - d.dy * far * 0.5 + Math.sin(a) * far * 0.3 - u * 5,
-          size,
-          size,
+          d.x - d.dx * far * 0.5 - d.dy * s * (5 + u * 8),
+          d.y - 2 - d.dy * far * 0.4 + d.dx * s * 3 - u * 7,
+          2.5 + u * (3 + (i % 3) * 2),
+          0.55 * (1 - u),
+          EARTH,
         );
       }
     const pose = this.pose(talking);
     thump(x, this.quake.x, this.quake.y, (t - this.quake.at) / 0.5);
     /* poeira que o ataque forte levanta atrás dos pés */
-    if (since > 0 && since < 0.45) {
+    if (since > 0 && since < 0.5) {
       const { dx, dy } = this.blow,
-        k = since / 0.45,
+        k = since / 0.5,
         far = 1 - (1 - k) ** 2;
-      for (let i = 0; i < 10; i++) {
-        const side = (i % 5) - 2,
-          back = 6 + far * (10 + (i % 3) * 7);
-        R(
+      for (let i = 0; i < 9; i++) {
+        const side = (i % 3) - 1,
+          back = 5 + far * (8 + (i % 4) * 9);
+        puff(
           x,
-          `rgba(255,240,214,${(0.55 * (1 - k)).toFixed(2)})`,
-          h.x - dx * back - dy * side * (4 + far * 3),
-          h.y - 2 - dy * back * 0.6 + dx * side * 2 - k * (3 + (i % 4) * 2),
-          2 + (i % 2),
-          2 + (i % 2),
+          h.x - dx * back - dy * side * (4 + far * 7),
+          h.y - 2 - dy * back * 0.6 + dx * side * 3 - k * 6,
+          2 + k * (4 + (i % 3) * 2),
+          0.6 * (1 - k),
+          EARTH,
         );
       }
     }
     /* poeira ao tocar o chão */
-    if (this.landed < 0.35)
-      for (let i = 0; i < 8; i++) {
-        const k = this.landed / 0.35,
-          s = i < 4 ? -1 : 1;
-        R(
-          x,
-          `rgba(255,240,214,${(0.5 * (1 - k)).toFixed(2)})`,
-          h.x + s * (6 + (i % 4) * 3 + k * 9),
-          h.y - 2 - (i % 4) * k * 3,
-          2 + (i % 2),
-          2,
-        );
-      }
+    if (this.landed < 0.4) dustRing(x, h.x, h.y - 1, 22, 0.05 + (this.landed / 0.4) * 0.95, 9);
     /* pisca enquanto sente o golpe */
     if (this.pain > 0 && Math.floor(this.pain * 18) % 2) x.globalAlpha = 0.4;
     person(x, who, h.x, h.y, pose);
     x.globalAlpha = 1;
-    /* clarão do impacto: uma estrela que se abre e some depressa; cada arma tem o seu */
-    this.sparks = this.sparks.filter((s) => t - s.at < (s.by ? 0.26 : 0.16));
-    for (const s of this.sparks) {
-      if (s.by) {
-        impact(x, s.by, s.x, s.y, s.turn, s.strong, (t - s.at) / 0.26);
-        continue;
-      }
-      const u = (t - s.at) / 0.16,
-        long = (s.strong ? 15 : 9) * (0.5 + 0.5 * u),
-        from = long * u * 0.8;
-      for (let i = 0; i < 8; i++) {
-        const a = (i * Math.PI) / 4 + 0.2,
-          tip = i % 2 ? long * 0.6 : long;
-        for (let r = from * (tip / long); r < tip; r += 1.5)
-          R(
-            x,
-            r < tip * 0.6 ? '#ffffff' : '#ffd98a',
-            s.x + Math.cos(a) * r,
-            s.y + Math.sin(a) * r * 0.85,
-            2,
-            2,
-          );
-      }
-    }
+    /* o impacto; cada arma tem o seu */
+    this.sparks = this.sparks.filter((s) => t - s.at < 0.3);
+    for (const s of this.sparks) impact(x, s.by, s.x, s.y, s.turn, s.strong, (t - s.at) / 0.3);
     /* lascas de onde o golpe acertou */
     const { knock } = this,
-      hit = (t - knock.at) / (knock.strong ? 0.42 : 0.28);
-    if (hit < 1)
-      for (let i = 0; i < (knock.strong ? 14 : 8); i++) {
-        const a = i * 2.4,
-          far = (1 - (1 - hit) ** 2) * (knock.strong ? 20 : 12) * (0.6 + (i % 3) * 0.2),
-          size = hit < 0.5 ? 2 : 1;
-        R(
-          x,
-          ['#fff0cc', '#d9b077', '#8f684a'][i % 3]!,
-          knock.x + Math.cos(a) * far,
-          knock.y + Math.sin(a) * far * 0.8 + hit * hit * 12,
-          size,
-          size,
-        );
-      }
+      hit = (t - knock.at) / (knock.strong ? 0.45 : 0.32);
+    if (hit < 1) {
+      impact(x, undefined, knock.x, knock.y, knock.turn, knock.strong, hit);
+      rocks(x, knock.x, knock.y + 4, hit, knock.strong ? 8 : 4, knock.strong ? 46 : 28, 14);
+    }
     /* poeirinha dos passos */
     if (h.moving && !pose.z)
-      for (let i = 0; i < 3; i++) {
-        const u = (h.step / 12 + i / 3) % 1,
+      for (let i = 0; i < 2; i++) {
+        const u = (h.step / 12 + i / 2) % 1,
           back = h.facing === 'right' ? -1 : h.facing === 'left' ? 1 : 0;
-        R(
-          x,
-          `rgba(255,240,214,${(0.5 * (1 - u)).toFixed(2)})`,
-          h.x - 4 + i * 3 + back * u * 12,
-          h.y - 1 - u * 5,
-          2,
-          2,
-        );
+        puff(x, h.x - 3 + i * 5 + back * u * 13, h.y - 1 - u * 4, 1.5 + u * 2.5, 0.38 * (1 - u), EARTH);
       }
   }
 }
