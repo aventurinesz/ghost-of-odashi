@@ -141,7 +141,9 @@ export const CITY_TALK = {
       quem: 'captain',
       fala: 'Kurogane, o General das Cinzas. Os outros Yurais obedecem a ele. Perdi bons soldados ali.',
     },
-    { quem: 'heroi', fala: 'Um general dos Yurais... Foi um deles que levou o meu braço.' },
+    { quem: 'heroi', fala: 'Um general... De armadura vermelha e chifres de ouro?' },
+    { quem: 'captain', fala: 'Você já o viu?' },
+    { quem: 'heroi', fala: 'Foi ele que destruiu a minha vila. E levou o meu braço.' },
     { quem: 'captain', fala: '...Ninguém vai pensar menos de você se disser não.' },
     { quem: 'heroi', fala: 'Naquela noite eu não consegui. Agora eu consigo.' },
   ],
@@ -267,6 +269,8 @@ export const CITY_TALK = {
   /** Kurogane, o chefe dos Yurais: ao surgir, e nas outras vezes em que se volta a enfrentá-lo */
   chefeSurge: [
     { quem: 'chefe', fala: 'Luz azul... Então é você que anda apagando os meus.' },
+    { quem: 'heroi', fala: 'É você... Você destruiu a minha vila!' },
+    { quem: 'chefe', fala: 'Eu me lembro daquela noite. E do braço que a minha espada levou.' },
     { quem: 'heroi', fala: 'Você... fala?' },
     { quem: 'chefe', fala: 'Os pequenos só têm fome. Eu penso. E tenho um nome: Kurogane.' },
     { quem: 'heroi', fala: 'Então guarde o meu rosto, Kurogane. Desta vez, eu não vou cair.' },
@@ -278,7 +282,7 @@ export const CITY_TALK = {
   /** derrotado */
   chefeCai: [
     { quem: 'chefeFerido', fala: 'Acabou... Que estranho. Pela primeira vez, está tudo em silêncio.' },
-    { quem: 'heroi', fala: 'Por que vocês atacam as vilas? Por que atacaram a minha?' },
+    { quem: 'heroi', fala: 'Por que a minha vila? O que nós fizemos para você?' },
     { quem: 'chefeFerido', fala: 'Você acha que eu escolhi? Eu só faço parte de um grande jogo.' },
     { quem: 'heroi', fala: 'Um jogo? De quem?' },
     { quem: 'chefeFerido', fala: 'De uma entidade. Ela nos move como peças. Eu ouço as ordens, e obedeço.' },

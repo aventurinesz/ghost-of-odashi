@@ -49,6 +49,7 @@ const PLACES: Record<Place, () => Generator<void>> = {
     yield* until(stepMap);
     yield* each(VILLAGE_PROPS);
     yield* breed();
+    yield* forgeOverlord([1]);
     yield* kindle();
     yield* ashes();
   },

@@ -817,14 +817,14 @@ export function bequest(
 }
 
 /** pinta adiantado, um quadro por vez */
-export function* forgeOverlord(): Generator<void> {
-  for (const phase of [1, 2] as const) {
+export function* forgeOverlord(phases: readonly Phase[] = [1, 2]): Generator<void> {
+  for (const phase of phases) {
     for (let f = 0; f < BEATS; f++) {
       drawn(phase, 'walk', f);
       yield;
     }
     for (const move of Object.keys(PATHS) as (keyof typeof PATHS)[]) {
-      if (phase === 1 && !['wind', 'cut', 'roar', 'hurt'].includes(move)) continue;
+      if (phase === 1 && !['wind', 'cut', 'air', 'land', 'roar', 'hurt'].includes(move)) continue;
       for (let f = 0; f < STEPS; f++) {
         drawn(phase, move, f);
         yield;

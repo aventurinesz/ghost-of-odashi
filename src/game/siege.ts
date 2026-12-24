@@ -1,10 +1,11 @@
 import { ATTACK_TALK, TOO_MANY } from '../art/attackScript';
 import { cl, ctxOf, lerp, mk, ss, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
-import { SIZE, beast, eyes, type Mode } from '../pixel/beasts';
+import { SIZE } from '../pixel/beasts';
 import { R, glow, shadow, type View } from '../pixel/draw';
 import { eyelids } from '../pixel/dream';
 import type { Prop } from '../pixel/house';
+import { overlord, overlordAir, type Move, type Stance } from '../pixel/overlord';
 import type { Light } from '../pixel/night';
 import { person } from '../pixel/people';
 import { blaze, cinders, scorch, smoke } from '../pixel/ruin';
@@ -22,23 +23,29 @@ import { look, steer, walker, type IsFree, type Walker } from './walker';
  * O ATAQUE À VILA, do momento em que se sai de casa até a mãe levar quem joga embora.
  * Mude aqui o tamanho da luta.
  */
-/** quantas criaturas derrubar até a gigante aparecer, e o tempo máximo de luta, em segundos */
+/** quantas criaturas derrubar até Kurogane aparecer, e o tempo máximo de luta, em segundos */
 const ENOUGH = 13;
 const LONGEST = 95;
 /** quantas atacam juntas, no começo e no fim */
 const FEW = 3;
 const MANY = 6;
-/** abaixo desta vida não se cai mais: a gigante chega antes da hora */
+/** abaixo desta vida não se cai mais: Kurogane chega antes da hora */
 const LAST_BREATH = 6;
 /** quanto dura a imagem parada do golpe, em segundos */
 const IMPACT = 0.62;
+/** quanto Kurogane leva para chegar a cada pose, em segundos */
+const POSE = 0.16;
 
+/** KUROGANE, o mesmo que se reencontra na cidade do grande shogunato */
 interface Boss {
   x: number;
   y: number;
   z: number;
   s: number;
-  mode: Mode;
+  move: Move;
+  /** quando essa pose começou, e quanto leva para chegar nela */
+  since: number;
+  time: number;
   white: boolean;
 }
 
@@ -115,7 +122,7 @@ export class Siege {
   private homeAt = Infinity;
   private broken = false;
   private boss: Boss | undefined;
-  /** segundos desde o golpe da gigante; -1 antes dele */
+  /** segundos desde o golpe de Kurogane; -1 antes dele */
   private impact = -1;
   private mother: Mother | undefined;
   /** a lanterna no ar */
@@ -153,6 +160,14 @@ export class Siege {
     /* na imagem parada do golpe, o mundo inteiro para */
     if (this.impact < 0 || this.impact > IMPACT)
       this.horde.update(dt, player.body, safe, (n, from) => this.wound(n, from));
+  }
+
+  /** muda a pose de Kurogane */
+  private act(move: Move, time = POSE): void {
+    Object.assign(this.boss!, { move, time, since: this.t });
+  }
+  private stance({ s, z, move, since, time, white }: Boss): Stance {
+    return { s, z, white, move, phase: 1, u: move === 'walk' ? 0.25 : (this.t - since) / time };
   }
 
   private quake(power: number, time: number): void {
@@ -267,7 +282,7 @@ export class Siege {
     }
   }
 
-  /** a gigante chega e, com um golpe só, acaba a luta */
+  /** Kurogane cai do céu e, com um golpe só, acaba a luta */
   private *fall(): Script {
     const { horde, player } = this,
       h = player.body;
@@ -281,27 +296,30 @@ export class Siege {
     }
     yield* this.voices.say(ATTACK_TALK.cercado);
 
-    /* a sombra cresce no chão antes de ela cair do céu */
+    /* a sombra cresce no chão antes de ele cair do céu */
     const s = this.isFree(h.x + 50, h.y) ? 1 : -1,
-      boss: Boss = (this.boss = { x: h.x + s * 54, y: h.y + 1, z: 420, s: -s, mode: 'hurt', white: false });
+      boss: Boss = (this.boss = {
+        ...{ x: h.x + s * 76, y: h.y + 1, z: 420, s: -s, white: false },
+        ...{ move: 'air', since: this.t, time: 0.3 },
+      });
     h.facing = s > 0 ? 'right' : 'left';
-    this.aim = { x: h.x + s * 24, y: h.y - 44 };
+    this.aim = { x: h.x + s * 34, y: h.y - 56 };
     yield* wait(0.85, (u) => (boss.z = 420 * (1 - u * u)));
     boss.z = 0;
-    boss.mode = 'walk';
+    this.act('land', 0.1);
     this.quake(11, 0.8);
     horde.scatter(boss.x, boss.y, 190);
     horde.burst(boss.x, boss.y - 4, 26, 190);
-    yield* wait(0.6);
-    boss.mode = 'roar';
+    yield* wait(0.8);
+    this.act('roar', 0.3);
     audio.roar(1);
     player.jolt(4, 1);
     yield* wait(1.25);
-    boss.mode = 'wind';
+    this.act('wind', 0.4);
     yield* wait(0.75);
 
     /* o golpe */
-    boss.mode = 'claw';
+    this.act('cut', 0.12);
     boss.x -= s * 16;
     audio.slash();
     audio.loop('numb');
@@ -314,15 +332,15 @@ export class Siege {
     player.faint();
     yield* wait(0.3, (u) => (player.lying = { fall: u, shut: false }));
     yield* wait(0.9);
-    boss.mode = 'walk';
+    this.act('walk');
     yield* wait(0.7, (u) => (this.lids = 2 - 1.55 * ss(0, 1, u)));
     yield* wait(0.5);
     yield* wait(0.8, (u) => (this.lids = 0.45 + 0.75 * ss(0, 1, u)));
     yield* this.voices.say(ATTACK_TALK.queda);
-    /* ela se aproxima para acabar com tudo */
+    /* ele se aproxima para acabar com tudo */
     const from = boss.x;
     yield* wait(0.6, (u) => (boss.x = from + -s * 6 * u));
-    boss.mode = 'wind';
+    this.act('wind', 0.4);
     yield* wait(0.5);
   }
 
@@ -360,7 +378,7 @@ export class Siege {
     const x0 = m.body.x + s * 10,
       y0 = m.body.y - 26,
       x1 = boss.x,
-      y1 = boss.y - 46;
+      y1 = boss.y - 78;
     yield* wait(
       0.32,
       (u) => (this.thrown = { x: lerp(x0, x1, u), y: lerp(y0, y1, u) - Math.sin(u * Math.PI) * 26 }),
@@ -371,7 +389,7 @@ export class Siege {
     player.jolt(8, 0.6);
     horde.burst(x1, y1, 40, 240);
     horde.scatter(h.x, h.y, 330);
-    boss.mode = 'hurt';
+    this.act('hurt', 0.12);
     boss.white = true;
     for (let i = 0; i < 9; i++)
       this.wall.push([h.x + s * (36 + (i % 3) * 7), h.y - 34 + i * 8, this.t + i * 0.03]);
@@ -379,9 +397,9 @@ export class Siege {
     boss.white = false;
     yield* wait(0.55, (u) => (boss.x = x1 + s * 66 * (1 - (1 - u) ** 2)));
     audio.roar(0.7);
-    boss.mode = 'roar';
+    this.act('roar', 0.2);
     yield* wait(0.7);
-    boss.mode = 'walk';
+    this.act('walk');
 
     yield* this.run(h.x + s * 3, h.y - 9, 130);
     m.body.facing = 'down';
@@ -418,7 +436,7 @@ export class Siege {
         base: boss.y,
         draw: (x) => {
           if (boss.z) shadow(x, boss.x, boss.y - 1, 34 * (1 - boss.z / 460), 10 * (1 - boss.z / 460), 0.55);
-          beast(x, 'brute', boss.x, boss.y, { ...boss, step: 0.25 });
+          overlord(x, boss.x, boss.y, this.stance(boss));
         },
       });
     if (mother) out.push({ base: mother.body.y, draw: (x) => this.drawMother(x) });
@@ -491,7 +509,7 @@ export class Siege {
     for (const [X, Y, size] of EMBERS) if (size) out.push([X, Y - 12, 56, 0.8]);
     if (this.wall.length) out.push([this.wall[4]![0], this.wall[4]![1] - 20, 120, 1]);
     if (this.thrown) out.push([this.thrown.x, this.thrown.y, 70, 1]);
-    if (this.boss) out.push([this.boss.x, this.boss.y - 44 - this.boss.z, 80, 0.7]);
+    if (this.boss) out.push([this.boss.x, this.boss.y - 60 - this.boss.z, 100, 0.8]);
     if (this.mother) out.push([this.mother.body.x, this.mother.body.y - 18, 66, 0.8]);
     return out;
   }
@@ -501,7 +519,7 @@ export class Siege {
     const { t, boss, thrown } = this,
       /* quem pode estar na frente do fogo: x, pé, meia largura e altura */
       bodies: number[][] = this.horde.foes.map((f) => [f.x, f.y, 18 * SIZE[f.kind], 34 * SIZE[f.kind]]);
-    if (boss) bodies.push([boss.x, boss.y, 18 * SIZE.brute, 40 * SIZE.brute]);
+    if (boss) bodies.push([boss.x, boss.y, 46, 145]);
     for (const p of [this.player.body, this.mother?.body]) if (p) bodies.push([p.x, p.y, 12, 46]);
     x.save();
     x.globalCompositeOperation = 'lighten';
@@ -533,7 +551,7 @@ export class Siege {
       )
         for (const u of [0.35, 0.68]) smoke(x, X + wide * u, w.prop.base - 74, t + u * 3, 1);
     }
-    if (boss?.mode === 'walk') eyes(x, 'brute', boss.x, boss.y - boss.z, boss.s, t);
+    if (boss && !boss.white) overlordAir(x, boss.x, boss.y, this.stance(boss), t);
     if (thrown) {
       this.lantern(x, thrown.x, thrown.y);
       glow(x, thrown.x, thrown.y, 30, '255,190,90', 0.7);
@@ -570,7 +588,7 @@ export class Siege {
     if (this.lids < 2) eyelids(this.lids, w, h, x);
   }
 
-  /** O GOLPE: a imagem para e só sobram as duas silhuetas e o risco das garras. */
+  /** O GOLPE: a imagem para e só sobram as duas silhuetas e o risco da espada. */
   private still({ x, w, h }: View, ox: number, oy: number): void {
     const u = this.impact / IMPACT,
       pale = this.impact < 0.09,
@@ -579,7 +597,7 @@ export class Siege {
       { boss, player } = this;
     c.translate(-ox, -oy);
     /* os dois um pouco afastados, para cada silhueta se ler sozinha */
-    if (boss) beast(c, 'brute', boss.x - boss.s * 30, boss.y, { s: boss.s, mode: 'claw' });
+    if (boss) overlord(c, boss.x - boss.s * 44, boss.y, { s: boss.s, phase: 1, move: 'cut', u: 1 });
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-in';
     c.fillStyle = pale ? '#a81420' : '#0c0206';
@@ -618,18 +636,18 @@ export class Siege {
       c.fillRect(0, 0, w, h);
       x.drawImage(cast, dx, dy);
     }
-    /* os três rasgos das garras */
+    /* o rasgo da espada: um corte só, com um fio ao lado */
     const cut = Math.min(1, u * 4);
-    for (let n = 0; n < 3; n++)
+    for (let n = 0; n < 2; n++)
       for (let i = 0; i < 90 * cut; i++) {
         const k = i / 90,
-          thick = Math.round(5 * Math.sin(k * Math.PI) * (n === 1 ? 1.2 : 0.8) * (1 - u * 0.5));
+          thick = Math.round((n ? 3 : 10) * Math.sin(k * Math.PI) * (1 - u * 0.5));
         if (thick < 1) continue;
         R(
           x,
           '#fff4e4',
           X + (boss?.s ?? 1) * (50 - k * 104) + n * 3,
-          Y - 40 + k * 78 + (n - 1) * 12 + Math.sin(k * Math.PI) * 8,
+          Y - 40 + k * 78 + n * 17 + Math.sin(k * Math.PI) * 8,
           2,
           thick,
         );

@@ -3,10 +3,10 @@ import { R, shadow } from './draw';
 import { brush, crisp } from './people';
 
 /*
- * AS CRIATURAS VERMELHAS que atacam a vila. O desenho é um só, em três tamanhos: a rastejante,
- * a alta e a gigante. Mude aqui as cores e as proporções.
+ * AS CRIATURAS VERMELHAS que atacam a vila. O desenho é um só, em dois tamanhos: a rastejante
+ * e a alta. Mude aqui as cores e as proporções.
  */
-export type Kind = 'imp' | 'oni' | 'brute';
+export type Kind = 'imp' | 'oni';
 /** andando, armando o golpe, golpeando, encolhida de dor ou urrando */
 export type Mode = 'walk' | 'wind' | 'claw' | 'hurt' | 'roar';
 
@@ -22,7 +22,7 @@ const C = {
   B: '#86644f',
   z: '#1e0408',
 };
-export const SIZE: Record<Kind, number> = { imp: 1, oni: 1.42, brute: 2.35 };
+export const SIZE: Record<Kind, number> = { imp: 1, oni: 1.42 };
 /** folha de um desenho no tamanho 1, e onde ficam os pés nela */
 const W = 78,
   H = 66,
@@ -45,7 +45,6 @@ function build(kind: Kind, mode: Mode, f: number): HTMLCanvasElement {
     x = ctxOf(c),
     { E, P, limb } = brush(() => x, C),
     big = kind !== 'imp',
-    giant = kind === 'brute',
     ph = (f / BEATS) * TAU,
     walks = mode === 'walk',
     /* o corpo recua para armar o golpe e se joga para a frente ao dar */
@@ -62,7 +61,7 @@ function build(kind: Kind, mode: Mode, f: number): HTMLCanvasElement {
   x.translate(CX, FOOT);
 
   const claws = (X: number, Y: number, a: number, dark: boolean) => {
-    const long = giant ? 7.6 : 6.4;
+    const long = 6.4;
     for (const s of [-0.42, 0, 0.42])
       limb(
         dark ? 'B' : 'b',
@@ -165,7 +164,6 @@ function build(kind: Kind, mode: Mode, f: number): HTMLCanvasElement {
     );
   limb('h', chest[0] + 2.6, chest[1] - 0.6, 0.8, chest[0] + 0.4, chest[1] + 3.6, 0.5);
   limb('h', chest[0] + 1.4, chest[1] + 1.4, 0.5, chest[0] + 4.6, chest[1] + 2.4, 0.4);
-  if (giant) limb('y', chest[0] + 2.4, chest[1], 0.4, chest[0] + 0.8, chest[1] + 3, 0.3);
   leg(true);
 
   /* cabeça: chifres, focinho e presas */
@@ -173,7 +171,7 @@ function build(kind: Kind, mode: Mode, f: number): HTMLCanvasElement {
     gape = mode === 'roar' ? 5 : mode === 'claw' || mode === 'wind' ? 3.4 : 1.6;
   limb('m', chest[0] + 2, chest[1] - 2, 4, a - 2, b + 1, 3.6);
   const horn = (dx: number, dark: boolean) => {
-    const L = giant ? 1.35 : big ? 1.15 : 0.85;
+    const L = big ? 1.15 : 0.85;
     limb(dark ? 'B' : 'b', a + dx, b - 3.6, 1.8, a + dx - 4 * L, b - 9 * L, 1.3);
     limb(dark ? 'B' : 'b', a + dx - 4 * L, b - 9 * L, 1.3, a + dx - 1.4 * L, b - 14.4 * L, 0.3);
   };
@@ -297,7 +295,7 @@ export function rift(x: Ctx, X: number, Y: number, size: number, u: number, t: n
 
 /** pinta adiantado os desenhos, um por vez, para não travar na hora do ataque */
 export function* breed(): Generator<void> {
-  for (const kind of ['imp', 'oni', 'brute'] as const) {
+  for (const kind of ['imp', 'oni'] as const) {
     for (let f = 0; f < BEATS; f++) {
       drawn(kind, 'walk', f);
       yield;
