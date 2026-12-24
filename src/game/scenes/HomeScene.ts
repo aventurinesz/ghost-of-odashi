@@ -99,6 +99,13 @@ export class HomeScene extends StageScene {
 
   /** back: voltando da vila, com a conversa da manhã já terminada; at: onde o jogo salvo parou */
   init({ back = false, at }: { back?: boolean; at?: { x: number; y: number } } = {}): void {
+    /* história nova: apaga a anterior antes de criar o herói, que nasce com o braço e a arma da missão atual */
+    if (!back) {
+      game.set({ quest: 'none', reaped: 0, lesson: 0, count: 0, tasks: {}, night: false, met: [] });
+      game.set({ coins: 0, weapons: [], weapon: 'katana', shop: false });
+      stats.set(BEGINNER);
+      refill();
+    }
     this.t = back ? 100 : 0;
     this.after = back ? 99 : -1;
     this.leaving = -1;
@@ -130,11 +137,6 @@ export class HomeScene extends StageScene {
     game.set({ near: undefined, free: back });
     /* quem entrou antes de escurecer de vez já encontra a missão da noite */
     if (back && game.get().night && game.get().quest === 'free') game.set({ quest: 'return' });
-    if (back) return;
-    game.set({ quest: 'none', reaped: 0, lesson: 0, count: 0, tasks: {}, night: false, met: [] });
-    game.set({ coins: 0, weapons: [], weapon: 'katana', shop: false });
-    stats.set(BEGINNER);
-    refill();
   }
 
   protected paint(dt: number): void {
