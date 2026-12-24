@@ -18,7 +18,7 @@ export type CityId = keyof typeof CITY_FOLK;
 /** O CHEFE do bairro queimado, e o que o poder dele faz */
 export const OVERLORD_NAME = 'Kurogane';
 export const EMBER_WON = 'O seu braço ficou mais forte! Golpes de luz: +25% de dano';
-export const EMBER_TEXT = 'Fogo de Kurogane: golpes de luz com +25% de dano';
+export const EMBER_TEXT = 'Poder de Kurogane: golpes de luz com +25% de dano';
 
 export const CITY_NAME = 'Cidade do Grande Shogunato';
 
@@ -290,13 +290,13 @@ export const CITY_TALK = {
     { quem: 'chefeFerido', fala: 'Nem eu sei. Eu, que comandei todos os outros... nunca soube.' },
     { quem: 'chefeFerido', fala: 'Mas hoje você derrubou uma peça importante. Ela vai notar você.' },
     { quem: 'heroi', fala: 'Que note. Eu não vou parar.' },
-    { quem: 'chefeFerido', fala: 'Ha... Então leve o meu fogo. Nas minhas mãos, ele só serviu a ela.' },
+    { quem: 'chefeFerido', fala: 'Ha... Então leve o meu poder. Nas minhas mãos, ele só serviu a ela.' },
   ],
   /** enquanto ele se desfaz */
   chefeAdeus: [{ quem: 'chefeFerido', fala: 'Nas suas... talvez ele vença o jogo.' }],
   acabou: [{ quem: 'heroi', fala: 'Todos aprisionados. O comandante precisa saber.' }],
   giganteFim: [
-    { quem: 'heroi', fala: 'O meu braço... O fogo dele está aqui, dentro da luz!' },
+    { quem: 'heroi', fala: 'O meu braço... O poder dele está aqui, dentro da luz!' },
     { quem: 'heroi', fala: 'Eu consegui. Mãe... eu consegui.' },
     { quem: 'heroi', fala: 'Um grande jogo... O comandante precisa saber disso.' },
   ],

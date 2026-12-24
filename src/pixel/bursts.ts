@@ -84,25 +84,6 @@ export function liftWave(x: Ctx, X: number, Y: number, u: number): void {
   }
 }
 
-/** o fogo do Yurai-chefe em volta de um golpe de luz: um anel de brasas; flat: deitado no chão */
-export function embers(x: Ctx, X: number, Y: number, r: number, u: number, flat = false): void {
-  if (u <= 0 || u >= 1) return;
-  const open = ease(u);
-  glow(x, X, Y, r * 1.3, '255,130,60', 0.35 * (1 - u));
-  for (let i = 0; i < 42; i++) {
-    const a = (i / 42) * TAU + i * 0.7,
-      far = r * open * (0.75 + ((i * 7) % 5) * 0.11);
-    R(
-      x,
-      rgba(i % 3 ? '255,138,60' : '255,229,146', 1 - u),
-      X + cos(a) * far,
-      Y + sin(a) * far * (flat ? 0.42 : 0.9) - u * 8,
-      i % 2 ? 2 : 3,
-      2,
-    );
-  }
-}
-
 /** LUA AZUL, o golpe carregado da katana: uma lua crescente que voa na direção (dx, dy) */
 export function moon(x: Ctx, X: number, Y: number, dx: number, dy: number, u: number, t: number): void {
   if (u >= 1) return;

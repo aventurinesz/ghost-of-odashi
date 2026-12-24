@@ -6,7 +6,6 @@ import type { Prop } from '../pixel/house';
 import type { Light } from '../pixel/night';
 import { digits } from '../pixel/training';
 import { caught, damageOf, type Spot, type Swing } from './blows';
-import { empowered } from '../state/game';
 import type { IsFree } from './walker';
 
 /*
@@ -68,8 +67,6 @@ interface Tag {
   n: number;
   strong: boolean;
   boosted: boolean;
-  /** golpe do braço de luz fortalecido */
-  light: boolean;
   side: number;
   t: number;
 }
@@ -148,7 +145,7 @@ export class Horde {
   /** o número do dano, que sobe e some */
   tag(x: number, y: number, n: number, s: Swing): void {
     this.tags.push({
-      ...{ x, y, n, strong: s.strong, boosted: s.boost > 1, light: !!s.blow.light && empowered() },
+      ...{ x, y, n, strong: s.strong, boosted: s.boost > 1 },
       side: [0, 15, -15][this.count++ % 3]!,
       t: 0,
     });
@@ -378,7 +375,7 @@ export class Horde {
         h.n,
         h.x + h.side * up,
         Math.round(h.y - up * 14),
-        h.light ? '#8fdcff' : h.boosted ? '#ff7048' : h.strong ? '#ffb43c' : '#fff4d6',
+        h.boosted ? '#ff7048' : h.strong ? '#ffb43c' : '#fff4d6',
       );
     }
     x.globalAlpha = 1;

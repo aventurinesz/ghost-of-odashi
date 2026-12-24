@@ -2,11 +2,11 @@ import { H, W } from '../art/surface';
 import { cl, lerp, type Ctx } from '../art/util';
 import { audio } from '../audio/AudioDirector';
 import type { WeaponId } from '../art/arsenal';
-import { embers, eruption, gather, impact, liftWave, moon, palmBlast, thump } from '../pixel/bursts';
+import { eruption, gather, impact, liftWave, moon, palmBlast, thump } from '../pixel/bursts';
 import { R, glow, type View } from '../pixel/draw';
 import { MOON, PALM, SLAM, SWEEP, VOLCANO, WAVE, WHIRL, wielded } from '../pixel/moves';
 import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
-import { armed, empowered, game, maimed, radiant } from '../state/game';
+import { armed, game, maimed, radiant } from '../state/game';
 import { breathe, spend, type COST } from '../state/vitals';
 import {
   BLOWS,
@@ -830,9 +830,7 @@ export class Player {
       glow(x, X, Y, 24, '90,170,255', 0.2 * beat);
       return;
     }
-    const ember = empowered();
-    glow(x, X, Y, ember ? 56 : 46, '70,150,255', 0.42 * beat);
-    if (ember) glow(x, X, Y + 5, 13, '255,150,70', 0.45 * beat);
+    glow(x, X, Y, 46, '70,150,255', 0.42 * beat);
     glow(x, X, Y, 17, '170,225,255', 0.4 * beat);
     person(x, game.get().hero, h.x, h.y, { ...pose, glowing: true });
     /* faíscas que se soltam dele */
@@ -841,7 +839,7 @@ export class Player {
       x.globalAlpha = 1 - u;
       R(
         x,
-        i % 2 ? '#8fdcff' : ember ? '#ffb45c' : '#ffffff',
+        i % 2 ? '#8fdcff' : '#ffffff',
         X + Math.sin(i * 2.4 + t) * 5 - h.vx * 0.09 * u,
         Y + 8 - u * 20 - h.vy * 0.09 * u,
         1,
@@ -854,13 +852,10 @@ export class Player {
 
   /** a onda do salto duplo e os anéis do soco de luz */
   private force(x: Ctx): void {
-    const { t, wave, blow: b, body: h, weapon } = this,
-      ember = empowered();
+    const { t, wave, blow: b, body: h, weapon } = this;
     if (weapon && this.charge > 0.06) gather(x, weapon, h.x, h.y, Math.min(1, this.charge / CHARGE), t);
     for (const s of this.surges)
-      if (s.kind === 'moon') {
-        if (ember)
-          embers(x, s.x + s.dx * MOON_SPEED * s.t, s.y + s.dy * MOON_SPEED * s.t - 20, 34, (s.t * 5) % 1);
+      if (s.kind === 'moon')
         moon(
           x,
           s.x + s.dx * MOON_SPEED * s.t,
@@ -870,18 +865,19 @@ export class Player {
           s.t / MOON_LIFE,
           t,
         );
-      } else
+      else
         for (let i = 0; i < s.open; i++)
           eruption(x, ...this.crack(s, i), (s.t - i * CRACK_GAP) / FIRE_SHOWN, 0.85 + i * 0.12);
     if (wave) liftWave(x, wave.x, wave.y, (t - wave.at) / WAVE_SHOWN);
-    if (wave && ember) embers(x, wave.x, wave.y, 42, (t - wave.at) / WAVE_SHOWN, true);
-    if (b.n === PALM) {
-      const X = h.x + b.dx * 14,
-        Y = h.y - 25 - this.height + b.dy * 10,
-        u = (b.t - BLOWS[PALM]!.time * 0.3) / PALM_SHOWN;
-      palmBlast(x, X, Y, b.dx, b.dy, u);
-      if (ember) embers(x, X + b.dx * 16, Y + b.dy * 13, 36, u);
-    }
+    if (b.n === PALM)
+      palmBlast(
+        x,
+        h.x + b.dx * 14,
+        h.y - 25 - this.height + b.dy * 10,
+        b.dx,
+        b.dy,
+        (b.t - BLOWS[PALM]!.time * 0.3) / PALM_SHOWN,
+      );
   }
 
   /** solto no ar, dentro do túnel de luz, de costas para quem vê */
