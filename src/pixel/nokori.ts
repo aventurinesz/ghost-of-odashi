@@ -340,15 +340,18 @@ function stele(x: Ctx, X: number, base: number): void {
   }
 }
 
-/** um pedaço de cenário pintado numa folha, para tombar ou virar de ponta-cabeça */
 const pieces = new Map<string, HTMLCanvasElement>();
-function piece(id: 'torii' | 'lantern' | 'rock0' | 'rock1' | 'rock2'): HTMLCanvasElement {
+/** a chama roxa das lanternas daqui */
+const VIOLET = ['#8a4ad0', '#c88aff', '#f0d8ff'] as const;
+/** um pedaço de cenário pintado numa folha, para tombar ou virar de ponta-cabeça */
+function piece(id: 'torii' | 'lantern0' | 'lantern1' | 'rock0' | 'rock1' | 'rock2'): HTMLCanvasElement {
   let c = pieces.get(id);
   if (c) return c;
-  c = id === 'torii' ? sheet(140, 104) : id === 'lantern' ? sheet(40, 56) : sheet(64, 60);
+  c = id === 'torii' ? sheet(140, 104) : id.startsWith('lantern') ? sheet(40, 56) : sheet(64, 60);
   const x = ctxOf(c);
   if (id === 'torii') torii(x, 70, 98);
-  else if (id === 'lantern') lantern(x, 20, 52, 0);
+  else if (id === 'lantern0') lantern(x, 20, 52, 0, VIOLET);
+  else if (id === 'lantern1') lantern(x, 20, 52, 0.2, VIOLET);
   else {
     const k = Number(id.at(-1));
     form(x, 6, 8, 52, 46 - k * 8, CLIFF, (u, v, i, j) =>
@@ -416,9 +419,8 @@ export const NOKORI_PROPS: VillageProp[] = [
       x.save();
       x.translate(X, Y - up);
       x.scale(1, -1);
-      x.drawImage(piece('lantern'), -20, 0);
+      x.drawImage(piece(floor(t * 6 + n) % 3 ? 'lantern1' : 'lantern0'), -20, 0);
       x.restore();
-      R(x, floor(t * 6 + n) % 3 ? '#c88aff' : '#f0d8ff', X - 5, Y - up - 10 - 10, 10, 10);
     },
   })),
 ];
@@ -434,7 +436,7 @@ export const NOKORI_SOLID: Box[] = [
   { x: 414, y: 408, w: 14, h: 8 },
 ];
 export const NOKORI_LIGHTS: Light[] = [
-  ...LANTERNS.map(([X, Y]): Light => [X, Y - 32, 66, 0.7]),
+  ...LANTERNS.map(([X, Y]): Light => [X, Y - 41, 66, 0.7]),
   [NOKORI_START.x, NOKORI_START.y, 80, 0.6],
 ];
 
@@ -486,7 +488,7 @@ export function stepSky(): boolean {
 }
 /** pinta adiantado os pedaços soltos */
 export function* gatherPieces(): Generator<void> {
-  for (const id of ['torii', 'lantern', 'rock0', 'rock1', 'rock2'] as const) {
+  for (const id of ['torii', 'lantern0', 'lantern1', 'rock0', 'rock1', 'rock2'] as const) {
     piece(id);
     yield;
   }
@@ -559,7 +561,7 @@ export function scar(x: Ctx, X: number, Y: number, t: number): void {
 
 /** luzes, vibração do sino e cinza que sobe, por cima da noite */
 export function nokoriAir(x: Ctx, t: number, ox: number, oy: number, w: number, h: number): void {
-  LANTERNS.forEach(([X, Y], n) => glow(x, X, Y - 34, 34, '180,100,255', 0.42 + 0.07 * sin(t * 7 + n)));
+  LANTERNS.forEach(([X, Y], n) => glow(x, X, Y - 41, 34, '180,100,255', 0.42 + 0.07 * sin(t * 7 + n)));
   const { x: bx, y: by } = RELICS.sino;
   for (let n = 0; n < 3; n++) {
     /* o som que o sino ainda repete aparece no ar */

@@ -105,15 +105,23 @@ function paintGround(w: number, h: number): HTMLCanvasElement {
   return (ground = c);
 }
 
+/** as cores da chama: a borda e os dois tons do miolo, que se alternam */
+const FLAME = ['#ffb84a', '#ffe9a0', '#fff6cf'] as const;
 /** lanterna de pedra, com (cx, base) no pé */
-export function lantern(x: Ctx, cx: number, base: number, t: number): void {
+export function lantern(
+  x: Ctx,
+  cx: number,
+  base: number,
+  t: number,
+  fire: readonly [string, string, string] = FLAME,
+): void {
   shadow(x, cx + 3, base - 1, 13, 4);
   turned(x, cx, base - 5, 20, 5, STONE, () => 0.95);
   turned(x, cx, base - 21, 8, 16, STONE, () => 0.95);
   turned(x, cx, base - 25, 18, 4, STONE, (v) => 1 - v * 0.3);
   R(x, INK, cx - 7, base - 37, 14, 12);
-  R(x, '#ffb84a', cx - 5, base - 36, 10, 10);
-  R(x, floor(t * 7) % 3 ? '#ffe9a0' : '#fff6cf', cx - 3, base - 34, 6, 7);
+  R(x, fire[0], cx - 5, base - 36, 10, 10);
+  R(x, floor(t * 7) % 3 ? fire[1] : fire[2], cx - 3, base - 34, 6, 7);
   for (const a of [-6, -1, 5]) R(x, STONE[1]!, cx + a, base - 37, 2, 12);
   turned(x, cx, base - 45, 28, 8, STONE, (v) => 0.16 + v ** 1.6 * 0.84);
   turned(x, cx, base - 49, 6, 5, STONE, (v) => 0.5 + v * 0.4);
