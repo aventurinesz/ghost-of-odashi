@@ -5,21 +5,7 @@ import { bearings } from '../game/compass';
 import { areaOf, chart, indoors, landOf } from '../pixel/atlas';
 import { game } from '../state/game';
 import { radar, type Dot } from '../state/radar';
-import {
-  BLUE,
-  GOLD,
-  PAD,
-  RIM,
-  beacon,
-  bezel,
-  dusk,
-  foe,
-  gateway,
-  heading,
-  hero,
-  pointer,
-  seal,
-} from './chartArt';
+import { BLUE, GOLD, PAD, RIM, beacon, bezel, dusk, foe, heading, hero, pointer, seal } from './chartArt';
 
 /** quanto do mapa cabe do centro à beirada, em pontos do jogo */
 const REACH = 250;
@@ -95,16 +81,15 @@ export function MiniMap({ shown, onOpen }: { shown: boolean; onOpen: () => void 
         gloom * (indoors(place) ? 0.25 : 0.65),
         game.get().quest === 'attack' && place === 'village',
       );
-      const { main, side, portal } = bearings(place),
+      const { main, side } = bearings(place),
         /* o desenho do lugar dá vez ao ponto da missão */
-        busy = [...main, ...side, ...(portal ? [portal] : []), body].map(on);
+        busy = [...main, ...side, body].map(on);
       for (const [X, Y, sign] of LANDMARKS[place]) {
         const [a, b] = on({ x: X, y: Y });
         if (Math.hypot(a - m, b - m) > r || busy.some(([p, q]) => Math.hypot(p - a, q - b) < 11 * u))
           continue;
         seal(x, a, b, 7.5 * u, sign);
       }
-      if (portal) gateway(x, ...on(portal), 7 * u, t);
       for (const f of foes()) {
         const [a, b] = on(f);
         if (Math.hypot(a - m, b - m) < r) foe(x, a, b, 3.4 * u, t);

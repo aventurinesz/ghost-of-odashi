@@ -110,26 +110,6 @@ export function foe(x: Ctx, X: number, Y: number, r: number, t: number): void {
   x.stroke();
   x.restore();
 }
-/** o portal azul: um anel oval que respira */
-export function gateway(x: Ctx, X: number, Y: number, r: number, t: number): void {
-  x.save();
-  x.translate(X, Y);
-  x.shadowColor = '#3fa8ff';
-  x.shadowBlur = r * (1.3 + 0.4 * Math.sin(t * 2.4));
-  for (const [k, w, c] of [
-    [1, 0.5, '#0f3566'],
-    [1, 0.26, '#6fcbff'],
-    [0.5, 0.2, '#e6f7ff'],
-  ] as const) {
-    x.beginPath();
-    x.ellipse(0, 0, r * 0.72 * k, r * k, 0, 0, TAU);
-    x.lineWidth = r * w;
-    x.strokeStyle = c;
-    x.stroke();
-  }
-  x.restore();
-}
-
 const ANGLE = { right: 0, down: TAU / 4, left: TAU / 2, up: -TAU / 4 };
 let turn = 0;
 /** para onde se olha: gira macio, em vez de pular de um lado para o outro */

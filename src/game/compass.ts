@@ -9,10 +9,9 @@ import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
 import { HOME_DOOR, POSTS } from '../pixel/village';
-import { game, travels, type GameState } from '../state/game';
+import { game, type GameState } from '../state/game';
 import type { Dot } from '../state/radar';
 import { TASK_IDS, tasks, type TaskId } from '../state/tasks';
-import { landing } from './warp';
 
 /* A BÚSSOLA: onde fica, no mapa, o que as missões pedem agora. */
 const at = (x: number, y: number): Dot => ({ x, y });
@@ -138,8 +137,8 @@ function work(id: TaskId, met: string[]): Aim {
   }
 }
 
-/** pontos da missão principal, das secundárias e o lugar em que o portal se abre */
-export function bearings(here: AreaId): { main: Dot[]; side: Dot[]; portal: Dot | undefined } {
+/** pontos da missão principal e das secundárias */
+export function bearings(here: AreaId): { main: Dot[]; side: Dot[] } {
   const s = game.get(),
     main: Dot[] = [],
     side: Dot[] = [],
@@ -153,6 +152,5 @@ export function bearings(here: AreaId): { main: Dot[]; side: Dot[]; portal: Dot 
   for (const id of TASK_IDS)
     if (tasks.open(id))
       add(GIVERS[id] === CAPTAIN ? main : side, tasks.ready(id) ? GIVERS[id] : work(id, s.met));
-  const port = travels(s.quest) && (here === 'foot' || here === 'smiths' || here === 'city');
-  return { main, side, portal: port ? landing(here) : undefined };
+  return { main, side };
 }

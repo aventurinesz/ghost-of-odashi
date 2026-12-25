@@ -1060,13 +1060,7 @@ kbd {
 .map-key .foe::before {
   border-radius: 50%;
 }
-.map-key .gateway::before {
-  width: 9px;
-  height: 14px;
-  border-color: #6fcbff;
-  border-radius: 50%;
-  vertical-align: -2px;
-}
+
 /* ---- botões redondos do canto ---- */
 .tools {
   position: absolute;

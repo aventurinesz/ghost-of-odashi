@@ -3,9 +3,9 @@ import { AREA_NAMES, LANDMARKS } from '../art/places';
 import { cl, type Ctx } from '../art/util';
 import { bearings } from '../game/compass';
 import { areaOf, chart, indoors, landOf } from '../pixel/atlas';
-import { game, travels } from '../state/game';
+import { game } from '../state/game';
 import { radar, type Dot } from '../state/radar';
-import { BLUE, GOLD, beacon, dusk, foe, gateway, heading, hero, pointer, seal } from './chartArt';
+import { BLUE, GOLD, beacon, dusk, foe, heading, hero, pointer, seal } from './chartArt';
 import { useSheet } from './useSheet';
 
 /** teclas que passeiam pelo mapa */
@@ -61,7 +61,6 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null),
     zoom = useRef<(by: number) => void>(() => {}),
     close = useSheet('m', onClose),
-    { quest } = game.use(),
     area = areaOf(radar.land);
 
   useEffect(() => {
@@ -139,9 +138,9 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
         game.get().quest === 'attack' && area === 'village',
       );
       shade(x, W, H, 26 * u);
-      const { main, side, portal } = bearings(area),
+      const { main, side } = bearings(area),
         { body } = radar,
-        busy = [...main, ...side, ...(portal ? [portal] : []), ...(body ? [body] : [])].map(on);
+        busy = [...main, ...side, ...(body ? [body] : [])].map(on);
       for (const [X, Y, sign, name] of LANDMARKS[area]) {
         const [p, q] = on({ x: X, y: Y });
         if (q < 0 || q > H) continue;
@@ -153,7 +152,6 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
         /* sem espaço embaixo, o nome vai para cima do medalhão */
         label(x, p, low > H - 10 * u ? q - 22 * u : low, 14.5 * u, name);
       }
-      if (portal) gateway(x, ...on(portal), 12 * u, t);
       for (const f of radar.foes()) foe(x, ...on(f), 5 * u, t);
       if (body) hero(x, ...on({ x: body.x, y: body.y - 8 }), 9.5 * u, heading(body, dt));
       /* missões fora do que aparece: uma seta na beirada mostra para que lado estão */
@@ -254,7 +252,6 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
             <li className="main">Missão principal</li>
             <li className="side">Missão secundária</li>
             <li className="foe">Inimigo</li>
-            {travels(quest) && <li className="gateway">Portal</li>}
           </ul>
           <button className="map-close" ref={close} onClick={onClose}>
             Fechar
