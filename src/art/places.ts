@@ -1,0 +1,88 @@
+import { CITY_NAME } from './cityScript';
+import { PEAK_NAME } from './smithScript';
+import { PORTS } from './yuraiScript';
+
+/** OS LUGARES NO MAPA: os nomes de cada área e dos pontos importantes. Edite aqui os textos. */
+export type AreaId = 'home' | 'village' | 'grove' | 'foot' | 'room' | 'smiths' | 'den' | 'peak' | 'city';
+export const AREA_NAMES: Record<AreaId, string> = {
+  home: 'Sua casa',
+  village: 'Vila natal',
+  grove: 'Bosque',
+  foot: PORTS.foot.name,
+  room: 'Casinha da velha senhora',
+  smiths: PORTS.smiths.name,
+  den: 'Casa do ferreiro',
+  peak: PEAK_NAME,
+  city: CITY_NAME,
+};
+
+export type Sign =
+  | 'house'
+  | 'shrine'
+  | 'well'
+  | 'shop'
+  | 'field'
+  | 'blades'
+  | 'anvil'
+  | 'heal'
+  | 'gate'
+  | 'pick'
+  | 'castle'
+  | 'grave'
+  | 'boat'
+  | 'fire'
+  | 'tree'
+  | 'bridge'
+  | 'shield';
+/** [x, y, desenho, nome] */
+export type Landmark = readonly [number, number, Sign, string];
+export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
+  home: [
+    [200, 214, 'house', 'Quarto'],
+    [728, 128, 'fire', 'Cozinha'],
+  ],
+  village: [
+    [218, 226, 'house', 'Sua casa'],
+    [636, 500, 'well', 'Praça do poço'],
+    [816, 228, 'shop', 'Casa de chá'],
+    [1248, 222, 'shrine', 'Santuário'],
+    [279, 818, 'field', 'Arrozais'],
+    [810, 676, 'shop', 'Feira'],
+    [1085, 520, 'bridge', 'Ponte'],
+    [1258, 890, 'blades', 'Troncos de treino'],
+  ],
+  grove: [[310, 1300, 'tree', 'Clareira']],
+  foot: [
+    [290, 350, 'house', 'Casinha da velha senhora'],
+    [470, 150, 'gate', 'Degraus da montanha'],
+  ],
+  room: [],
+  smiths: [
+    [391, 358, 'anvil', 'Grande Forja'],
+    [752, 552, 'house', 'Casa do ferreiro'],
+    [200, 548, 'heal', 'Curandeira'],
+    [640, 212, 'gate', 'Portão da montanha'],
+    [352, 520, 'shop', 'Loja de lâminas'],
+    [186, 730, 'fire', 'Fogueira'],
+    [594, 668, 'blades', 'Troncos de treino'],
+  ],
+  den: [],
+  peak: [
+    [430, 330, 'tree', 'Trilha de cima'],
+    [400, 790, 'tree', 'Trilha dos javalis'],
+    [792, 740, 'pick', 'Mina de carvão'],
+    [450, 1080, 'gate', 'Entrada'],
+  ],
+  city: [
+    [880, 230, 'castle', 'Castelo'],
+    [1080, 606, 'shield', 'Quartel da guarda'],
+    [440, 580, 'shrine', 'Templo'],
+    [205, 620, 'grave', 'Cemitério'],
+    [1490, 650, 'tree', 'Jardim do lago'],
+    [880, 980, 'well', 'Praça central'],
+    [634, 1180, 'shop', 'Feira'],
+    [1440, 1250, 'boat', 'Cais'],
+    [1490, 1570, 'fire', 'Bairro queimado'],
+    [880, 1690, 'gate', 'Portão sul'],
+  ],
+};

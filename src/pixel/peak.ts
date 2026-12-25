@@ -21,7 +21,7 @@ export const PEAK_BACK = 1230;
 /** o pátio da mina, onde as criaturas saem do chão */
 export const MINE = { x: 792, y: 800 };
 
-const low = (X: number): number => 182 + (cloud(X, 4, 46) - 0.5) * 40 + (cloud(X, 8, 13) - 0.5) * 10;
+export const low = (X: number): number => 182 + (cloud(X, 4, 46) - 0.5) * 40 + (cloud(X, 8, 13) - 0.5) * 10;
 const ISLETS: [number, number, number][] = [
   [384, 594, 21],
   [456, 542, 21],
@@ -79,7 +79,7 @@ const WAYS: Way[] = [
   [712, 780, 800, 790, 13],
   [456, 486, 430, 340, 12],
 ];
-const road = (x: number, y: number): number => along(WAYS, x, y);
+export const road = (x: number, y: number): number => along(WAYS, x, y);
 
 function* paint(): Generator<void, HTMLCanvasElement> {
   const c = yield* paintLand({ land: PEAK_LAND, low, road, stair: { x: -99, half: 0 } });

@@ -25,7 +25,7 @@ export const trail = (Y: number): number => {
 export const GLADE = { x: trail(400), y: 400, r: 58 };
 const HALF = 25;
 /** distância até a beira do chão aberto: negativa dentro dele */
-const edge = (X: number, Y: number): number =>
+export const edge = (X: number, Y: number): number =>
   Math.min(
     abs(X - trail(Y)) - HALF,
     ...[CLEARING, GLADE].map((c) => Math.hypot(X - c.x, (Y - c.y) * 1.25) - c.r),
@@ -42,7 +42,7 @@ const ROCK: Tones = ['#2a302e', '#434b46', '#636b60', '#868c7a', '#a8ab94'];
 /** a partir desta distância da trilha, os cedros não se mexem */
 const DEEP = 78;
 /** cedros dos dois lados, de cima para baixo: x, pé e desenho; nenhum cobre a trilha com a copa */
-const FOREST: [number, number, number][] = [];
+export const FOREST: [number, number, number][] = [];
 for (let row = 0; row < 66; row++)
   for (let i = 0; i < 15; i++) {
     const X = i * 44 + (row % 2) * 22 + hash(i, row) * 20 - 10,

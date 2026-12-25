@@ -8,6 +8,7 @@ import { R, glow, type View } from '../pixel/draw';
 import { MOON, PALM, SLAM, SWEEP, VOLCANO, WAVE, WHIRL, wielded } from '../pixel/moves';
 import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
 import { armed, game, maimed, radiant } from '../state/game';
+import { radar } from '../state/radar';
 import { breathe, spend, type COST } from '../state/vitals';
 import {
   BLOWS,
@@ -160,6 +161,8 @@ export class Player {
   swat: (s: Swing) => Spot[] = () => [];
   /** quem pode apanhar: o golpe se ajeita na direção do mais próximo */
   targets: () => readonly Spot[] = () => [];
+  /** quem ameaça quem joga: os pontos vermelhos do minimapa */
+  foes: () => readonly Spot[] = () => [];
   /** caído: quanto já tombou, de 0 (de pé) a 1 (deitado), e se está de olhos fechados */
   lying: { fall: number; shut: boolean } | undefined;
   /** para que lado a cabeça cai: 1 direita, -1 esquerda */
@@ -382,6 +385,8 @@ export class Player {
         axis(snap(this.cam.y, h.y) + quake * 0.6 * Math.cos(since * 80), v.h, map.h) +
         q(shake * 0.7 * Math.cos(t * 59));
     this.shown = { ox, oy, scale: v.scale };
+    /* o minimapa acompanha daqui; se for noite, a cena diz logo depois */
+    Object.assign(radar, { land: map, body: h, foes: this.foes, gloom: 0 });
     return { ox, oy };
   }
 

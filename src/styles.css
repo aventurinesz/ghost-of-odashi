@@ -3,6 +3,8 @@
   --ink: #5c0f2a;
   --mist: #fff1ee;
   --crimson: #a81238;
+  /* tamanho do minimapa */
+  --dial: 224px;
 }
 * {
   box-sizing: border-box;
@@ -863,10 +865,178 @@ kbd {
   opacity: 0;
   transition-delay: 0s;
 }
+/* ---- minimapa: moldura redonda de latão, com o nome do lugar embaixo ---- */
+.minimap {
+  position: absolute;
+  top: 1.6vh;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: var(--dial);
+  padding: 0;
+  transition: opacity 0.3s;
+}
+.minimap.off {
+  opacity: 0;
+  pointer-events: none;
+}
+.minimap canvas {
+  display: block;
+  width: var(--dial);
+  height: var(--dial);
+  filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.5));
+  transition: transform 0.2s;
+}
+.minimap:focus-visible {
+  outline: 0;
+}
+.minimap:hover canvas,
+.minimap:focus-visible canvas {
+  transform: scale(1.03);
+}
+.minimap span {
+  max-width: 100%;
+  margin-top: -2px;
+  color: #fff0d0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow:
+    0 0 3px #120a10,
+    0 1px 3px #120a10,
+    0 0 9px rgba(18, 10, 16, 0.95),
+    0 0 16px rgba(18, 10, 16, 0.8);
+}
+/* ---- o mapa aberto: um pergaminho desenrolado de um lado ao outro da tela ---- */
+.map-box {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: auto;
+  color: #f3e5c0;
+  font-family: 'Shippori Mincho', serif;
+}
+.pause .map-box h2 {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 2px 6px #000;
+}
+.pause .map-box h2::before,
+.pause .map-box h2::after {
+  content: none;
+}
+.map-sheet {
+  position: relative;
+  display: grid;
+  justify-content: center;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+/* os dois rolos de madeira */
+.map-sheet::before,
+.map-sheet::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 8px;
+  width: 24px;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+      #d9ad55 0 9px,
+      #3a1a12 9px 11px,
+      transparent 11px calc(100% - 11px),
+      #3a1a12 calc(100% - 11px) calc(100% - 9px),
+      #d9ad55 calc(100% - 9px)
+    ),
+    linear-gradient(90deg, #4a1c14, #a3583a 32%, #7a3524 62%, #2a0f0c);
+}
+.map-sheet::after {
+  right: 8px;
+  left: auto;
+}
+.map-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 34px;
+  margin-top: 6px;
+}
+.map-close {
+  min-width: 150px;
+  margin: 0;
+  border: 1px solid #b98d45;
+  background: #1d1620;
+  color: #f3e5c0;
+  font-weight: 700;
+}
+.map-close:hover,
+.map-close:focus-visible {
+  outline: 0;
+  border-color: #f0d899;
+  border-radius: 0;
+  background: #7a2a22;
+}
+.map-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.map-key li::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 9px;
+  border: 2px solid #0c0a0e;
+  background: var(--mark);
+}
+.map-key .you {
+  --mark: #e0503c;
+}
+.map-key .you::before {
+  border: 0;
+  clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%);
+}
+.map-key .main {
+  --mark: #f2c766;
+}
+.map-key .side {
+  --mark: #7fd0ff;
+}
+.map-key .main::before,
+.map-key .side::before {
+  transform: rotate(45deg);
+}
+.map-key .foe {
+  --mark: #ff5140;
+}
+.map-key .foe::before {
+  border-radius: 50%;
+}
+.map-key .gateway::before {
+  width: 9px;
+  height: 14px;
+  border-color: #6fcbff;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
 /* ---- botões redondos do canto ---- */
 .tools {
   position: absolute;
-  top: 2vh;
+  /* embaixo do minimapa e do nome do lugar */
+  top: calc(1.6vh + var(--dial) + 46px);
   right: 12px;
   z-index: 2;
   display: grid;
@@ -1563,6 +1733,28 @@ button:hover > .glyph.level {
     min-height: 188px;
   }
 }
+@media (max-width: 820px) {
+  :root {
+    --dial: 138px;
+  }
+  .minimap span {
+    font-size: 14px;
+  }
+}
+/* nas cenas, sem o minimapa, a engrenagem fica no canto */
+.tools.alone {
+  top: 2vh;
+}
+/* sem altura para tudo empilhado: os botões vão para o lado do minimapa */
+@media (max-height: 640px) {
+  :root {
+    --dial: 146px;
+  }
+  .tools {
+    top: 2vh;
+    right: calc(var(--dial) + 24px);
+  }
+}
 @media (any-pointer: coarse) {
   .pads {
     display: grid;
@@ -1587,7 +1779,7 @@ button:hover > .glyph.level {
 @media (max-height: 480px) {
   .caption.above {
     top: 6px;
-    right: 84px;
+    right: 226px;
     bottom: auto;
     left: 326px;
     padding: 0;

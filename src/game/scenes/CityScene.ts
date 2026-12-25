@@ -184,11 +184,8 @@ export class CityScene extends HighScene {
     const spot = at && !warp ? at : landing('city');
     this.enter(spot.x, spot.y, 'down');
     this.player.swat = (s) => [...this.horde.struck(s), ...(this.boss?.struck(s) ?? []), ...this.uproot(s)];
-    this.player.targets = () => [
-      ...this.horde.standing,
-      ...(this.boss?.standing ?? []),
-      ...(tasks.open('thorns') ? this.roots : []),
-    ];
+    this.player.foes = () => [...this.horde.standing, ...(this.boss?.standing ?? [])];
+    this.player.targets = () => [...this.player.foes(), ...(tasks.open('thorns') ? this.roots : [])];
     this.tune('city', warp);
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }

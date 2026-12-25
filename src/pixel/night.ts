@@ -1,4 +1,5 @@
 import { cl, ctxOf, lerp, mk, sin } from '../art/util';
+import { radar } from '../state/radar';
 import type { View } from './draw';
 import { moonPatches } from './land';
 import { LAMPS } from './village';
@@ -63,6 +64,7 @@ export function night(
   const w = v.w + 2,
     h = v.h + 2,
     { x } = v;
+  radar.gloom = k;
   if (!dark || dark.width !== w || dark.height !== h) dark = mk(w, h);
   const d = ctxOf(dark);
   d.globalCompositeOperation = 'source-over';

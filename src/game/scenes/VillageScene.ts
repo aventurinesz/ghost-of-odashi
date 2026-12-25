@@ -164,7 +164,7 @@ export class VillageScene extends StageScene {
     ));
     this.npcs = siege.people;
     this.player.swat = (s) => [...siege.horde.struck(s), ...this.posts.struck(s)];
-    this.player.targets = () => siege.horde.standing;
+    this.player.targets = this.player.foes = () => siege.horde.standing;
     refill();
     audio.mood('siege');
     saveAt('village', this.player.body);

@@ -12,6 +12,8 @@ import { Controls } from './Controls';
 import { Glyph } from './Glyph';
 import { Goal } from './Goal';
 import { ItemIcon } from './ItemIcon';
+import { MapPanel } from './MapPanel';
+import { MiniMap } from './MiniMap';
 import { PauseMenu } from './PauseMenu';
 import { ShopPanel } from './ShopPanel';
 import { StatsPanel } from './StatsPanel';
@@ -41,7 +43,7 @@ const ACT_KEYS: Record<string, Act | undefined> = {
   t: 'portal',
   enter: 'talk',
 };
-type Sheet = 'stats' | 'bag' | 'shop' | 'travel';
+type Sheet = 'stats' | 'bag' | 'shop' | 'travel' | 'map';
 const ACTS: [Act, string][] = [
   ['strong', 'Forte'],
   ['jump', 'Salto'],
@@ -96,6 +98,7 @@ export function HomeScreen({ director }: { director: Director }) {
       const letter = e.key.toLowerCase();
       if (letter === 'c' && learning) openSheet('stats');
       if (letter === 'i') openSheet('bag');
+      if (letter === 'm') openSheet('map');
       if (letter === 'q') change();
     };
     window.addEventListener('keydown', key);
@@ -176,6 +179,7 @@ export function HomeScreen({ director }: { director: Director }) {
     <>
       <Vitals shown={free && !talk} />
       <Goal shown={playing} />
+      <MiniMap shown={playing} onOpen={() => openSheet('map')} />
       {talk && !paused && <Talk key={talk.text} {...talk} onNext={() => director.advance()} />}
       {playing && near && (
         <button className="prompt pixel-box" onPointerDown={() => walk.ask('talk')}>
@@ -215,10 +219,12 @@ export function HomeScreen({ director }: { director: Director }) {
         <ShopPanel onClose={closeSheet} />
       ) : paused && sheet === 'travel' ? (
         <TravelPanel onClose={closeSheet} />
+      ) : paused && sheet === 'map' ? (
+        <MapPanel onClose={closeSheet} />
       ) : paused ? (
         <PauseMenu director={director} />
       ) : (
-        <div className="tools">
+        <div className={`tools ${playing ? '' : 'alone'}`}>
           <button
             title="Pausa (Esc)"
             aria-label="Pausa e configurações"

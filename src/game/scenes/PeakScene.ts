@@ -106,7 +106,7 @@ export class PeakScene extends HighScene {
     this.enter(x, y, 'up');
     this.wisp = this.called ? new Wisp(TO_MINE, { x, y }) : undefined;
     this.player.swat = (s) => [...this.boars.struck(s), ...this.horde.struck(s)];
-    this.player.targets = () => [...this.boars.standing, ...this.horde.standing];
+    this.player.targets = this.player.foes = () => [...this.boars.standing, ...this.horde.standing];
     this.tune(this.called ? 'dream' : 'hunt');
     if (!at) this.tell(this.called ? ASLEEP : PEAK_NAME, this.called ? 5 : 3);
     this.act(this.veil(0, 1));

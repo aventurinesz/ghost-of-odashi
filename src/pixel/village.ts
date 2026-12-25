@@ -64,7 +64,7 @@ const ROADS: [number, number, number, number, number][] = [
 export const river = (Y: number) => 1086 + sin(Y * 0.011) * 14 + sin(Y * 0.027) * 5;
 const BANK = 32;
 /** distância até a beira do caminho mais próximo: negativa dentro dele */
-function toRoad(X: number, Y: number): number {
+export function toRoad(X: number, Y: number): number {
   let best = Math.hypot(X - PLAZA.x, (Y - PLAZA.y) * 1.15) - PLAZA.r;
   for (const [a, b, c, d, r] of ROADS) {
     const u = c - a,
@@ -76,7 +76,7 @@ function toRoad(X: number, Y: number): number {
 }
 
 /** cerejeiras: [tipo, x, base] */
-const SAKURA: [number, number, number][] = [
+export const SAKURA: [number, number, number][] = [
   [0, 375, 349],
   [1, 640, 368],
   [2, 473, 627],
@@ -116,7 +116,7 @@ export const LAMPS: [number, number][] = [
   [1286, 307],
   [1012, 504],
 ];
-const CEDARS: [number, number][] = [
+export const CEDARS: [number, number][] = [
   [1305, 763],
   [1285, 829],
   [1180, 829],
