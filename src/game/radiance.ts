@@ -74,7 +74,7 @@ export class Radiance {
     }
     this.shooting(dt, control);
     this.flowing(dt, control);
-    if (control && walk.wants('light', 320)) this.use();
+    if (control && !this.p.mate.out && walk.wants('light', 320)) this.use();
   }
   private tick(dt: number): void {
     if (rest <= 0) return;
@@ -172,7 +172,7 @@ export class Radiance {
 
   /** um golpe chegou: o véu o segura? */
   guard(from: Spot): boolean {
-    if (this.grace > 0) return true;
+    if (this.grace > 0 || this.p.mate.shielded) return true;
     if (!this.dome) return false;
     const { x, y } = this.p.body;
     this.grace = GRACE;

@@ -1,4 +1,5 @@
-import { armed, game, mastered, radiant, travels } from '../state/game';
+import { MATE_NAME } from '../art/mateScript';
+import { allied, armed, game, mastered, radiant, travels } from '../state/game';
 import { arsenal } from '../state/purse';
 
 const CONTROLS: [string, string][] = [
@@ -26,6 +27,9 @@ const ARTS: [string, string][] = [
   ['H', 'poder de luz'],
 ];
 
+/** só com ele no grupo */
+const MATE: [string, string] = ['Z e X', `chamar ${MATE_NAME}`];
+
 /** Lista das teclas, na dica do começo. */
 export function Controls() {
   const state = game.use(),
@@ -42,6 +46,7 @@ export function Controls() {
         ...CONTROLS.slice(0, 4),
         ...(many ? [SWAP] : []),
         ...(mastered(quest) ? ARTS : []),
+        ...(allied(quest) ? [MATE] : []),
         ...(travels(quest) ? [PORTAL] : []),
         ...CONTROLS.slice(4),
       ].map(([key, what]) => (

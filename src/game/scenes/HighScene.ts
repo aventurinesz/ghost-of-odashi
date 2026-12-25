@@ -139,7 +139,7 @@ export abstract class HighScene extends StageScene {
     } else this.roam(dt);
     if (!this.led) this.player.update(dt, !this.script);
     this.stir(dt);
-    this.live(dt);
+    this.live(dt * this.player.mate.flow);
     this.player.follow(dt, this.aim);
     this.draw();
     if (this.dark > 0) fade(0x050103, Math.ceil(this.dark * 16) / 16);
@@ -426,7 +426,7 @@ export abstract class HighScene extends StageScene {
       oy,
       t,
       look.gloom,
-      [[h.x, h.y - 18, 70, 0.4], ...this.warp.lights(), ...player.arts.lights()],
+      [[h.x, h.y - 18, 70, 0.4], ...this.warp.lights(), ...player.arts.lights(), ...player.mate.lights()],
       look.lights,
     );
     x.save();
@@ -451,7 +451,15 @@ export abstract class HighScene extends StageScene {
     const { player, t } = this,
       h = player.body;
     player.draw(x, Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'hero');
-    if (!tasks.ready('cat') || player.lying || player.rolling || player.sunk || player.vanish) return;
+    if (
+      !tasks.ready('cat') ||
+      player.lying ||
+      player.rolling ||
+      player.sunk ||
+      player.vanish ||
+      player.mate.out
+    )
+      return;
     const s = h.facing === 'left' ? -1 : 1;
     kitten(x, h.x - s * 7, h.y - 32 - player.height, t, s);
   }

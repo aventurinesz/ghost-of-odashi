@@ -47,6 +47,8 @@ export const QUESTS = [
   'duel',
   'calm',
   'focus',
+  'trial',
+  'bond',
 ] as const;
 export type Quest = (typeof QUESTS)[number];
 /** a história já chegou a este ponto? */
@@ -63,6 +65,8 @@ export const armed = (q: Quest): boolean => since(q, 'blade');
 export const meditates = (q: Quest): boolean => since(q, 'calm');
 /** já controla as habilidades de luz? */
 export const mastered = (q: Quest): boolean => since(q, 'focus');
+/** Hayate já luta ao lado de quem joga? */
+export const allied = (q: Quest): boolean => since(q, 'bond');
 /** o arroz já foi entregue? */
 export const delivered = (q: Quest): boolean => since(q, 'elder');
 

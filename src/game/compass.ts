@@ -111,8 +111,12 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
       return ['springs', [SPRINGS_DEN]];
     case 'duel':
       return ['springs', [at(ARENA.x, ARENA.y)]];
+    case 'trial':
+      return ['springs', [at(ARENA.x, ARENA.y)]];
     case 'calm':
       return ['springs', [SEATS[0]]];
+    case 'focus':
+      return ['springs', [...SEATS]];
     case 'summoned':
     case 'report':
       return here === 'castle' ? ['castle', [HALL_SEAT]] : ['city', [at(CASTLE.x, 350)]];

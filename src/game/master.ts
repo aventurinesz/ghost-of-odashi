@@ -13,14 +13,20 @@ import { look, steer, type IsFree, type Walker } from './walker';
 
 /*
  * A LUTA COM O CAÇADOR EXPERIENTE. Na primeira fase ele luta de mãos vazias e perde; na segunda, tira a espada, e
- * ninguém o vence. O dano dele é uma parte da vida máxima de quem joga: assim, atributos altos não mudam o final.
+ * ninguém o vence. A terceira é o último combate, com a luz no nível máximo: vale tudo, e acaba nos 10% de vida.
+ * O dano dele é uma parte da vida máxima de quem joga: assim, atributos altos não mudam o final.
  */
-const LIFE = { 1: 420, 2: 1000 };
+const LIFE = { 1: 420, 2: 1000, 3: 1300 };
+/** no último combate: com quanto da vida ele para, e com quanto usa a técnica final */
+const ENOUGH = 0.1;
+export const HALF = 0.5;
+/** a chance de ele aparar um golpe, se já puder sumir de novo */
+const PARRY = 0.4;
 /** na segunda fase, a vida dele nunca desce daqui, e volta sozinha */
 const FLOOR = 0.72;
 const HEAL = 26;
-const SPEED = { 1: 62, 2: 84 };
-const REST = { 1: 0.95, 2: 0.5 };
+const SPEED = { 1: 62, 2: 84, 3: 88 };
+const REST = { 1: 0.95, 2: 0.5, 3: 0.7 };
 const DAMAGE = { jab: 0.05, kick: 0.09, ambush: 0.17, dash: 0.22, moon: 0.13, gale: 0.19 };
 /** tempos de aviso antes de cada golpe, em segundos */
 const WIND = { jab: 0.46, kick: 0.62, iai: 0.66, again: 0.36, fan: 0.5, gale: 0.95, ambush: 0.4 };
@@ -75,7 +81,7 @@ function apart(p: Spot, s: { x0: number; y0: number; x1: number; y1: number }): 
 }
 
 export class Master {
-  phase: 1 | 2 = 1;
+  phase: 1 | 2 | 3 = 1;
   hp = LIFE[1];
   /** segundos de luta nesta fase */
   spentTime = 0;
@@ -127,10 +133,14 @@ export class Master {
     return this.standing.map((o) => [o.x, o.y, 22, 46]);
   }
 
-  /** começa ou recomeça uma fase */
-  begin(phase: 1 | 2): void {
+  /** quanto da vida ainda resta, de 0 a 1 */
+  get part(): number {
+    return this.hp / LIFE[this.phase];
+  }
+  /** começa ou recomeça uma fase; part: com quanto da vida */
+  begin(phase: 1 | 2 | 3, part = 1): void {
     this.phase = phase;
-    this.hp = LIFE[phase];
+    this.hp = LIFE[phase] * part;
     this.spentTime = 0;
     this.rest = 0.7;
     this.last = 'still';
@@ -142,21 +152,24 @@ export class Master {
     return caught(s, this.standing).map(() => {
       const at = { x: this.x, y: this.y - 24 },
         n = damageOf(s);
-      if (this.phase === 1) {
-        this.hp = Math.max(0, this.hp - n);
+      const parried = this.state === 'hunt' && this.slip <= 0 && Math.random() < PARRY;
+      if (this.phase === 1 || (this.phase === 3 && !parried)) {
+        const last = this.phase === 3 ? LIFE[3] * ENOUGH : 0;
+        this.hp = Math.max(last, this.hp - n);
         this.flash = 0.1;
         this.horde.tag(this.x, this.y - 54, n, s);
         const far = Math.hypot(this.x - s.x, this.y - s.y) || 1,
-          push = s.blow.push * (s.strong ? 0.6 : 0.25);
+          push = s.blow.push * (s.strong ? 0.6 : 0.25) * (this.phase === 1 ? 1 : 0.5);
         this.body.vx += ((this.x - s.x) / far) * push;
         this.body.vy += ((this.y - s.y) / far) * push * 0.8;
-        if (this.hp <= 0) this.turn('spent');
-        else if (s.strong) this.turn('hurt');
+        if (this.hp <= last) this.turn('spent');
+        /* no meio de um golpe, ele não se abala */
+        else if (s.strong && (this.phase === 1 || this.state === 'hunt')) this.turn('hurt');
         return at;
       }
       /* com a espada na mão, quase tudo para na lâmina dele */
       const little = Math.max(1, Math.round(n * 0.12));
-      this.hp = Math.max(LIFE[2] * FLOOR, this.hp - little);
+      if (this.phase === 2) this.hp = Math.max(LIFE[2] * FLOOR, this.hp - little);
       this.horde.tag(this.x, this.y - 54, little, s);
       this.clashes.push({ x: (this.x + s.x) / 2, y: this.y - 24, t: 0 });
       audio.parry();
@@ -479,7 +492,7 @@ export class Master {
           person(x, 'veteran', this.x, this.y, {
             ...look(this.body),
             t: this.clock,
-            low: this.state === 'spent',
+            low: this.state === 'spent' && this.phase === 1,
             talking,
             weapon: 'katana',
             punch: this.punch,
@@ -498,7 +511,7 @@ export class Master {
   }
   lights(): Light[] {
     const out: Light[] = [];
-    if (this.phase === 2 && !this.gone) out.push([this.x, this.y - 20, 84, 0.6 * Math.max(0.4, this.aura)]);
+    if (this.phase > 1 && !this.gone) out.push([this.x, this.y - 20, 84, 0.6 * Math.max(0.4, this.aura)]);
     for (const c of this.cuts) out.push([(c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2, 130, 0.8 * (1 - c.t)]);
     for (const m of this.moons) out.push([m.x, m.y - 14, 60, 0.7]);
     if (this.state === 'gale' || this.state === 'whirl') out.push([this.x, this.y - 10, 150, 0.8]);
@@ -520,7 +533,7 @@ export class Master {
       X = this.x - w / 2,
       Y = this.y - 76,
       full = Math.max(0, (w * this.hp) / LIFE[this.phase]),
-      wind = this.phase === 2;
+      wind = this.phase > 1;
     R(x, '#0c1614', X - 2, Y - 2, w + 4, 9);
     R(x, '#a98a4a', X - 1, Y - 1, w + 2, 7);
     R(x, '#16282a', X, Y, w, 5);
@@ -531,7 +544,8 @@ export class Master {
       for (let j = -3; j <= 3; j++) {
         const k = 3 - Math.abs(j);
         R(x, '#0c1614', a - k - 1, Y + 11 + j, k * 2 + 3, 1);
-        if (k) R(x, i < 3 - this.phase ? '#f0cf8a' : '#3a4644', a - k + 1, Y + 11 + j, k * 2 - 1, 1);
+        if (k)
+          R(x, i < (this.phase === 1 ? 2 : 1) ? '#f0cf8a' : '#3a4644', a - k + 1, Y + 11 + j, k * 2 - 1, 1);
       }
     }
   }

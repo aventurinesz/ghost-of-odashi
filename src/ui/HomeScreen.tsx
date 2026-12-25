@@ -3,7 +3,7 @@ import { WEAPONS } from '../art/arsenal';
 import { audio } from '../audio/AudioDirector';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
-import { armed, game, mastered, meditates, trained, travels } from '../state/game';
+import { allied, armed, game, mastered, meditates, trained, travels } from '../state/game';
 import { ARTS } from '../state/light';
 import { arsenal, swap } from '../state/purse';
 import { saveNow } from '../state/save';
@@ -18,6 +18,7 @@ import { ItemIcon } from './ItemIcon';
 import { LightPanel } from './LightPanel';
 import { MapPanel } from './MapPanel';
 import { MiniMap } from './MiniMap';
+import { Party } from './Party';
 import { PauseMenu } from './PauseMenu';
 import { ShopPanel } from './ShopPanel';
 import { StatsPanel } from './StatsPanel';
@@ -46,6 +47,8 @@ const ACT_KEYS: Record<string, Act | undefined> = {
   e: 'talk',
   t: 'portal',
   f: 'light',
+  z: 'wind',
+  x: 'storm',
   enter: 'talk',
 };
 type Sheet = 'stats' | 'light' | 'bag' | 'shop' | 'travel' | 'map';
@@ -125,7 +128,12 @@ export function HomeScreen({ director }: { director: Director }) {
       if (act && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         if (e.repeat) return;
-        walk.ask(act, act === 'light' && mouse && e.timeStamp - mouse.at < 3000 ? mouse : undefined);
+        walk.ask(
+          act,
+          ['light', 'wind', 'storm'].includes(act) && mouse && e.timeStamp - mouse.at < 3000
+            ? mouse
+            : undefined,
+        );
         if (act === 'punch') walk.grasp();
         return;
       }
@@ -210,6 +218,7 @@ export function HomeScreen({ director }: { director: Director }) {
           </div>
           <WalkPad onWalk={() => setWalked(true)} />
           {skilled && walked && <Arts />}
+          {allied(quest) && walked && <Party />}
           <div className="acts">
             {ACTS.map(([act, label]) => (
               <button

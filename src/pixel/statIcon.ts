@@ -1,8 +1,9 @@
 import type { Ctx } from '../art/util';
 import type { Art } from '../state/light';
+import type { Aid } from '../state/mate';
 import type { Stat } from '../state/stats';
 
-export type IconName = Stat | Art | 'light';
+export type IconName = Stat | Art | Aid | 'light';
 /** DESENHOS DOS ATRIBUTOS e das habilidades de luz: 16 por 16 pontos. Linhas de 8 são a metade esquerda, e a direita é o espelho dela. */
 export const ICON = 16;
 const COLORS: Record<string, string> = {
@@ -19,6 +20,8 @@ const COLORS: Record<string, string> = {
   D: '#182a5e',
   b: '#2c62cc',
   B: '#74c0ff',
+  t: '#147a62',
+  T: '#6fdcae',
   W: '#f0faff',
 };
 const ROWS: Record<IconName, string[]> = {
@@ -97,6 +100,44 @@ const ROWS: Record<IconName, string[]> = {
     '...kkbbBBBBBk...',
     '.....kkbbbkk....',
     '.......kkk......',
+  ],
+  /* lâmina de vento */
+  wind: [
+    '.......kkkk.....',
+    '.....kkTTTWkk...',
+    '......kkkTTWWk..',
+    '..kkk....kTTWWk.',
+    '.kTTTkk...kTTWk.',
+    '..kkkTTk...kTWWk',
+    '.....kkk...kTTWk',
+    'kkkkk......kTTWk',
+    'TTTTTkk....kTTWk',
+    'kkkkkTTk...kTTWk',
+    '.....kkk...kTWWk',
+    '..........kTTWk.',
+    '..kkkk...kTTWWk.',
+    '.kTTTTkkkTTWWk..',
+    '..kkkkkTTTWkk...',
+    '.......kkkk.....',
+  ],
+  /* três cortes que se cruzam */
+  storm: [
+    'kk............kk',
+    'kWkk........kkWk',
+    '.kTWkk....kkWTk.',
+    '..kTTWk..kWTTk..',
+    '...kTTWkkWTTk...',
+    '....ktTWWTtk....',
+    'kkkk.kTWWTk.kkkk',
+    'WWWWWWWWWWWWWWWW',
+    'kTTTTTWWWWTTTTTk',
+    '.kkkkkTWWTkkkkk.',
+    '....kTWWWWTk....',
+    '...kTWTkkTWTk...',
+    '..kTWTk..kTWTk..',
+    '.kTWkk....kkWTk.',
+    'kWkk........kkWk',
+    'kk............kk',
   ],
   /* punho fechado, visto de frente; este não é espelhado */
   strength: [

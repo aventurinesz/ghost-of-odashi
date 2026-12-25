@@ -378,6 +378,32 @@ export const TIDE_HIT: Blow = {
   shake: 0,
   light: true,
 };
+/** Lâminas de Vento, de Hayate: cada uma das cinco */
+export const WIND_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 24,
+  reach: 24,
+  arc: -1,
+  all: true,
+  push: 170,
+  lift: 70,
+  stop: 0,
+  shake: 0,
+};
+/** Mil Folhas, de Hayate: em todos em volta; o tamanho fica em mate.ts */
+export const STORM_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 120,
+  reach: 230,
+  arc: -1,
+  all: true,
+  push: 240,
+  lift: 170,
+  stop: 0,
+  shake: 0,
+};
 /** Véu da Lua: o empurrão em quem bate nele */
 export const VEIL_HIT: Blow = {
   time: 1,

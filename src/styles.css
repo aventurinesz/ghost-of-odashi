@@ -1724,6 +1724,101 @@ button:hover > .glyph.level {
     0 2px #0c0a0e,
     0 -2px #0c0a0e;
 }
+/* ---- o companheiro de grupo ---- */
+.party {
+  position: absolute;
+  bottom: 2.4vh;
+  left: 14px;
+  z-index: 2;
+  display: grid;
+  grid-template: 'face wind storm' auto 'name name name' auto / auto auto auto;
+  gap: 6px 14px;
+  align-items: end;
+}
+.party .medal {
+  grid-area: face;
+  width: 86px;
+  height: 86px;
+  border-color: #58a88c;
+  transition: transform 0.15s;
+}
+.party.out .medal {
+  border-color: #c8ffe4;
+  transform: scale(1.08);
+}
+.party.out .medal::after {
+  background: rgba(96, 230, 180, 0.24);
+}
+.aid {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 2px solid #2c6654;
+  border-radius: 50%;
+  background: rgba(12, 28, 26, 0.92);
+  box-shadow: 0 0 0 3px #0c0a0e;
+  touch-action: none;
+  user-select: none;
+}
+.aid.storm {
+  width: 72px;
+  height: 72px;
+}
+.aid canvas {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.aid.storm canvas {
+  width: 44px;
+  height: 44px;
+}
+.aid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgba(4, 10, 10, 0.82) var(--rest), transparent 0);
+}
+.aid.full {
+  border-color: #8ff0c4;
+  animation: art-full 0.4s;
+}
+.aid:hover,
+.aid:focus-visible {
+  outline: 0;
+  border-color: #d8ffec;
+  border-radius: 50%;
+}
+.aid b {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  z-index: 1;
+  min-width: 19px;
+  padding: 0 3px;
+  border: 2px solid #0c0a0e;
+  background: #1d4a3c;
+  color: #e4fff2;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+.party-name {
+  grid-area: name;
+  color: #c8f4de;
+  font-size: 20px;
+  line-height: 1;
+  text-shadow:
+    2px 0 #0c0a0e,
+    -2px 0 #0c0a0e,
+    0 2px #0c0a0e,
+    0 -2px #0c0a0e;
+}
 /* a dica da meditação, com o botão de parar */
 .prompt.breath {
   bottom: 14px;
@@ -2020,8 +2115,24 @@ button:hover > .glyph.level {
   .talk kbd,
   .prompt b,
   .arts b,
-  .art-name {
+  .art-name,
+  .aid b,
+  .party-name {
     display: none;
+  }
+  /* em cima do direcional */
+  .party {
+    bottom: calc(3vh + 184px);
+    gap: 6px 11px;
+  }
+  .party .medal {
+    width: 62px;
+    height: 62px;
+  }
+  .aid,
+  .aid.storm {
+    width: 54px;
+    height: 54px;
   }
   .arts {
     bottom: calc(3vh + 172px);
@@ -2098,7 +2209,45 @@ button:hover > .glyph.level {
     height: 40px;
   }
 }
+@media (any-pointer: coarse) and (max-height: 480px) {
+  /* deitado, ao lado do direcional e acima das habilidades de luz */
+  .party {
+    bottom: 78px;
+    left: 196px;
+    gap: 6px 9px;
+  }
+  .party .medal,
+  .aid,
+  .aid.storm {
+    width: 44px;
+    height: 44px;
+  }
+  .aid canvas,
+  .aid.storm canvas {
+    width: 28px;
+    height: 28px;
+  }
+  .game:has(.party) .prompt:not(.breath) {
+    right: 196px;
+    left: auto;
+    transform: none;
+  }
+}
 @media (any-pointer: coarse) and (max-width: 600px) {
+  /* em pé, as duas fileiras ficam uma em cima da outra */
+  .party {
+    bottom: calc(3vh + 262px);
+  }
+  .game:has(.party) .prompt:not(.breath) {
+    right: 12px;
+    bottom: calc(3vh + 262px) !important;
+    left: auto;
+    max-width: 150px;
+    transform: none;
+  }
+  .game:has(.party) .caption {
+    bottom: calc(3vh + 336px) !important;
+  }
   .game:has(.arts) .prompt:not(.breath) {
     bottom: calc(3vh + 274px);
   }

@@ -1,10 +1,11 @@
 import { CITY_FOLK, OVERLORD_NAME, type CityId } from '../art/cityScript';
 import { HERMIT_NAME } from '../art/hermitScript';
 import { HEROES, MOTHER_NAME } from '../art/homeScript';
+import { MATE_NAME } from '../art/mateScript';
 import { FOLK, type FolkId } from '../art/smithScript';
 import { SPIRIT_NAME, UNKNOWN } from '../art/spiritScript';
 import type { SceneSpeech } from '../art/villageScript';
-import { game } from '../state/game';
+import { allied, game } from '../state/game';
 import { walk } from './walk';
 import { steer, type Walker } from './walker';
 
@@ -100,6 +101,8 @@ export class Voices {
             chefe: OVERLORD_NAME,
             chefeFerido: OVERLORD_NAME,
             ...NAMED,
+            /* só se apresenta quando aceita ir junto */
+            veteran: allied(game.get().quest) ? MATE_NAME : NAMED.veteran,
           }[quem],
           face: speaker === 'hero' ? hero : speaker,
           text,

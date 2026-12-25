@@ -24,7 +24,7 @@ export const DIM: Light = { level: 1, harmony: 0, art: 'lance' };
 export const light = createStore<Light & { rest: number }>({ ...DIM, rest: 0 });
 
 /** harmonia para passar deste nível para o próximo */
-export const harmonyFor = (level: number): number => 10 * level;
+export const harmonyFor = (level: number): number => 4 + 2 * level;
 /** quanto cada nível fortalece a luz, em porcentagem */
 const GAIN = 8;
 export const shineOf = (level = light.get().level): number => GAIN * (level - 1);

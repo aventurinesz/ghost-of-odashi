@@ -29,6 +29,8 @@ export const GOALS: Partial<Record<Quest, string>> = {
   ally: 'Converse com o caçador, ao lado do fogo',
   duel: 'Siga o caçador até a clareira de bambu',
   calm: 'Sente-se na pedra da clareira e medite',
+  focus: 'Medite até a luz chegar ao nível máximo',
+  trial: 'Aceite o desafio do caçador, na clareira',
   south: 'Saia pelo portão sul e procure o caçador nas termas',
 };
 /** todas as caçadas entregues, com o carteiro ainda por chegar */

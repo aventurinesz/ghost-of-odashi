@@ -31,6 +31,7 @@ import {
   type Swing,
 } from './blows';
 import { hover, type Mark } from './cursor';
+import { Mate } from './mate';
 import { Radiance } from './radiance';
 import { walk, type Act } from './walk';
 import { look, steer, walker, type IsFree, type Walker } from './walker';
@@ -197,6 +198,8 @@ export class Player {
   private foot = 0;
   /** as habilidades de luz */
   readonly arts = new Radiance(this);
+  /** Hayate, que entra no lugar de quem joga */
+  readonly mate = new Mate(this);
   /** último ataque forte sorteado */
   private lastStrong = -1;
 
@@ -284,7 +287,7 @@ export class Player {
 
   /** no meio de um salto, rolamento ou golpe */
   get busy(): boolean {
-    return this.hitting || this.air >= 0 || this.rolling;
+    return this.hitting || this.air >= 0 || this.rolling || this.mate.out;
   }
 
   /** control: false quando os comandos não valem, como durante uma conversa */
@@ -303,6 +306,16 @@ export class Player {
       go = (x: number, y: number) => steer(h, x, y, dt, HERO_SPEED, HERO_PACE, this.isFree);
     this.surging(dt, control);
     this.arts.update(dt, control);
+    this.mate.update(dt, control);
+    if (this.mate.out) {
+      /* fora de campo: espera a vez */
+      h.vx = h.vy = 0;
+      h.moving = false;
+      this.landed += dt;
+      this.blow.t = 9;
+      this.drop();
+      return;
+    }
     if (!control) {
       this.charge = 0;
       const { facing } = h;
@@ -462,6 +475,12 @@ export class Player {
     /* sem o mouse, o golpe se ajeita para o alvo mais próximo daquele lado */
     const o = spot ? undefined : this.mark(dx, dy);
     return o ? [o.dx, o.dy] : [dx, dy];
+  }
+
+  /** olha para uma direção */
+  look(dx: number, dy: number): void {
+    this.body.facing = pose(dx, dy).facing;
+    this.body.turn = 0;
   }
 
   /** vira para onde uma habilidade vai sair, e devolve a direção */
@@ -849,6 +868,10 @@ export class Player {
 
   /** o braço de luz, por cima da noite */
   shine(x: Ctx): void {
+    if (this.mate.out) {
+      this.force(x);
+      return;
+    }
     if (!this.radiant || this.lying || this.sunk || this.vanish > 0.4) return;
     const { t, body: h } = this,
       pose = this.pose(),
@@ -911,6 +934,7 @@ export class Player {
         b.dy,
         (b.t - BLOWS[PALM]!.time * 0.3) / PALM_SHOWN,
       );
+    this.mate.over(x);
   }
 
   /** solto no ar, dentro do túnel de luz, de costas para quem vê */
@@ -925,6 +949,7 @@ export class Player {
   }
 
   draw(x: Ctx, talking = false): void {
+    if (this.mate.out) return this.mate.draw(x);
     if (this.vanish > 0) {
       /* some no portal: vai ficando mais longe e mais claro */
       if (this.vanish >= 1) return;

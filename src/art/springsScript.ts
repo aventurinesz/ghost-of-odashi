@@ -63,6 +63,44 @@ export const SPRINGS_TALK = {
     { quem: 'veteran', fala: 'Então não era só um talvez.' },
     { quem: 'veteran', fala: 'Volte à pedra sempre que quiser. Mente calma, luz forte.' },
   ],
+  /** a luz chegou ao nível máximo: se quem joga meditou na clareira, ou na cachoeira */
+  chamado: [
+    { quem: 'veteran', fala: 'Ei, {nome}. Nem as folhas se mexem perto de você agora.' },
+    { quem: 'veteran', fala: 'O treino acabou. Pegue a sua arma: quero lutar mais uma vez.' },
+  ],
+  chamado_longe: [{ quem: 'heroi', fala: 'A luz está inteira. Eu quero que o caçador veja isso!' }],
+  /** antes do último combate */
+  desafio: [
+    { quem: 'veteran', fala: 'Desta vez eu começo com a espada. E não vou parar no meio.' },
+    { quem: 'heroi', fala: 'Eu também não!' },
+  ],
+  /** caiu no último combate */
+  de_pe: [{ quem: 'veteran', fala: 'Levante. Você ainda não terminou, e nem eu.' }],
+  /** aguentou a técnica final */
+  resiste: [
+    { quem: 'veteran', fala: 'Você... continua de pé?' },
+    { quem: 'heroi', fala: 'Da outra vez, a luz tremia. Agora ela me protege!' },
+  ],
+  /** a vida dele chegou a 10% */
+  basta: [
+    { quem: 'veteran', fala: 'Chega! Pode baixar a arma.' },
+    { quem: 'veteran', fala: 'Eu passei a vida inteira caçando Yurais, e quase não consegui segurar você.' },
+    { quem: 'veteran', fala: 'A luz não treme mais. Ela luta junto com você.' },
+    { quem: 'heroi', fala: 'Então você vai comigo para Nokori?' },
+  ],
+  nome: [
+    { quem: 'veteran', fala: 'Vou. E pode me chamar de Hayate.' },
+    { quem: 'heroi', fala: 'Hayate... Obrigad{o}. De verdade.' },
+  ],
+  /** Yurais aparecem: a primeira luta em grupo */
+  cercados: [
+    { quem: 'veteran', fala: 'Agradeça depois. A nossa luta acordou os Yurais do bambuzal.' },
+    { quem: 'veteran', fala: 'Me chame quando precisar: eu entro, corto e devolvo o lugar para você.' },
+  ],
+  dupla: [
+    { quem: 'heroi', fala: 'Nós dois lutamos bem juntos!' },
+    { quem: 'veteran', fala: 'Nada mau para o primeiro dia. Vá na frente, {nome}. Eu vou estar no vento.' },
+  ],
   /** lutar outra vez, sem mudar a história */
   revanche: [{ quem: 'veteran', fala: 'Outra vez? Gosto disso. Mostre o que a luz aprendeu.' }],
   revanche_fim: [

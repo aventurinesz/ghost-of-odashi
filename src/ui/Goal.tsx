@@ -4,13 +4,15 @@ import { TASKS } from '../art/smithScript';
 import { LESSONS } from '../art/trainingScript';
 import { PADDIES } from '../pixel/rice';
 import { game } from '../state/game';
-import { cheapest, stats } from '../state/stats';
+import { light } from '../state/light';
+import { TOP, cheapest, stats } from '../state/stats';
 import { TASK_IDS } from '../state/tasks';
 
 /** O objetivo, abaixo da vida e da estamina: uma linha de texto, o progresso e, menores, as missões secundárias. */
 export function Goal({ shown }: { shown: boolean }) {
   const { quest, reaped, lesson, count: done, tasks, met } = game.use(),
     s = stats.use(),
+    { level } = light.use(),
     cost = cheapest(s) ?? 0,
     /* a experiência já basta: falta gastar */
     rich = quest === 'train' && s.xp >= cost,
@@ -37,13 +39,15 @@ export function Goal({ shown }: { shown: boolean }) {
   const count: [number, number] | undefined =
     quest === 'go'
       ? [reaped, PADDIES.length]
-      : quest === 'lesson'
-        ? [lesson, LESSONS.length]
-        : quest === 'train' && !rich
-          ? [s.xp, cost]
-          : quest === 'blade' || (quest === 'hunt' && !hunted)
-            ? [done, ROUNDS]
-            : undefined;
+      : quest === 'focus'
+        ? [level, TOP]
+        : quest === 'lesson'
+          ? [lesson, LESSONS.length]
+          : quest === 'train' && !rich
+            ? [s.xp, cost]
+            : quest === 'blade' || (quest === 'hunt' && !hunted)
+              ? [done, ROUNDS]
+              : undefined;
   return (
     /* a chave nova faz o texto entrar outra vez quando o objetivo muda */
     <section key={text} className={`goal ${shown ? '' : 'off'}`} aria-label="Objetivo">
