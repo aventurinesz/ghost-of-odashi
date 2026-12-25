@@ -961,6 +961,41 @@ kbd {
   right: 8px;
   left: auto;
 }
+.map-sheet canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.map-sheet canvas:active {
+  cursor: grabbing;
+}
+.map-zoom {
+  position: absolute;
+  right: 44px;
+  bottom: 14px;
+  display: grid;
+  gap: 6px;
+}
+.map-zoom button {
+  width: 38px;
+  min-width: 0;
+  height: 38px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #b98d45;
+  border-radius: 50%;
+  background: rgba(24, 15, 22, 0.86);
+  color: #ffeecb;
+  font-size: 22px;
+  line-height: 1;
+}
+.map-zoom button:hover,
+.map-zoom button:focus-visible {
+  outline: 0;
+  border-color: #f0d899;
+  border-radius: 50%;
+  background: #7a2a22;
+}
 .map-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1003,7 +1038,7 @@ kbd {
   background: var(--mark);
 }
 .map-key .you {
-  --mark: #e0503c;
+  --mark: #ffe9b8;
 }
 .map-key .you::before {
   border: 0;

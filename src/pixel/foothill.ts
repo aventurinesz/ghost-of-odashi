@@ -33,8 +33,8 @@ export const DOOR = { x: 290, y: 404 };
 /** no alto dos degraus, a história continua em outra parte */
 export const END = 112;
 const BACK = 952;
-export const HUT = { X: 214, base: 400, w: 152, thatch: true, door: 76 };
-export const STAIR = 470;
+const HUT = { X: 214, base: 400, w: 152, thatch: true, door: 76 };
+const STAIR = 470;
 
 /** trilhas: de (x, y) até (x, y), com a meia largura */
 const PATHS: [number, number, number, number, number][] = [
@@ -49,7 +49,7 @@ const PATHS: [number, number, number, number, number][] = [
 ];
 const YARD = { x: 290, y: 456, r: 84 };
 /** distância até a beira do chão batido: negativa dentro dele */
-export function edge(X: number, Y: number): number {
+function edge(X: number, Y: number): number {
   let best = Math.hypot(X - YARD.x, (Y - YARD.y) * 1.3) - YARD.r;
   for (const [a, b, c, d, r] of PATHS) {
     const u = c - a,
@@ -60,9 +60,9 @@ export function edge(X: number, Y: number): number {
   return best;
 }
 /** onde o paredão encontra o chão */
-export const wall = (X: number): number => 212 + (cloud(X, 3, 46) - 0.5) * 46 + (cloud(X, 9, 13) - 0.5) * 12;
+const wall = (X: number): number => 212 + (cloud(X, 3, 46) - 0.5) * 46 + (cloud(X, 9, 13) - 0.5) * 12;
 
-export const FIELD = { x: 104, y: 430, w: 74, h: 58 };
+const FIELD = { x: 104, y: 430, w: 74, h: 58 };
 const PILE = { x: 158, base: 400 };
 const STUMP = { x: 380, y: 506 };
 const LAMP = { x: 232, y: 536 };

@@ -88,18 +88,18 @@ export const SHEETS: [number, number][] = [
   [330, 1530],
 ];
 
-export const PLAZA = { x: 880, y: 980, r: 112 };
+const PLAZA = { x: 880, y: 980, r: 112 };
 const POND = { x: 1490, y: 650, a: 116, b: 58 };
 const canal = (Y: number): number => 1240 + sin(Y * 0.009) * 5;
-export const BRIDGES = [620, 980, 1480];
-export const PIERS = [1218, 1330];
+const BRIDGES = [620, 980, 1480];
+const PIERS = [1218, 1330];
 const MOAT = { top: 344, low: 404 };
 
 const AVENUES: Way[] = [
   [880, 400, 880, 1770, 34],
   [60, 980, 1700, 980, 27],
 ];
-export const LANES: Way[] = [
+const LANES: Way[] = [
   [440, 980, 440, 660, 18],
   [440, 700, 205, 690, 13],
   [880, 706, 1090, 706, 18],
@@ -116,20 +116,20 @@ export const LANES: Way[] = [
   [60, 1684, 850, 1684, 12],
   [1490, 1480, 1490, 1660, 40],
 ];
-export const avenue = (x: number, y: number): number =>
+const avenue = (x: number, y: number): number =>
   min(Math.hypot(x - PLAZA.x, (y - PLAZA.y) * 1.12) - PLAZA.r, along(AVENUES, x, y));
 /** o cais, de pedra, e o bairro que queimou: distância até a beira */
-export const quay = (x: number, y: number): number => pad(x, y, 1440, 1206, 166, 194, 14);
-export const burnt = (x: number, y: number): number => pad(x, y, 1500, 1566, 214, 148, 50);
+const quay = (x: number, y: number): number => pad(x, y, 1440, 1206, 166, 194, 14);
+const burnt = (x: number, y: number): number => pad(x, y, 1500, 1566, 214, 148, 50);
 
 /** fundura da água: positiva dentro dela */
-export function wet(x: number, y: number): number {
+function wet(x: number, y: number): number {
   let d = min(y - MOAT.top, MOAT.low - y);
   if (y > MOAT.low - 20) d = Math.max(d, 30 - abs(x - canal(y)));
   if (x > 1500) d = Math.max(d, min(x - 1592, y - 1072, 1404 - y));
   return Math.max(d, (1 - Math.hypot((x - POND.x) / POND.a, (y - POND.y) / POND.b)) * 56);
 }
-export const over = (x: number, y: number): boolean =>
+const over = (x: number, y: number): boolean =>
   (abs(x - CASTLE.x) < 25 && y > 340 && y < 412) ||
   (abs(x - 1240) < 42 && BRIDGES.some((b) => abs(y - b) < 23)) ||
   (x > 1580 && x < 1668 && PIERS.some((p) => abs(y - p) < 14));
@@ -147,7 +147,7 @@ const RISES: Rise[] = [
 export const CITY_LAND: Land = { ...CITY, ground, rises: RISES };
 
 /* ---------- onde fica cada coisa ---------- */
-export const SHOPS: Shop[] = [
+const SHOPS: Shop[] = [
   { X: 90, base: 935, w: 150, wall: 1, noren: '#2c4468' },
   { X: 258, base: 935, w: 132, wall: 0 },
   { X: 484, base: 935, w: 156, wall: 2, noren: '#7a2a24' },
@@ -163,7 +163,7 @@ export const SHOPS: Shop[] = [
   { X: 942, base: 1440, w: 120, wall: 0, noren: '#5a3468' },
   { X: 1082, base: 1440, w: 112, wall: 1 },
 ];
-export const HOMES = [
+const HOMES = [
   { X: 92, base: 1646, w: 156, thatch: false, door: 78 },
   { X: 272, base: 1646, w: 126, thatch: true, door: 63 },
   { X: 484, base: 1646, w: 146, thatch: false, door: 73, noren: '#8a5a1c' },
@@ -171,25 +171,25 @@ export const HOMES = [
   { X: 944, base: 1646, w: 146, thatch: false, door: 73 },
   { X: 946, base: 1200, w: 146, thatch: false, door: 73, noren: '#3f6e58' },
 ];
-export const RUINS = [
+const RUINS = [
   { X: 1306, base: 1450, w: 132, thatch: true, door: 66 },
   { X: 1566, base: 1450, w: 124, thatch: false, door: 62 },
   { X: 1300, base: 1694, w: 130, thatch: false, door: 65 },
   { X: 1564, base: 1694, w: 126, thatch: true, door: 63 },
 ];
-export const HQ = { X: 984, base: 662, w: 192 };
-export const TEMPLE = { X: 352, base: 642, w: 176 };
-export const PAGODA = { x: 628, y: 646 };
-export const KURAS: [number, number, number][] = [
+const HQ = { X: 984, base: 662, w: 192 };
+const TEMPLE = { X: 352, base: 642, w: 176 };
+const PAGODA = { x: 628, y: 646 };
+const KURAS: [number, number, number][] = [
   [1402, 1145, 88],
   [1500, 1145, 84],
 ];
-export const STANDS: [number, number, number][] = [
+const STANDS: [number, number, number][] = [
   [482, 1204, 84],
   [586, 1204, 84],
   [692, 1204, 98],
 ];
-export const GRAVES: [number, number][] = [505, 562].flatMap((y) =>
+const GRAVES: [number, number][] = [505, 562].flatMap((y) =>
   [142, 176, 210, 244, 278].map((x): [number, number] => [x, y]),
 );
 const LAMPS: [number, number][] = [
@@ -262,7 +262,7 @@ const BUSHES: [number, number, number][] = [
   [830, 640, 0],
   [930, 640, 0],
 ];
-export const PAVILION = { x: 1642, y: 500 };
+const PAVILION = { x: 1642, y: 500 };
 /** carpete vermelho da musicista */
 export const CARPET = { x: 744, y: 1030, w: 86, h: 34 };
 

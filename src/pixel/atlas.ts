@@ -143,7 +143,9 @@ function* paint({ land, map, ground, props, tall, small }: Area): Generator<void
     p.draw(x, 0);
     yield;
   }
-  return small ? smooth(smooth(c)) : c;
+  if (small) return smooth(smooth(c));
+  /* áreas pequenas passam do tamanho real no mapa aberto */
+  return land.w < 1100 ? smooth(c) : c;
 }
 
 const done = new Map<AreaId, HTMLCanvasElement>();

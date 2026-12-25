@@ -66,14 +66,14 @@ export const ANVILS: [number, number][] = [
   [452, 446],
 ];
 
-export const low = (X: number): number => 212 + (cloud(X, 3, 46) - 0.5) * 36 + (cloud(X, 9, 13) - 0.5) * 10;
+const low = (X: number): number => 212 + (cloud(X, 3, 46) - 0.5) * 36 + (cloud(X, 9, 13) - 0.5) * 10;
 const STAIR = { x: GATE.x, half: 15 };
 /** a fenda que corta a vila, com a ponte */
 const RIFT: Way[] = [
   [900, 476, 720, 462, 17],
   [720, 462, 596, 470, 15],
 ];
-export const BRIDGE = { x: 646, y: 440, w: 42, h: 48 };
+const BRIDGE = { x: 646, y: 440, w: 42, h: 48 };
 const ISLETS: [number, number, number][] = [[40, 688, 25]];
 
 function ground(x: number, y: number): 'land' | 'gap' | 'wall' {
@@ -115,12 +115,12 @@ const WAYS: Way[] = [
   [200, 632, 190, 720, 13],
   [400, 440, 250, 400, 12],
 ];
-export const road = (x: number, y: number): number =>
+const road = (x: number, y: number): number =>
   Math.min(Math.hypot(x - PLAZA.x, (y - PLAZA.y) * 1.2) - PLAZA.r, along(WAYS, x, y));
 
-export const FORGE = { X: 286, base: 412, w: 210 };
-export const DEN = { X: 676, base: 608, w: 152 };
-export const HEAL = { X: 128, base: 600, w: 144 };
+const FORGE = { X: 286, base: 412, w: 210 };
+const DEN = { X: 676, base: 608, w: 152 };
+const HEAL = { X: 128, base: 600, w: 144 };
 const LAMPS: [number, number][] = [
   [430, 640],
   [516, 640],

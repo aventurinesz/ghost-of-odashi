@@ -50,15 +50,7 @@ export function seal(x: Ctx, X: number, Y: number, r: number, sign: Sign): void 
 }
 
 /** losango que pulsa: é ali que a missão continua */
-export function beacon(
-  x: Ctx,
-  X: number,
-  Y: number,
-  r: number,
-  color: string,
-  t: number,
-  ring = color,
-): void {
+export function beacon(x: Ctx, X: number, Y: number, r: number, color: string, t: number): void {
   const wave = (t * 0.8) % 1;
   x.save();
   x.translate(X, Y);
@@ -66,7 +58,7 @@ export function beacon(
   x.beginPath();
   x.arc(0, 0, r * (1 + wave * 1.7), 0, TAU);
   x.lineWidth = r * 0.24;
-  x.strokeStyle = ring;
+  x.strokeStyle = color;
   x.stroke();
   x.globalAlpha = 1;
   x.shadowColor = color;
@@ -147,12 +139,10 @@ export function heading({ vx, vy, facing }: Mover, dt: number): number {
   return (turn += gap * (1 - Math.exp(-dt * 14)));
 }
 /** quem joga: uma ponta de flecha com um facho de luz à frente */
-export function hero(x: Ctx, X: number, Y: number, r: number, angle: number, paper = false): void {
+export function hero(x: Ctx, X: number, Y: number, r: number, angle: number): void {
   x.save();
   x.translate(X, Y);
   x.rotate(angle);
-  /* no papel antigo, uma seta vermelha, sem o facho */
-  if (paper) x.globalAlpha = 0;
   const beam = x.createRadialGradient(0, 0, 0, 0, 0, r * 5);
   beam.addColorStop(0, 'rgba(255,244,210,.55)');
   beam.addColorStop(1, 'rgba(255,244,210,0)');
@@ -162,7 +152,6 @@ export function hero(x: Ctx, X: number, Y: number, r: number, angle: number, pap
   x.closePath();
   x.fillStyle = beam;
   x.fill();
-  x.globalAlpha = 1;
   x.beginPath();
   x.moveTo(r * 1.35, 0);
   x.lineTo(-r * 0.95, r);
@@ -171,13 +160,13 @@ export function hero(x: Ctx, X: number, Y: number, r: number, angle: number, pap
   x.closePath();
   x.lineJoin = 'round';
   x.lineWidth = r * 0.6;
-  x.strokeStyle = paper ? '#fdf3d6' : INK;
+  x.strokeStyle = INK;
   x.stroke();
   const steel = x.createLinearGradient(0, -r, 0, r);
   steel.addColorStop(0, '#ffffff');
   steel.addColorStop(0.5, '#ffe9b8');
   steel.addColorStop(1, '#e2a94a');
-  x.fillStyle = paper ? '#a5241c' : steel;
+  x.fillStyle = steel;
   x.fill();
   x.restore();
 }
