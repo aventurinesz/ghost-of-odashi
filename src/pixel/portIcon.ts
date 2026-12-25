@@ -4,10 +4,11 @@ import { INK, R, form, sakuraTree, tone, turned, type Tones } from './draw';
 
 /** AS PAISAGENS da tela de viagem: 96 por 60 pontos cada uma. */
 export const VIEW = { w: 96, h: 60 };
-/** o que um portal pode mostrar: os lugares da tela de viagem e o campo de Matsumai */
-export type Vista = Port | 'field';
+/** o que um portal pode mostrar: os lugares da tela de viagem, o campo de Matsumai e as termas */
+export type Vista = Port | 'field' | 'springs';
 const SKY: Record<Vista, Tones> = {
   field: ['#4a2a5c', '#8a4a7c', '#d0809c', '#f8c8c8'],
+  springs: ['#33305c', '#6e4a74', '#c0706c', '#f4b87c'],
   foot: ['#5a6f96', '#7f97b8', '#b3c3d4', '#ecdcd0'],
   smiths: ['#1f2a4c', '#3a4470', '#6e5a80', '#c07a70'],
   city: ['#2a2550', '#5a3f78', '#a85c86', '#f0a08a'],
@@ -53,6 +54,27 @@ export function paintPort(x: Ctx, id: Vista): void {
       x.drawImage(sakuraTree(n % 4), X - 60 * k, 40 + near * 20 - 128 * k, 120 * k, 136 * k);
     }
     for (let i = 0; i < 40; i++) R(x, i % 3 ? '#f8c4d0' : '#fff0f4', hash(i, 5) * w, hash(i, 6) * h, 1, 1);
+  } else if (id === 'springs') {
+    /* bordos vermelhos em volta da água quente, e a hospedaria com as janelas acesas */
+    ridge(x, (i) => 16 + abs(i - 30) * 0.4 + sin(i * 0.5) * 2, ROCK, 0);
+    for (let n = 0; n < 16; n++)
+      turned(
+        x,
+        hash(n, 2) * 100 - 2,
+        22 + (n % 4) * 5,
+        20,
+        15,
+        n % 3 ? ['#6e1c1c', '#b83a24', '#ee8a40'] : ['#80501a', '#c89030', '#f8dc7a'],
+        (v) => sin(0.2 + v * 2.7),
+      );
+    form(x, 56, 26, 32, 18, ['#2a1c16', '#4a3424', '#6a4c34'], (_, v) => 0.8 - v * 0.4);
+    for (let i = 0; i < 4; i++) R(x, '#ffc060', 60 + i * 7, 32, 4, 6);
+    roof(x, 72, 17, 44, 11, TILE);
+    form(x, 6, 42, 74, 16, ['#1d5a66', '#4aa5a6', '#8ed6cc', '#d8f6ec'], (u, v, i, j) =>
+      Math.hypot(u, v * 2 - 1) > 1 ? -1 : cl(0.8 - v * 0.5 + (hash(i >> 2, j) > 0.85 ? 0.3 : 0), 0, 0.99),
+    );
+    for (let i = 0; i < 26; i++)
+      R(x, 'rgba(244,246,244,.4)', 14 + hash(i, 5) * 56, 46 - hash(i, 6) * 26, 4 + (i % 4), 2);
   } else if (id === 'foot') {
     ridge(x, (i) => 12 + abs(i - 62) * 0.75 + sin(i * 0.6) * 2, ROCK, 9);
     ridge(x, (i) => 45 + sin(i * 0.09) * 3, ['#28382f', '#4c6046', '#677650'], 0);

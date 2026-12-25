@@ -10,7 +10,7 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para abrir portais -> na cidade do grande shogunato -> caçando com a guarda da cidade -> chamado ao castelo pelo carteiro -> depois da audiência, tentando encontrar Matsumai -> no campo de sakuras -> Matsumai despertada */
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para abrir portais -> na cidade do grande shogunato -> caçando com a guarda da cidade -> chamado ao castelo pelo carteiro -> depois da audiência, tentando encontrar Matsumai -> no campo de sakuras -> Matsumai despertada, a conversa com ela -> com o poder de entrar em Nokori, de volta ao shogun -> a caminho do caçador das termas -> caçador encontrado */
 export const QUESTS = [
   'none',
   'go',
@@ -41,6 +41,9 @@ export const QUESTS = [
   'seek',
   'field',
   'woken',
+  'report',
+  'south',
+  'ally',
 ] as const;
 export type Quest = (typeof QUESTS)[number];
 /** a história já chegou a este ponto? */
@@ -61,7 +64,7 @@ export const EMBER = 'overlord';
 /** o braço de luz já ficou mais forte? */
 export const empowered = (): boolean => game.get().met.includes(EMBER);
 /** de onde dá para abrir um portal: os destinos e a montanha dos caçadores */
-export type Origin = Port | 'peak' | 'castle' | 'field';
+export type Origin = Port | 'peak' | 'castle' | 'field' | 'springs';
 /** já sabe abrir portais com o braço de luz? */
 export const travels = (q: Quest): boolean => since(q, 'travel');
 

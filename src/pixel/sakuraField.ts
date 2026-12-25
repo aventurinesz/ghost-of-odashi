@@ -7,7 +7,7 @@ import type { VillageProp } from './village';
 
 /*
  * O CAMPO DAS SAKURAS INFINITAS, o lar de Matsumai: um chão de pétalas entre árvores que não acabam. Perto dela,
- * os males da esfera já mancharam a terra e secaram as flores.
+ * os males da esfera já mancharam a terra e secaram as flores, até ela absorver tudo de volta.
  */
 export const FIELD_LAND = { w: 760, h: 1360 };
 /** onde se cai do portal */
@@ -37,6 +37,12 @@ export const fieldBack = (y: number): boolean => y > BACK - 6;
 /** quanto os males já tomaram aquele ponto do chão, de 0 a 1 */
 const blight = (X: number, Y: number): number =>
   cl(1.24 - Math.hypot(X - SHRINE.x, (Y - SHRINE.y) * 1.1) / 330);
+
+/** até que distância dela a corrupção ainda alcança */
+export const FAR = 420;
+export const rot = { reach: FAR };
+/** a corrupção ainda está neste ponto? */
+const tainted = (X: number, Y: number): boolean => Math.hypot(X - SHRINE.x, (Y - SHRINE.y) * 1.1) < rot.reach;
 
 /** a tinta dos males: mais sombra do que luz */
 const VILE: Paint = ['255,96,72', '176,18,44', '44,4,24'];
@@ -88,21 +94,51 @@ function withered(kind: number): HTMLCanvasElement {
   x.putImageData(d, 0, 0);
   return (dead[kind] = c);
 }
-const treeAt = (X: number, Y: number, kind: number): HTMLCanvasElement =>
-  blight(X, Y) + (hash(floor(X), 3) - 0.5) * 0.3 > 0.36 ? withered(kind) : sakuraTree(kind);
+const treeAt = (X: number, Y: number, kind: number, sick: boolean): HTMLCanvasElement =>
+  sick && blight(X, Y) + (hash(floor(X), 3) - 0.5) * 0.3 > 0.36 ? withered(kind) : sakuraTree(kind);
 
-let ground: HTMLCanvasElement | undefined;
-let painting: Generator<void> | undefined;
-export function stepField(): boolean {
-  if (!ground) (painting ??= paint()).next();
-  return !!ground;
+type Sheet = 'sick' | 'clean';
+const grounds: Partial<Record<Sheet, HTMLCanvasElement>> = {};
+const paintings: Partial<Record<Sheet, Generator<void, HTMLCanvasElement>>> = {};
+function step(id: Sheet): boolean {
+  if (grounds[id]) return true;
+  const r = (paintings[id] ??= paint(id === 'sick' ? blight : () => 0)).next();
+  if (r.done) grounds[id] = r.value;
+  return !!r.done;
 }
+/** o campo com a corrupção, e o mesmo campo depois que Matsumai a absorve */
+export const stepField = (): boolean => step('sick');
+export const stepMeadow = (): boolean => step('clean');
 export function fieldMap(): HTMLCanvasElement {
-  while (!stepField());
-  return ground!;
+  while (!step('sick'));
+  return grounds.sick!;
 }
-function* paint(): Generator<void> {
+function meadowMap(): HTMLCanvasElement {
+  while (!step('clean'));
+  return grounds.clean!;
+}
+/** o chão como está agora: limpo por fora, e corrompido só até onde a corrupção ainda alcança */
+export function fieldGround(x: Ctx): void {
+  const { reach } = rot;
+  if (reach >= FAR) return void x.drawImage(fieldMap(), 0, 0);
+  x.drawImage(meadowMap(), 0, 0);
+  if (reach <= 0) return;
+  x.save();
+  x.beginPath();
+  for (let i = 0; i < 120; i++) {
+    /* a beirada é irregular, como tinta que recua no papel */
+    const a = (i / 120) * TAU,
+      r = reach * (0.86 + 0.28 * hash(i, 4) * hash(i >> 2, 5) + 0.06 * sin(a * 7));
+    x.lineTo(SHRINE.x + cos(a) * r, SHRINE.y + (sin(a) * r) / 1.1);
+  }
+  x.closePath();
+  x.clip();
+  x.drawImage(fieldMap(), 0, 0);
+  x.restore();
+}
+function* paint(ill: typeof blight): Generator<void, HTMLCanvasElement> {
   const { w, h } = FIELD_LAND,
+    bad = ill === blight,
     c = sheet(w, h),
     x = ctxOf(c),
     strip = sheet(w, 16),
@@ -112,7 +148,7 @@ function* paint(): Generator<void> {
       for (let X = 0; X < w; X++) {
         const Y = top + j,
           d = edge(X, Y) + cloud(X, Y, 11, 3) * 26 - 13,
-          sick = blight(X, Y) + (cloud(X, Y, 30, 8) - 0.5) * 0.34 + (cloud(X, Y, 7, 6) - 0.5) * 0.2,
+          sick = bad ? ill(X, Y) + (cloud(X, Y, 30, 8) - 0.5) * 0.34 + (cloud(X, Y, 7, 6) - 0.5) * 0.2 : 0,
           soft = cloud(X, Y, 34) * 0.5 + cloud(X, Y, 9, 2) * 0.36 + hash(X, Y) * 0.16;
         s.fillStyle =
           sick > 0.5
@@ -127,7 +163,7 @@ function* paint(): Generator<void> {
   for (let i = 0; i < 5200; i++) {
     const X = floor(hash(i, 21) * w),
       Y = floor(hash(i, 22) * h),
-      sick = blight(X, Y);
+      sick = ill(X, Y);
     if (sick > 0.42) {
       if (i % 3 === 0) R(x, i % 2 ? '#8c2430' : '#2c0c18', X, Y, 1, 2 + (i % 3));
       continue;
@@ -140,7 +176,7 @@ function* paint(): Generator<void> {
   }
   yield;
   /* as veias que saem de debaixo de Matsumai e correm pela terra */
-  for (let n = 0; n < 15; n++) {
+  for (let n = 0; bad && n < 15; n++) {
     let a = (n / 15) * TAU + hash(n, 1) * 0.3,
       X = SHRINE.x + cos(a) * 20,
       Y = SHRINE.y + sin(a) * 12;
@@ -158,10 +194,10 @@ function* paint(): Generator<void> {
   for (const [X, Y, kind] of FOREST)
     if (edge(X, Y) >= DEEP) {
       shadow(x, X + 6, Y - 3, 36, 10, 0.34);
-      x.drawImage(treeAt(X, Y, kind), floor(X) - 60, floor(Y) - 130);
+      x.drawImage(treeAt(X, Y, kind, bad), floor(X) - 60, floor(Y) - 130);
       if (kind === 0) yield;
     }
-  ground = yield* dress(c, { props: FIELD_PROPS, dark: 0.3, macro: 0.2, seed: 5 });
+  return yield* dress(c, { props: FIELD_PROPS, dark: 0.3, macro: 0.2, seed: 5 });
 }
 /** a partir desta distância do caminho, as árvores não se mexem e já ficam pintadas no chão */
 const DEEP = 130;
@@ -171,7 +207,7 @@ export const FIELD_PROPS: VillageProp[] = [...FOREST.filter(([X, Y]) => edge(X, 
     area: [X - 66, Y - 134, 132, 146],
     draw: (x, t) => {
       shadow(x, X + 6, Y - 3, 36, 10, 0.34);
-      sway(x, treeAt(X, Y, kind), X - 60, Y - 130, t, 2);
+      sway(x, treeAt(X, Y, kind, tainted(X, Y)), X - 60, Y - 130, t, 2);
     },
   }),
 );
@@ -209,7 +245,7 @@ export function fieldAir(x: Ctx, t: number, ox: number, oy: number, vw: number, 
         ((((hash(i, 2) * 700 + t * (10 + (i % 4) * 5) - oy * (near ? 1.2 : 1)) % (vh + 20)) + vh + 20) %
           (vh + 20)),
       /* perto da esfera, as pétalas caem queimadas */
-      sick = blight(X, Y) > 0.5,
+      sick = tainted(X, Y) && blight(X, Y) > 0.5,
       flat = floor(t * 5 + i) % 3;
     R(x, sick ? '#7c1a28' : '#f4a8bc', X, Y, near ? 3 : flat ? 2 : 1, near ? 2 : 1);
     R(x, sick ? '#e04c44' : '#fff0f2', X, Y, 1, 1);
@@ -283,6 +319,109 @@ export function taint(x: Ctx, to: { x: number; y: number }, k: number, t: number
     );
   const beat = floor(t * 9);
   if (hash(beat, 2) > 0.45) bolt(x, from.x, from.y, to.x, to.y, 9, beat, 0.8 * k, VILE);
+}
+
+/** a corrupção se solta da terra e corre de volta para Matsumai; r: até onde ela ainda alcança, k: força */
+export function cleanse(x: Ctx, r: number, k: number, t: number): void {
+  if (k <= 0) return;
+  const cx = SHRINE.x,
+    cy = SHRINE.y - 34;
+  glow(x, cx, cy, 120, '120,190,255', 0.5 * k);
+  for (let n = 0; n < 26; n++) {
+    const p = (t * (0.5 + hash(n, 1) * 0.3) + hash(n, 2)) % 1,
+      a0 = n * 2.4 + hash(n, 3),
+      from = (r + 30) * (0.7 + hash(n, 5) * 0.4);
+    swoosh(
+      x,
+      (u, v) => {
+        /* gira em volta dela enquanto se aproxima */
+        const q = cl(p + u * 0.3),
+          a = a0 + q * 1.5,
+          s = from * (1 - q) ** 1.2;
+        return [cx + cos(a) * s + v * 0.6, lerp(SHRINE.y, cy, q) + sin(a) * s * 0.8 + v];
+      },
+      {
+        paint: p > 0.55 ? SOUL : VILE,
+        long: 24 + r * 0.3,
+        wide: 6,
+        age: 0.2,
+        seed: n,
+        lead: 0.6,
+        ink: 1,
+        alpha: k * sin(p * Math.PI) ** 0.6,
+      },
+    );
+  }
+  /* cinza vermelha que se ergue do chão */
+  for (let i = 0; i < 90; i++) {
+    const u = (t * (0.4 + hash(i, 6) * 0.4) + hash(i, 7)) % 1,
+      a = hash(i, 8) * TAU + u * 1.3,
+      s = (r + 20) * hash(i, 9) ** 0.5 * (1 - u);
+    dot(
+      x,
+      rgba(u > 0.7 ? SOUL[1] : i % 3 ? VILE[1] : '20,4,16', k * sin(u * Math.PI)),
+      cx + cos(a) * s,
+      lerp(SHRINE.y, cy, u) + sin(a) * s * 0.8 - sin(u * Math.PI) * 18,
+      i % 4 ? 1 : 2,
+    );
+  }
+}
+
+/** a cor de Nokori: violeta quase negro, com miolo branco */
+const BEYOND: Paint = ['250,236,255', '168,110,255', '52,20,110'];
+/** o poder de entrar em Nokori sai do peito dela e vai para o braço; u: caminho andado, k: força */
+export function bestow(
+  x: Ctx,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  u: number,
+  k: number,
+  t: number,
+): void {
+  if (k <= 0) return;
+  const path = (q: number): [number, number] => [
+      lerp(from.x, to.x, q) + sin(q * Math.PI) * 26,
+      lerp(from.y, to.y, q) - sin(q * Math.PI) * 10,
+    ],
+    [X, Y] = path(u);
+  glow(x, X, Y, 70, '150,110,255', 0.7 * k);
+  glow(x, X, Y, 26, '240,230,255', 0.8 * k);
+  if (u > 0.04)
+    for (let n = 0; n < 3; n++)
+      swoosh(
+        x,
+        (q, v) => {
+          const [a, b] = path(u * q);
+          return [a + sin(q * 9 + t * 5 + n * 2) * 5 * (1 - q) + v, b + (n - 1) * 4 * (1 - q)];
+        },
+        {
+          paint: n === 1 ? SOUL : BEYOND,
+          long: 70 * u,
+          wide: 5,
+          age: 0.2,
+          seed: n + floor(t * 8),
+          lead: 1,
+          ink: 0.6,
+          alpha: 0.9 * k,
+        },
+      );
+  /* uma pequena porta de luz, girando dentro de dois anéis */
+  for (let i = 0; i < 80; i++) {
+    const a = (i / 80) * TAU + t * (i % 2 ? 2 : -2.6),
+      r = i % 2 ? 13 : 9;
+    dot(
+      x,
+      rgba(BEYOND[i % 5 ? 1 : 0], k),
+      X + cos(a) * r,
+      Y + sin(a) * r * (i % 2 ? 0.42 : 1),
+      i % 5 ? 1 : 2,
+    );
+  }
+  for (let j = -6; j <= 6; j++) {
+    const w = 3.4 * Math.sqrt(1 - (j / 7) ** 2);
+    R(x, rgba('28,8,60', k), X - w - 1, Y + j, w * 2 + 2, 1);
+    R(x, rgba(abs(j) < 4 ? '255,250,255' : '190,150,255', k), X - w / 2, Y + j, w, 1);
+  }
 }
 
 /** parte dos males é puxada para o braço de luz: sai vermelha e chega azul; k: força */

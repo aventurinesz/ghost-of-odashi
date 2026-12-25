@@ -55,12 +55,19 @@ export class Warp {
    * abre o portal, entra nele e atravessa o túnel; storm: o portal sai do controle, e a travessia é longa e
    * turbulenta — recebe quanto dela já passou, de 0 a 1
    */
-  *depart(player: Player, to: Vista, lead: Lead, storm?: (u: number) => void): Script {
+  *depart(
+    player: Player,
+    to: Vista,
+    lead: Lead,
+    storm?: (u: number) => void,
+    /** o lugar que precisa estar pintado na chegada */
+    place: Parameters<typeof warmFirst>[0] = to,
+  ): Script {
     const h = player.body;
     h.vx = h.vy = 0;
     h.facing = 'up';
     h.turn = 0;
-    warmFirst(to);
+    warmFirst(place);
     foresee(to);
     audio.mood('portal');
     yield* wait(1, (u) => {

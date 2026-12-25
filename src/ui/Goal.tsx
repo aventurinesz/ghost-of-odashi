@@ -1,4 +1,4 @@
-import { GOALS, HUNTED, RECALL, ROUNDS, SPEND } from '../art/goals';
+import { GOALS, HUNTED, IN_VALLEY, RECALL, ROUNDS, SPEND } from '../art/goals';
 import { HUNTS } from '../art/cityScript';
 import { TASKS } from '../art/smithScript';
 import { LESSONS } from '../art/trainingScript';
@@ -9,7 +9,7 @@ import { TASK_IDS } from '../state/tasks';
 
 /** O objetivo, abaixo da vida e da estamina: uma linha de texto, o progresso e, menores, as missões secundárias. */
 export function Goal({ shown }: { shown: boolean }) {
-  const { quest, reaped, lesson, count: done, tasks } = game.use(),
+  const { quest, reaped, lesson, count: done, tasks, met } = game.use(),
     s = stats.use(),
     cost = cheapest(s) ?? 0,
     /* a experiência já basta: falta gastar */
@@ -30,7 +30,9 @@ export function Goal({ shown }: { shown: boolean }) {
           ? LESSONS[lesson]?.objetivo
           : recall
             ? RECALL
-            : GOALS[orders ? 'city' : quest];
+            : quest === 'south' && met.includes('springs-seen')
+              ? IN_VALLEY
+              : GOALS[orders ? 'city' : quest];
   if (!text && !side.length) return null;
   const count: [number, number] | undefined =
     quest === 'go'

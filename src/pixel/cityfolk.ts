@@ -884,6 +884,124 @@ function* herald(x: Ctx, m: Mood): Generator<void> {
     bead(x, X, Y, r, ['#5c94c0', '#a8d4f0', '#e4f6ff', '#ffffff']);
 }
 
+/* ---------- as termas ---------- */
+function* veteran(x: Ctx, m: Mood): Generator<void> {
+  const T: Tones = ['#0e0c12', '#241e26', '#4a3e44', '#9c8a86'],
+    skin: Tones = ['#5e3020', '#a06844', '#cc946a', '#e6b88c', '#f8d8b0'],
+    PELT: Tones = ['#2a1c16', '#563c2c', '#8c6a4c', '#dcc094'];
+  /* cabelo comprido e escuro, preso no alto e solto nas costas */
+  lock(x, [60, 18, 52, 2, 64, -10, 84, -4], [74, 18, 78, 6, 82, 0, 94, 4], 46, T, 401, 0.5);
+  yield;
+  cord(x, 'M58 14 C63 17 71 17 76 13', 3.6, '#3a6a78', '#16303a');
+  lock(x, [43, 38, 30, 54, 34, 78, 28, 104], [52, 36, 47, 54, 48, 76, 44, 104], 34, T, 402, 0.5);
+  yield;
+  lock(x, [83, 38, 98, 54, 94, 78, 102, 104], [90, 42, 104, 58, 102, 82, 110, 108], 34, T, 403, 0.5);
+  yield;
+  neck(x, skin, 4);
+  yield;
+  robe(x, {
+    wide: 7,
+    cloth: ['#0c0f1a', '#1c2030', '#343c54', '#76829c'],
+    bands: [
+      ['#d8ccb0', '#80745a'],
+      ['#9c5424', '#46200c'],
+    ],
+    print: stripes('#8c9ab8', 0.28),
+  });
+  yield;
+  /* pele de lobo sobre os ombros */
+  for (let row = 0; row < 4; row++) {
+    for (let i = 0; i < 38; i++) {
+      const u = i / 37,
+        s = u < 0.5 ? -1 : 1,
+        k = Math.abs(u - 0.5) * 2,
+        X = 65 + s * (17 + k * 50),
+        Y = 108 - Math.min(1, k * 1.8) * 13 + k * k * 13 + row * 5 - 6,
+        d = s * (2 + hash(i, 404) * 4);
+      stroke(
+        x,
+        [X, Y - 5, X + d * 0.4, Y, X + d, Y + 5, X + d * 1.7, Y + 10 + hash(i, row) * 5],
+        5.6 - row * 0.5,
+        PELT[(i + row) % 3]!,
+        0.95,
+      );
+      stroke(
+        x,
+        [X - 1, Y - 4, X + d * 0.3, Y, X + d * 0.8, Y + 4, X + d * 1.3, Y + 8],
+        1.1,
+        PELT[3]!,
+        0.55,
+        true,
+      );
+    }
+    yield;
+  }
+  /* colar com três presas de Yurai */
+  line(x, 'M42 98 C50 112 80 112 88 98', 1.6, '#1a1014');
+  for (const [X, Y, a] of [
+    [56, 107.6, 1.5],
+    [65, 109.4, 0],
+    [74, 107.6, -1.5],
+  ] as const) {
+    const d = `M${X - 2.6} ${Y} L${X + 2.6} ${Y} L${X - a} ${Y + 10}Z`;
+    fill(x, d, fade(x, X - 3, Y, X + 3, Y + 9, [0, '#fff6dc'], [0.5, '#dcc89c'], [1, '#8a7048']));
+    line(x, d, 0.8, '#1a1014');
+    bead(x, X, Y, 1.5, ['#4a0a10', '#94181c', '#e04a3c', '#ffc8b0']);
+  }
+  yield;
+  face(
+    x,
+    {
+      shape: MAN,
+      skin,
+      iris: ['#0c1418', '#2c5868', '#7cb4c4'],
+      brow: '#1c161c',
+      browW: 3.6,
+      arch: 0.6,
+      eyeH: 5.4,
+      eyeW: 12.4,
+      lip: '#94543e',
+      lipDark: '#44201a',
+      mouth: 10.4,
+      smile: 0.1,
+      blush: 0.08,
+      age: 0.16,
+      nose: 1.3,
+    },
+    m,
+  );
+  yield;
+  /* barba por fazer */
+  stubble(x, '#2a1c1c', 420);
+  /* três marcas de garra, da testa ao queixo, e uma cicatriz antiga no nariz */
+  for (const d of [0, 4.4, 8.8])
+    for (const [c, w, a] of [
+      [skin[0]!, 2.1, 0.8],
+      ['#f6d8ba', 0.8, 0.9],
+    ] as const)
+      stroke(
+        x,
+        [76 + d * 0.7, 40 + d, 80 + d * 0.6, 54, 80 + d * 0.5, 66, 74 + d * 0.8, 79 - d * 0.4],
+        w,
+        c,
+        a,
+        true,
+      );
+  stroke(x, [60, 63, 64, 61.6, 69, 62.4, 73, 61.4], 1.3, skin[0]!, 0.7, true);
+  roots(x, T[0]!);
+  lock(x, [43, 56, 34, 34, 46, 12, 65, 13], [47, 47, 47, 32, 56, 22, 66, 18], 58, T, 405, 0.55);
+  yield;
+  lock(x, [87, 56, 96, 34, 86, 12, 67, 13], [84, 47, 85, 32, 77, 22, 67, 18], 56, T, 406, 0.55, 0.86);
+  yield;
+  headband(x, '#3a6a78', '#8cc0cc', '#16303a');
+  yield;
+  /* duas mechas soltas na frente */
+  lock(x, [60, 18, 48, 28, 43, 46, 46, 70], [68, 20, 56, 34, 51, 50, 49, 64], 18, T, 407, 0.6);
+  yield;
+  lock(x, [72, 18, 85, 28, 90, 44, 87, 66], [80, 21, 92, 34, 95, 48, 90, 68], 16, T, 408, 0.6, 0.86);
+  yield;
+}
+
 export const CITY_SITTERS: Record<CityId, Sitter> = {
   captain: { back: ['#1c1226', '#8c5a5c'], paint: captain },
   monk: { back: ['#2a1a12', '#d09a4c'], paint: monk },
@@ -894,4 +1012,5 @@ export const CITY_SITTERS: Record<CityId, Sitter> = {
   courier: { back: ['#102c30', '#d0b060'], paint: courier },
   shogun: { back: ['#1e080c', '#c08a34'], paint: shogun },
   herald: { back: ['#241014', '#a8583c'], paint: herald },
+  veteran: { back: ['#1a1c24', '#5c8c94'], paint: veteran },
 };

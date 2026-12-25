@@ -42,7 +42,8 @@ export type Who =
   | 'lady'
   | 'courier'
   | 'shogun'
-  | 'herald';
+  | 'herald'
+  | 'veteran';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 type Side = 'down' | 'up' | 'side';
 
@@ -583,6 +584,23 @@ const LOOKS = {
       ['#4a1614', '#8c2c24'],
       ['#262226', '#3e383c', '#5c5458'],
       { x: '#c8402c', k: '#141014', h: '#282228', H: '#463c44' },
+    ),
+  },
+  /* AS TERMAS */
+  veteran: {
+    legs: 21,
+    body: 'odashi',
+    fur: true,
+    band: true,
+    colors: dressed(
+      'odashi',
+      ['#1c2030', '#323a50', '#566280'],
+      ['#5c2a14', '#9c5424'],
+      ['#241c1a', '#3e322c', '#5e4e44'],
+      {
+        ...{ k: '#141016', h: '#2a2228', H: '#463a40', L: '#75645f', x: '#3a6a78' },
+        ...{ S: '#a87050', s: '#dca67c', w: '#c0a888', W: '#7c6448' },
+      },
     ),
   },
 } as Record<Who, Look>;

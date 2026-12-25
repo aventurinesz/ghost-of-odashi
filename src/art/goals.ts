@@ -25,9 +25,13 @@ export const GOALS: Partial<Record<Quest, string>> = {
   summoned: 'Vá à audiência com o shogun, no grande castelo',
   seek: 'Imagine Matsumai e abra um portal',
   field: 'Encontre Matsumai entre as sakuras',
+  report: 'Conte ao shogun o que Matsumai disse',
+  south: 'Saia pelo portão sul e procure o caçador nas termas',
 };
 /** todas as caçadas entregues, com o carteiro ainda por chegar */
 export const RECALL = 'Volte à cidade do grande shogunato';
+/** depois de chegar ao vale das termas */
+export const IN_VALLEY = 'Encontre o caçador experiente no Vale das Termas';
 /** no treino, quando a experiência já basta para uma melhoria */
 export const SPEND = 'Melhore um atributo';
 /** depois do terceiro javali da primeira caçada */

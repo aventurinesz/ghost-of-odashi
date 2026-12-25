@@ -15,6 +15,7 @@ export const CITY_FOLK = {
   courier: 'Carteiro oficial',
   shogun: 'Shogun',
   herald: 'Mensageiro',
+  veteran: 'Caçador experiente',
 } as const;
 export type CityId = keyof typeof CITY_FOLK;
 

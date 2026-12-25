@@ -19,7 +19,7 @@ import { glow, mood, openView, showView } from '../../pixel/draw';
 import type { Prop } from '../../pixel/house';
 import { night } from '../../pixel/night';
 import { person, type Facing, type Who } from '../../pixel/people';
-import { game } from '../../state/game';
+import { game, since, type Origin } from '../../state/game';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { FIELD_START } from '../../pixel/sakuraField';
@@ -36,10 +36,15 @@ import { StageScene } from './StageScene';
 const NEAR = 318;
 /** perto da porta */
 const LEAVING = 520;
+/** na cidade, em frente ao portão do castelo */
+const BRIDGE = { x: 880, y: 384 };
 /** onde o mensageiro para */
 const BEARER = { x: HALL_SEAT.x + 40, y: HALL_SEAT.y + 18 };
 
-/** O salão do shogun: a audiência, a notícia dos ataques e o portal que sai do controle. */
+/** onde se chega pelo portal, no meio do tapete */
+const RUG = { x: HALL_SEAT.x, y: 336 };
+
+/** O salão do shogun: a audiência, a notícia dos ataques, o portal que sai do controle e, na volta, o relato. */
 export class CastleScene extends StageScene {
   private t = 0;
   private player!: Player;
@@ -59,7 +64,7 @@ export class CastleScene extends StageScene {
     super('castle');
   }
 
-  init({ at }: { at?: { x: number; y: number } } = {}): void {
+  init({ at, warp }: { at?: { x: number; y: number }; warp?: Origin } = {}): void {
     this.t = this.spark = 0;
     this.dark = 1;
     this.control = this.led = false;
@@ -70,19 +75,22 @@ export class CastleScene extends StageScene {
         hallOpen(x, y) &&
         !bumps(HALL_SOLID, x, y) &&
         !(this.herald && Math.hypot(x - this.herald.x, (y - this.herald.y) * 1.5) < 18),
-      asked = game.get().quest === 'summoned',
+      { quest } = game.get(),
+      asked = quest === 'summoned',
+      back = since(quest, 'report'),
       /* a audiência que não chegou ao fim recomeça da porta */
-      spot = asked || !at || !free(at.x, at.y) ? (asked ? HALL_DOOR : HALL_SEAT) : at;
+      fresh = asked || quest === 'report',
+      spot = warp ? RUG : fresh ? HALL_DOOR : at && free(at.x, at.y) ? at : HALL_SEAT;
     this.player = new Player(spot.x, spot.y, 'up', free);
     this.player.hard = (x, y) => !free(x, y);
     this.voices = new Voices(() => this.player.jolt(3, 0.6));
     refill();
     game.set({ talk: undefined, near: undefined, captionOn: false, free: false, night: false });
     game.set({ travel: undefined, going: undefined });
-    audio.mood('castle');
-    warmFirst('field');
-    if (!asked) this.herald = walker(BEARER.x, BEARER.y, 'up');
-    this.script = this.story(asked);
+    if (!warp) audio.mood('castle');
+    warmFirst(back ? 'city' : 'field');
+    if (!asked && !back) this.herald = walker(BEARER.x, BEARER.y, 'up');
+    this.script = back ? this.comeback(warp) : this.story(asked);
   }
 
   protected paint(dt: number): void {
@@ -257,6 +265,52 @@ export class CastleScene extends StageScene {
     game.set({ quest: 'field', captionOn: false });
     saveAt('field', FIELD_START);
     this.scene.start('field', {});
+    for (;;) yield;
+  }
+
+  /* ---------- a volta ---------- */
+  /** chega do campo das sakuras, conta tudo ao shogun e sai pela porta */
+  private *comeback(warp: Origin | undefined): Script {
+    const { player, voices } = this,
+      h = player.body,
+      T = CASTLE_TALK;
+    if (warp) {
+      this.dark = 0;
+      this.aim = { x: h.x, y: h.y - 34 };
+      yield* this.warp.arrive(player, warp, (a, b, v) => this.lead(a, b, v));
+      audio.mood('castle');
+      this.aim = undefined;
+    } else yield* wait(1, (u) => (this.dark = 1 - u));
+    if (game.get().quest === 'report') {
+      if (!warp) yield* this.roam(() => h.y < NEAR);
+      this.aim = { x: THRONE.x, y: 182 };
+      if (Math.abs(h.x - HALL_SEAT.x) > 24) yield* this.lead(HALL_SEAT.x, Math.max(h.y, 300), 84);
+      yield* this.lead(HALL_SEAT.x, HALL_SEAT.y, 84);
+      h.facing = 'up';
+      yield* wait(0.5);
+      yield* voices.say(T.volteiShogun);
+      audio.success();
+      game.set({ quest: 'south' });
+      saveAt('castle', HALL_SEAT);
+      this.aim = undefined;
+    }
+    let asks = false;
+    for (;;) {
+      yield* this.roam(() => {
+        const close = !player.busy && Math.hypot(h.x - THRONE.x, h.y - 192) < 40;
+        this.near(close ? 'Conversar: Shogun' : undefined);
+        asks = close && walk.wants('talk');
+        return asks || h.y > LEAVING;
+      });
+      if (!asks) break;
+      h.facing = 'up';
+      yield* this.say(T.vaShogun);
+    }
+    /* desce a ponte do castelo, de volta à cidade */
+    audio.door();
+    yield* wait(0.8, (u) => (this.dark = u));
+    saveAt('city', BRIDGE);
+    this.scene.start('city', { at: BRIDGE });
     for (;;) yield;
   }
 

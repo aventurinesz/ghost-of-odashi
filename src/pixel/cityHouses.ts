@@ -17,7 +17,7 @@ const LIT = ['#7a4a26', '#b87a3a', '#e8b860', '#ffdc8c'];
 const WALLS = [WHITE, OCHRE, CLAY];
 
 /** parede de barro caiado, com manchas do tempo */
-function plaster(x: Ctx, X: number, Y: number, w: number, h: number, T: Tones): void {
+export function plaster(x: Ctx, X: number, Y: number, w: number, h: number, T: Tones): void {
   for (let j = 0; j < h; j++)
     for (let i = 0; i < w; i++)
       R(
@@ -64,16 +64,16 @@ export function tiled(x: Ctx, cx: number, Y: number, w: number, h: number, narro
     );
   });
 }
-function ridge(x: Ctx, cx: number, Y: number, w: number, T = TILE): void {
+export function ridge(x: Ctx, cx: number, Y: number, w: number, T = TILE): void {
   form(x, cx - w / 2, Y, w, 9, T, (_, v, i) => cl(0.92 - v * 0.6 - (i % 9 === 0 ? 0.3 : 0), 0, 0.99));
   for (const s of [-1, 1]) turned(x, cx + s * (w / 2 - 2), Y - 6, 11, 15, T, (v) => 0.4 + v * 0.55);
 }
 /** sombra do beiral na parede de baixo */
-function eave(x: Ctx, X: number, Y: number, w: number, h = 11): void {
+export function eave(x: Ctx, X: number, Y: number, w: number, h = 11): void {
   for (let j = 0; j < h; j++) R(x, `rgba(24,12,34,${(0.55 * (1 - j / h)).toFixed(2)})`, X, Y + j, w, 1);
 }
 /** janela de ripas com a luz de dentro */
-function lattice(x: Ctx, X: number, Y: number, w: number, h: number, gap = 4, frame = OAK): void {
+export function lattice(x: Ctx, X: number, Y: number, w: number, h: number, gap = 4, frame = OAK): void {
   R(x, INK, X - 1, Y - 1, w + 2, h + 2);
   for (let j = 0; j < h; j++) R(x, tone(LIT, cl(0.95 - (j / h) * 0.5), X, Y + j), X, Y + j, w, 1);
   for (let i = 0; i < w; i += gap) R(x, frame[1]!, X + i, Y, 2, h);
@@ -81,7 +81,7 @@ function lattice(x: Ctx, X: number, Y: number, w: number, h: number, gap = 4, fr
   R(x, frame[4]!, X - 2, Y + h, w + 4, 2);
 }
 /** pano na porta de uma loja, com o emblema no meio */
-function noren(x: Ctx, X: number, Y: number, w: number, h: number, c: string): void {
+export function noren(x: Ctx, X: number, Y: number, w: number, h: number, c: string): void {
   const n = floor(w / 10);
   for (let i = 0; i < n; i++) {
     const a = X + (i * w) / n,

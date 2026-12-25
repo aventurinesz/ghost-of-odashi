@@ -12,6 +12,7 @@ import { ROOM, ROOM_PROPS, roomFire, roomMap } from './hut';
 import { PEAK_LAND, PEAK_PROPS, peakMap } from './peak';
 import { PADDIES, paintCut, standing } from './rice';
 import { FIELD_LAND, FIELD_PROPS, fieldMap } from './sakuraField';
+import { SPRINGS_LAND, SPRINGS_PROPS, springsFloor, springsMap } from './springs';
 import { post } from './training';
 import { POSTS, VILLAGE, VILLAGE_PROPS, villageFlow, villageMap } from './village';
 
@@ -95,6 +96,12 @@ const AREAS: Record<AreaId, Area> = {
     ],
   },
   castle: { land: HALL_LAND, map: hallMap, props: () => [...HALL_PROPS], small: true },
+  springs: {
+    land: SPRINGS_LAND,
+    map: springsMap,
+    ground: (x) => springsFloor(x, 0, () => true),
+    props: () => [...SPRINGS_PROPS],
+  },
   field: { land: FIELD_LAND, map: fieldMap, props: () => [...FIELD_PROPS] },
 };
 const IDS = Object.keys(AREAS) as AreaId[];

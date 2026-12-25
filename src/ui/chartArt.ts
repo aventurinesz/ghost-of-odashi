@@ -25,6 +25,7 @@ const SIGNS: Record<Sign, string> = {
   fire: 'M12 1c1 6 7 8 7 14a7 7 0 0 1-14 0c0-3 3-5 3-8 2 1 2 3 2 3 2-2 2-5 2-9z',
   tree: 'M12 2a5 5 0 0 1 5 5 5 5 0 0 1-2 9.500h-2V22h-2v-5.500H9A5 5 0 0 1 7 7a5 5 0 0 1 5-5z',
   bridge: 'M1 14Q12 3 23 14v5h-4q-7-9-14 0H1z',
+  bath: 'M7 2q4 3 1 6t1 5H6q-3-3 0-6T7 2zM12.500 1q4 3 1 6t1 6h-3q-3-3 0-6t1-6zM18 2q4 3 1 6t1 5h-3q-3-3 0-6t1-5zM2 13q0 9 10 9t10-9h-2.500q0 6-7.500 6T4.500 13z',
   shield: 'M12 2l9 3q0 12-9 17Q3 17 3 5z',
 };
 const paths = new Map<Sign, Path2D>();

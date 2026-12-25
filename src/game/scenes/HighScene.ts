@@ -89,7 +89,7 @@ export abstract class HighScene extends StageScene {
   /** a música do lugar */
   private song: LoopName = 'forge';
 
-  protected abstract readonly place: Extract<Save['place'], 'smiths' | 'peak' | 'city'>;
+  protected abstract readonly place: Extract<Save['place'], 'smiths' | 'peak' | 'city' | 'springs'>;
   protected abstract land(): Land;
   /** construções, árvores e pessoas paradas */
   protected abstract blocked(x: number, y: number): boolean;

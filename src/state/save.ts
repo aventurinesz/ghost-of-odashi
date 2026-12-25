@@ -4,7 +4,18 @@ import { readPurse } from './purse';
 import { improved, readStats, stats, type Stats } from './stats';
 import { readTasks, type Tasks } from './tasks';
 
-const PLACES = ['home', 'village', 'grove', 'foot', 'smiths', 'peak', 'city', 'castle', 'field'] as const;
+const PLACES = [
+  'home',
+  'village',
+  'grove',
+  'foot',
+  'smiths',
+  'peak',
+  'city',
+  'castle',
+  'field',
+  'springs',
+] as const;
 /** O JOGO SALVO: fica guardado no navegador e é atualizado sozinho enquanto se joga. */
 export interface Save {
   hero: Hero;
@@ -66,6 +77,8 @@ export function readSave(): Save | undefined {
     }
     /* quem já tinha melhorado um atributo já cumpriu a missão do treino */
     if (s.quest === 'train' && improved(saved)) s.quest = 'free';
+    /* o capítulo terminava com ela acordada: agora a conversa continua no campo */
+    if (s.quest === 'woken') s.place = 'field';
     /* a história já tinha sido contada e se saiu de casa: o ataque começa na vila */
     if (s.quest === 'told' && s.place === 'village') s.quest = 'attack';
     return {

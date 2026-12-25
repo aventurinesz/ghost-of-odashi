@@ -30,6 +30,7 @@ import {
   type Haunt,
 } from '../../pixel/city';
 import { HALL_DOOR } from '../../pixel/castle';
+import { SPRINGS_START } from '../../pixel/springs';
 import { smallBowl, songSheet, soul, soulLamp, thorns, thornsAir } from '../../pixel/cityBits';
 import { R, glow } from '../../pixel/draw';
 import { burst } from '../../pixel/matsumai';
@@ -191,7 +192,8 @@ export class CityScene extends HighScene {
     );
     this.gloom = this.hunt ? NIGHT : DAY;
     const spot = at && !warp ? at : landing('city');
-    this.enter(spot.x, spot.y, 'down');
+    /* quem volta das termas entra pelo portão sul */
+    this.enter(spot.x, spot.y, spot.y > 1660 ? 'up' : 'down');
     this.player.swat = (s) => [...this.horde.struck(s), ...(this.boss?.struck(s) ?? []), ...this.uproot(s)];
     this.player.foes = () => [...this.horde.standing, ...(this.boss?.standing ?? [])];
     this.player.targets = () => [...this.player.foes(), ...(tasks.open('thorns') ? this.roots : [])];
@@ -200,7 +202,8 @@ export class CityScene extends HighScene {
       ...(this.boss?.marks ?? []),
       ...(tasks.open('thorns') ? this.roots.map((r): Mark => [r.x, r.y, 16, 26]) : []),
     ];
-    if (game.get().quest === 'summoned') warmFirst('castle');
+    if (this.invited) warmFirst('castle');
+    if (since(game.get().quest, 'south')) warmFirst('springs');
     this.tune('city', warp);
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }
@@ -266,7 +269,14 @@ export class CityScene extends HighScene {
           T.jardineiraDepois,
         );
     }
-    if (!this.hungry(n)) return yield* voices.say(n.body.y < 500 ? this.gateLine() : T.guarda);
+    if (!this.hungry(n))
+      return yield* voices.say(
+        n.body.y < 500
+          ? this.gateLine()
+          : n.body.y > 1600 && since(game.get().quest, 'south')
+            ? CASTLE_TALK.portaoSul
+            : T.guarda,
+      );
     /* a tigela que o cozinheiro mandou */
     this.meet(`meal-${n.post}`);
     audio.sip();
@@ -358,9 +368,13 @@ export class CityScene extends HighScene {
     this.folk = this.folk.filter((o) => o !== n);
     this.partner = undefined;
   }
+  /** o shogun espera por quem joga? */
+  private get invited(): boolean {
+    return ['summoned', 'report'].includes(game.get().quest);
+  }
   private gateLine() {
     const { quest } = game.get();
-    return quest === 'summoned'
+    return this.invited
       ? CASTLE_TALK.portao
       : since(quest, 'woken')
         ? CASTLE_TALK.portaoDepois
@@ -626,7 +640,7 @@ export class CityScene extends HighScene {
         if (!this.met(`lamp-${i}`))
           out.push({ x, y: y + 6, reach: 32, label: 'Acender a lanterna', act: () => this.kindleLamp(i) });
       });
-    const invited = game.get().quest === 'summoned';
+    const { invited } = this;
     out.push({
       x: CASTLE.x,
       y: 350,
@@ -637,8 +651,26 @@ export class CityScene extends HighScene {
     return out;
   }
   private *turnBack(): Script {
+    if (since(game.get().quest, 'south')) return yield* this.goSouth();
     yield* this.voices.say(CITY_TALK.saida);
     yield* this.lead(880, 1690, 80);
+  }
+
+  /** a estrada das termas, depois do portão sul */
+  private *goSouth(): Script {
+    const h = this.player.body;
+    yield* this.lead(880, Math.max(h.y, 1728), 90);
+    this.aim = { x: 880, y: 1640 };
+    const steps = this.lead(880, 1790, 90);
+    for (let u = 0; u < 1;) {
+      const dt = yield;
+      steps.next(dt);
+      u += dt / 0.8;
+      this.dark = Math.min(1, u);
+    }
+    saveAt('springs', SPRINGS_START);
+    this.scene.start('springs', {});
+    for (;;) yield;
   }
 
   protected play(): void {

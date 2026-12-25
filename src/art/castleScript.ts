@@ -1,6 +1,6 @@
 /*
  * A AUDIÊNCIA NO CASTELO E O CAMPO DE SAKURAS: o carteiro oficial, os segredos do shogun, o portal turbulento e
- * Matsumai tomada pelos males. Edite aqui as falas. {nome}, {o} e {a} funcionam como em smithScript.ts.
+ * Matsumai tomada pelos males, a conversa com ela e o relato ao shogun. Edite aqui as falas. {nome}, {o} e {a} funcionam como em smithScript.ts.
  */
 import type { SceneSpeech } from './villageScript';
 
@@ -24,6 +24,9 @@ export const DRIFTING: [number, string][] = [
   [0.55, 'O chão está ficando escuro...'],
   [0.78, 'Tem uma luz vermelha ali na frente...'],
 ];
+
+/** o poder que Matsumai tira de si mesma */
+export const NOKORI_POWER = 'Novo poder: entrar na Dimensão Nokori';
 
 export const CASTLE_TALK = {
   /** o carteiro oficial encontra quem joga na cidade */
@@ -124,9 +127,90 @@ export const CASTLE_TALK = {
     { quem: 'heroi', fala: 'Venham... para mim!' },
   ],
   aguenta: [{ quem: 'heroi', fala: 'Aaargh! São... muitos... Matsumai, acorde!' }],
-  /** a última fala do capítulo */
   acorda: [
     { quem: 'deusa', fala: '...' },
     { quem: 'deusa', fala: '{nome}? Como você veio parar aqui?' },
+  ],
+
+  /** ela vê a terra manchada e absorve a corrupção */
+  corrupcao: [
+    { quem: 'heroi', fala: 'Matsumai! Os males saíram da esfera e tomaram conta de você!' },
+    { quem: 'deusa', fala: 'E mancharam até esta terra... Fique perto de mim, {nome}.' },
+    { quem: 'deusa', fala: 'O que se espalhou, eu trago de volta.' },
+  ],
+  limpo: [
+    { quem: 'deusa', fala: 'Pronto. A terra respira outra vez. Obrigada a você, {nome}.' },
+    { quem: 'heroi', fala: 'A minha voz voltou ao normal! E a minha cabeça parou de girar.' },
+    { quem: 'deusa', fala: 'Agora me conte. O que trouxe você até aqui?' },
+  ],
+  relato: [
+    { quem: 'heroi', fala: 'Eu derrotei Kurogane. Achei que os ataques iam parar.' },
+    { quem: 'heroi', fala: 'Mas eles só estão ficando mais intensos. Mais vilas foram atacadas.' },
+    { quem: 'heroi', fala: 'Aí o shogun me chamou ao castelo, e me contou coisas importantes.' },
+    {
+      quem: 'heroi',
+      fala: 'Falou dos outros caçadores, da Dimensão Nokori... e daquele que não deve ser nomeado.',
+    },
+    { quem: 'heroi', fala: 'Ele disse que só você pode explicar o que está acontecendo.' },
+  ],
+  /** depois de pensar, com um suspiro */
+  suspiro: [
+    { quem: 'deusa', fala: '...' },
+    { quem: 'deusa', fala: 'Devemos voltar a um conflito que outrora imaginei ter acabado.' },
+  ],
+  como: [{ quem: 'heroi', fala: 'Voltar? Como assim? Que conflito é esse?' }],
+  passado: [
+    { quem: 'deusa', fala: 'A Dimensão Nokori é parecida com o seu mundo. Mas nela só existe o que restou.' },
+    { quem: 'deusa', fala: 'É de lá que vêm os Yurais, e foi de lá que saíram os males.' },
+    { quem: 'deusa', fala: 'Em tempos passados, não bastava lutar aqui. Eu tive que entrar em Nokori.' },
+    { quem: 'heroi', fala: 'Você entrou lá?!' },
+    { quem: 'deusa', fala: 'Entrei. E foi lá dentro que eu aprisionei o que aterrorizava o mundo.' },
+    { quem: 'deusa', fala: 'Se os ataques voltaram de repente, a resposta está em Nokori.' },
+  ],
+  oferta: [
+    { quem: 'heroi', fala: 'Então alguém precisa ir até lá. Mas como se entra em outra dimensão?' },
+    { quem: 'deusa', fala: 'Com um poder que sempre esteve comigo. Estenda o braço, {nome}.' },
+  ],
+  poder: [
+    { quem: 'heroi', fala: 'Eu sinto... É como se existisse uma porta dentro do meu braço.' },
+    {
+      quem: 'deusa',
+      fala: 'É a capacidade de entrar na Dimensão Nokori. Eu a tirei de mim, e agora ela é sua.',
+    },
+    { quem: 'deusa', fala: 'Com ela, você pode descobrir o que está por trás destes ataques.' },
+    { quem: 'heroi', fala: 'Então eu vou agora mesmo!' },
+    { quem: 'deusa', fala: 'Ainda não. Para entrar lá, você precisa de reforços.' },
+  ],
+  termas: [
+    { quem: 'deusa', fala: 'Ao sul da cidade do grande shogunato ficam as termas.' },
+    { quem: 'deusa', fala: 'Lá vive um caçador experiente de Yurais. Ele pode ajudar você em Nokori.' },
+    { quem: 'heroi', fala: 'Certo. Vou contar tudo ao shogun e sair pelo portão sul da cidade.' },
+    { quem: 'deusa', fala: 'Vá, {nome}. Eu cuido da esfera.' },
+  ],
+
+  /** de volta ao salão */
+  volteiShogun: [
+    { quem: 'shogun', fala: 'Você voltou! Encontrou Matsumai?' },
+    {
+      quem: 'heroi',
+      fala: 'Encontrei. Os males da esfera tinham tomado conta dela, mas agora ela está bem.',
+    },
+    { quem: 'shogun', fala: 'Os males, tomando a própria Matsumai... E o que ela disse?' },
+    { quem: 'heroi', fala: 'Que devemos voltar a um conflito que ela imaginava ter acabado.' },
+    { quem: 'heroi', fala: 'A resposta está na Dimensão Nokori. E ela me deu o poder de entrar lá.' },
+    { quem: 'shogun', fala: 'Entrar em Nokori... Ninguém do Shogunato jamais conseguiu isso.' },
+    {
+      quem: 'heroi',
+      fala: 'Mas eu preciso de reforços. Ela falou de um caçador experiente, que vive nas termas.',
+    },
+    { quem: 'shogun', fala: 'As termas ficam ao sul da cidade. Vou mandar abrir o portão para você.' },
+    { quem: 'shogun', fala: 'Encontre esse caçador, {nome}. O Shogunato conta com vocês.' },
+  ],
+  /** se falar com ele outra vez */
+  vaShogun: [{ quem: 'shogun', fala: 'As termas ficam ao sul. Saia pelo portão sul da cidade.' }],
+  /** os guardas do portão sul, depois da ordem do shogun */
+  portaoSul: [
+    { quem: 'guard', fala: 'Ordem do shogun: o portão sul está aberto para você.' },
+    { quem: 'guard', fala: 'Siga a estrada. Quando sentir o vapor no rosto, chegou às termas.' },
   ],
 } satisfies Record<string, SceneSpeech[]>;

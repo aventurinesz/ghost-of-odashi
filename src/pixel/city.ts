@@ -295,7 +295,7 @@ const ASH: Tones = ['#17131a', '#252026', '#363035', '#4c4446', '#655a58'];
 const SAND: Tones = ['#8a7450', '#a68e64', '#c0a87c', '#d8c49a'];
 
 /** pedra encaixada: calçada, cais ou muro */
-function blocks(T: Tones, X: number, Y: number, w: number, h: number, light: number): string {
+export function blocks(T: Tones, X: number, Y: number, w: number, h: number, light: number): string {
   const row = floor(Y / h),
     a = X + (row % 2) * floor(w / 2) + floor(hash(row, 5) * 5),
     b = Y % h;
@@ -392,7 +392,7 @@ function soil(X: number, Y: number): string {
 }
 
 /** corrimão vermelho de uma ponte que vai da esquerda para a direita */
-function railing(x: Ctx, X: number, w: number, Y: number): void {
+export function railing(x: Ctx, X: number, w: number, Y: number): void {
   for (let i = 0; i < 5; i++) {
     const a = X + i * ((w - 7) / 4),
       up = floor(sin((i / 4) * Math.PI) * 4);

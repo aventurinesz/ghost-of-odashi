@@ -1,7 +1,7 @@
 import { HUNTS } from '../art/cityScript';
 import { ROUNDS } from '../art/goals';
 import type { AreaId } from '../art/places';
-import { HALL_SEAT } from '../pixel/castle';
+import { HALL_DOOR, HALL_SEAT } from '../pixel/castle';
 import { CASTLE, HAUNTS, SOUL_LAMPS, THORNS } from '../pixel/city';
 import { DEN_BED, DEN_EXIT } from '../pixel/den';
 import { DOOR, END as FOOT_END } from '../pixel/foothill';
@@ -10,6 +10,7 @@ import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
 import { SHRINE } from '../pixel/sakuraField';
+import { SPRINGS_DEN, SPRINGS_START } from '../pixel/springs';
 import { HOME_DOOR, POSTS } from '../pixel/village';
 import { game, type GameState } from '../state/game';
 import type { Dot } from '../state/radar';
@@ -29,6 +30,8 @@ const WAYS: Partial<Record<AreaId, Partial<Record<AreaId, Dot>>>> = {
   smiths: { den: DEN_DOOR, peak: GATE },
   den: { smiths: DEN_EXIT },
   peak: { smiths: PEAK_START },
+  city: { springs: at(880, 1700) },
+  springs: { city: SPRINGS_START },
 };
 /** a primeira passagem do caminho entre duas áreas */
 function toward(from: AreaId, to: AreaId, seen: AreaId[] = []): Dot | undefined {
@@ -102,7 +105,10 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
       return CAPTAIN;
     case 'yurai':
       return HUNTS.some((id) => !tasks.over(id)) && !HUNTS.some(tasks.open) ? CAPTAIN : undefined;
+    case 'south':
+      return here === 'castle' ? ['castle', [HALL_DOOR]] : ['springs', [SPRINGS_DEN]];
     case 'summoned':
+    case 'report':
       return here === 'castle' ? ['castle', [HALL_SEAT]] : ['city', [at(CASTLE.x, 350)]];
     case 'field':
       return ['field', [SHRINE]];

@@ -1,5 +1,4 @@
-import { TO_BE_CONTINUED } from '../../art/attackScript';
-import { CASTLE_TALK, DRIFTING, FIELD_NAME } from '../../art/castleScript';
+import { CASTLE_TALK, DRIFTING, FIELD_NAME, NOKORI_POWER } from '../../art/castleScript';
 import { fade } from '../../art/frame';
 import { cl, lerp, sin, ss } from '../../art/util';
 import { audio } from '../../audio/AudioDirector';
@@ -10,6 +9,7 @@ import { haze } from '../../pixel/land';
 import { burst, matsumai, type Spirit } from '../../pixel/matsumai';
 import { night } from '../../pixel/night';
 import {
+  FAR,
   FIELD_END,
   FIELD_LAND,
   FIELD_PROPS,
@@ -17,25 +17,29 @@ import {
   FIELD_START,
   SHRINE,
   SPHERE,
+  bestow,
+  cleanse,
   drift,
   fieldAir,
   fieldBack,
+  fieldGround,
   fieldLights,
-  fieldMap,
   fieldOpen,
+  rot,
   siphon,
   sphere,
   taint,
   veins,
 } from '../../pixel/sakuraField';
 import { HEART, swoon } from '../../pixel/swoon';
-import { game } from '../../state/game';
+import { HALL_DOOR } from '../../pixel/castle';
+import { game, since } from '../../state/game';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
 import { Voices, wait, type Script } from '../stage';
 import { walk } from '../walk';
-import { landing } from '../warp';
+import { Warp } from '../warp';
 import { warmFirst } from '../warm';
 import { bumps } from './HighScene';
 import { StageScene } from './StageScene';
@@ -46,12 +50,18 @@ const SHOCK = 0.32;
 /** o quanto a visão falha enquanto ele absorve os males */
 const STRAIN = 0.4;
 const CLEARER = 0.2;
+/** a força dos males na esfera depois que ela acorda, e depois que ela os recolhe */
+const LEFT = 0.35;
+const CALM = 0.08;
 /** as pernas pesam */
 const PACE = 0.62;
 /** de onde se absorvem os males */
 const STAND = { x: SHRINE.x, y: SHRINE.y + 62 };
 
-/** O campo das sakuras infinitas: a visão turva, Matsumai tomada pelos males da esfera, e o despertar dela. */
+/**
+ * O campo das sakuras infinitas: a visão turva, Matsumai tomada pelos males da esfera, o despertar dela e a conversa
+ * em que ela entrega o poder de entrar na Dimensão Nokori.
+ */
 export class FieldScene extends StageScene {
   private t = 0;
   private player!: Player;
@@ -71,6 +81,11 @@ export class FieldScene extends StageScene {
   private bond = 1;
   /** os males que o braço de luz puxa */
   private pull = 0;
+  /** a corrupção que corre da terra para ela */
+  private sweep = 0;
+  /** o poder a caminho do braço: quanto já andou, e a força */
+  private gift = { u: 0, k: 0 };
+  private warp = new Warp();
   private blasts: { x: number; y: number; t: number; size: number }[] = [];
 
   constructor() {
@@ -78,14 +93,20 @@ export class FieldScene extends StageScene {
   }
 
   init({ at }: { at?: { x: number; y: number } } = {}): void {
-    this.t = this.pulse = this.pale = this.pull = this.dark = 0;
-    this.ebb = BLUR;
+    /* ela já acordou, e a conversa ainda não acabou */
+    const awake = since(game.get().quest, 'woken');
+    this.t = this.pulse = this.pale = this.pull = this.dark = this.sweep = 0;
+    this.gift = { u: 0, k: 0 };
+    this.warp = new Warp();
+    rot.reach = FAR;
+    this.ebb = awake ? CLEARER : BLUR;
     this.lids = 2;
-    this.evil = this.bond = 1;
+    this.evil = awake ? LEFT : 1;
+    this.bond = awake ? 0 : 1;
     this.blasts = [];
     this.control = this.led = false;
     this.aim = undefined;
-    this.spirit = { ...SHRINE, here: 1, cast: false, evil: 1, shut: true };
+    this.spirit = { ...SHRINE, here: 1, cast: false, evil: awake ? 0 : 1, shut: !awake };
     walk.clear();
     const free = (x: number, y: number) => fieldOpen(x, y) && !bumps(FIELD_SOLID, x, y);
     this.player = new Player(FIELD_START.x, FIELD_START.y, 'up', free);
@@ -94,7 +115,8 @@ export class FieldScene extends StageScene {
     this.voices = new Voices(() => this.player.jolt(3, 0.6));
     this.voices.warped = true;
     refill();
-    if (at) {
+    if (awake) this.player.place(STAND.x, STAND.y);
+    else if (at) {
       /* quem parou perto dela recomeça um pouco antes */
       const y = Math.max(FIELD_END + 90, at.y);
       this.player.place(y === at.y && free(at.x, y) ? at.x : drift(y), y);
@@ -102,8 +124,8 @@ export class FieldScene extends StageScene {
     audio.mood('field');
     game.set({ talk: undefined, near: undefined, captionOn: false, free: false, night: false });
     game.set({ travel: undefined, going: undefined });
-    warmFirst('city');
-    this.script = this.story(!at);
+    warmFirst(awake ? 'field' : 'castle');
+    this.script = awake ? this.reunion() : this.story(!at);
   }
 
   protected paint(dt: number): void {
@@ -120,6 +142,7 @@ export class FieldScene extends StageScene {
     this.player.follow(dt, this.aim);
     if (this.control) autosave(dt, 'field', this.player.body);
     this.draw();
+    this.warp.over(dt);
   }
 
   private *lead(x: number, y: number, speed: number): Script {
@@ -140,7 +163,14 @@ export class FieldScene extends StageScene {
     }
     yield* this.wander();
     yield* this.rescue();
-    yield* this.finish();
+    yield* this.talk();
+  }
+  /** o jogo foi fechado no meio da conversa: ela recomeça */
+  private *reunion(): Script {
+    this.dark = 1;
+    this.aim = { x: SHRINE.x, y: SHRINE.y - 4 };
+    yield* wait(1.2, (u) => (this.dark = 1 - u));
+    yield* this.talk();
   }
 
   /** o portal o cospe no chão; ele acorda sem entender onde está */
@@ -250,7 +280,7 @@ export class FieldScene extends StageScene {
     yield* wait(2.8, (u) => {
       this.bond = 0.4 * (1 - u);
       spirit.evil = 1 - ss(0.1, 0.95, u);
-      this.evil = 1 - 0.65 * u;
+      this.evil = lerp(1, LEFT, u);
       this.ebb = STRAIN + 0.12 * sin(u * Math.PI);
     });
     this.bond = 0;
@@ -281,18 +311,93 @@ export class FieldScene extends StageScene {
     yield* wait(0.5);
     yield* voices.say(T.acorda);
     game.set({ quest: 'woken' });
-    /* a partir daqui a história ainda vai continuar: quem joga volta para a cidade */
-    saveAt('city', landing('city'));
+    saveAt('field', STAND);
   }
 
-  private *finish(): Script {
+  /** ela limpa a terra, ouve o que aconteceu e entrega o poder de entrar em Nokori */
+  private *talk(): Script {
+    const { player, voices, spirit } = this,
+      h = player.body,
+      T = CASTLE_TALK;
+    yield* voices.say(T.corrupcao);
+
+    /* a corrupção se solta da terra e volta para ela, de fora para dentro */
+    this.aim = { x: SHRINE.x, y: SHRINE.y + 24 };
+    audio.gather();
+    spirit.cast = true;
+    yield* wait(1.1, (u) => (this.sweep = u));
+    audio.tear();
+    player.jolt(3, 5);
+    const from = this.evil,
+      blur = this.ebb;
+    let drum = 0;
+    yield* wait(5.6, (u) => {
+      rot.reach = FAR * (1 - ss(0, 1, u));
+      this.evil = lerp(from, CALM, u);
+      this.ebb = lerp(blur, 0, ss(0.4, 1, u));
+      if (u > drum * 0.2) {
+        drum++;
+        audio.boom(0.35);
+      }
+    });
+    rot.reach = 0;
+    audio.awaken();
+    player.jolt(5, 0.8);
+    this.flash(SHRINE.x, SHRINE.y - 40, 1.7);
+    yield* wait(0.9, (u) => (this.sweep = 1 - u));
+    spirit.cast = false;
+    voices.warped = false;
+    audio.mood('spirit');
     yield* wait(1.6);
-    yield* wait(2.2, (u) => (this.dark = u));
-    game.set({ caption: TO_BE_CONTINUED, captionOn: true });
-    yield* wait(4.4);
+    this.aim = { x: SHRINE.x, y: SHRINE.y - 4 };
+    yield* voices.say(T.limpo);
+    yield* voices.say(T.relato);
+
+    /* ela fecha os olhos e pensa */
+    yield* wait(0.5);
+    spirit.shut = true;
+    yield* wait(2.4);
+    audio.tired();
+    yield* voices.say(T.suspiro.slice(0, 1));
+    spirit.shut = false;
+    yield* wait(0.5);
+    yield* voices.say(T.suspiro.slice(1));
+    yield* voices.say(T.como);
+    yield* voices.say(T.passado);
+    yield* voices.say(T.oferta);
+
+    /* o poder se forma no peito dela, e atravessa até o braço */
+    spirit.cast = true;
+    audio.mend();
+    yield* wait(1.5, (u) => {
+      this.gift.k = u;
+      player.casting = ss(0.2, 1, u);
+    });
+    yield* wait(2.6, (u) => (this.gift.u = ss(0, 1, u)));
+    audio.awaken();
+    player.jolt(6, 0.9);
+    this.flash(h.x - 8, h.y - 40, 1.4);
+    game.set({ caption: NOKORI_POWER, captionOn: true });
+    yield* wait(0.5, (u) => (this.gift.k = 1 - u));
+    spirit.cast = false;
+    yield* wait(1, (u) => (player.casting = 1 - u));
+    player.casting = undefined;
+    yield* wait(2.4);
     game.set({ captionOn: false });
-    yield* wait(0.8);
-    this.scene.start('city', { at: landing('city') });
+    yield* voices.say(T.poder);
+    yield* voices.say(T.termas);
+    yield* this.leave();
+  }
+
+  /** abre um portal de volta para o salão do shogun */
+  private *leave(): Script {
+    const { player } = this;
+    game.set({ quest: 'report' });
+    saveAt('castle', HALL_DOOR);
+    yield* this.lead(STAND.x, STAND.y + 74, 70);
+    this.aim = { x: STAND.x, y: STAND.y + 30 };
+    yield* this.warp.depart(player, 'city', (a, b, v) => this.lead(a, b, v), undefined, 'castle');
+    this.scene.start('castle', { warp: 'field' });
     for (;;) yield;
   }
 
@@ -310,28 +415,42 @@ export class FieldScene extends StageScene {
     x.fillRect(0, 0, v.w, v.h);
     x.save();
     x.translate(-ox, -oy);
-    x.drawImage(fieldMap(), 0, 0);
+    fieldGround(x);
     /* em telas mais largas que o campo, ele continua espelhado: as sakuras não acabam */
     if (v.w > FIELD_LAND.w)
       for (const side of [0, FIELD_LAND.w * 2]) {
         x.save();
         x.translate(side, 0);
         x.scale(-1, 1);
-        x.drawImage(fieldMap(), 0, 0);
+        fieldGround(x);
         x.restore();
       }
-    if (close) veins(x, t, evil);
+    if (close) veins(x, t, evil * cl(rot.reach / 200));
     const things: Prop[] = FIELD_PROPS.filter(
       ({ area: [X, Y, w, a] }) => X < ox + v.w && X + w > ox && Y < oy + v.h && Y + a > oy,
     );
-    things.push({ base: h.y, draw: () => player.draw(x, talks && voices.speaker === 'hero') });
+    things.push(...this.warp.props());
+    things.push({
+      base: this.warp.floor(h.y),
+      draw: () => player.draw(x, talks && voices.speaker === 'hero'),
+    });
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
-    night(v, ox, oy, t, 0.26, [[h.x, h.y - 18, 84, 0.5], ...fieldLights(t, evil)], [], false);
+    night(
+      v,
+      ox,
+      oy,
+      t,
+      0.26,
+      [[h.x, h.y - 18, 84, 0.5], ...fieldLights(t, evil), ...this.warp.lights()],
+      [],
+      false,
+    );
     x.save();
     x.translate(-ox, -oy);
     if (close) {
       if (evil < 1) glow(x, SHRINE.x, SHRINE.y - 6, 120, '60,130,230', 0.34 * (1 - (spirit.evil ?? 0)));
+      cleanse(x, rot.reach, this.sweep, t);
       matsumai(x, spirit, t, talks && voices.speaker === 'matsumai');
       taint(x, chest, bond, t);
       sphere(x, SPHERE.x, SPHERE.y, t, evil);
@@ -342,6 +461,8 @@ export class FieldScene extends StageScene {
       siphon(x, chest, hand, this.pull, t);
       siphon(x, SPHERE, hand, this.pull * 0.7, t + 3);
     }
+    bestow(x, chest, { x: h.x - 8, y: h.y - 44 }, this.gift.u, this.gift.k, t);
+    this.warp.air(x, h, t);
     fieldAir(x, t, ox, oy, v.w, v.h);
     x.restore();
     haze(v, t, ox, oy, 0.12);

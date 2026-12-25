@@ -760,6 +760,51 @@ function fieldTurn(K: Instruments, turn: number): void {
   }
   K.bell(7.5, 85, 0.014);
 }
+/* ---------- as termas: koto sem pressa, flauta longa e gotas de água ---------- */
+function springsTurn(K: Instruments, turn: number): void {
+  [
+    [45, 52, 57, 61],
+    [42, 49, 57, 61],
+    [38, 45, 54, 57],
+    [40, 47, 54, 59],
+  ].forEach((c, i) => K.pad(i * 4 - 0.4, i * 4 + 5, c, 0.018));
+  for (const [a, m, v] of turn % 2
+    ? ([
+        [0, 69, 0.2],
+        [1.5, 73, 0.16],
+        [2, 76, 0.18],
+        [4, 78, 0.18],
+        [5.5, 76, 0.14],
+        [6, 73, 0.16],
+        [8, 74, 0.18],
+        [9.5, 73, 0.14],
+        [10, 69, 0.17],
+        [12, 71, 0.18],
+        [13, 66, 0.13],
+        [14, 64, 0.16],
+      ] as const)
+    : ([
+        [0, 57, 0.22],
+        [1, 64, 0.16],
+        [2, 69, 0.18],
+        [3, 71, 0.14],
+        [4, 73, 0.2],
+        [6.5, 71, 0.14],
+        [8, 66, 0.2],
+        [9, 69, 0.15],
+        [10, 74, 0.18],
+        [12, 71, 0.18],
+        [14, 68, 0.15],
+      ] as const))
+    K.koto(a, m, v);
+  /* gotas que caem na água */
+  for (let i = 0; i < 6; i++) K.harp(0.7 + i * 2.6, [88, 93, 85, 90, 81, 88][i]!, 0.026);
+  K.flute(turn % 2 ? 2.5 : 5, 3.2, turn % 2 ? 81 : 76, 0.022);
+  K.flute(turn % 2 ? 10.5 : 12.5, 2.8, turn % 2 ? 78 : 73, 0.022);
+  for (let i = 0; i < 4; i++) K.thud(i * 4, 0.09, 45);
+  if (turn % 2 === 0) K.bell(15, 81, 0.012);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -784,7 +829,8 @@ export type LoopName =
   | 'portal'
   | 'overlord'
   | 'castle'
-  | 'field';
+  | 'field'
+  | 'springs';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -800,6 +846,7 @@ export const LOOPS: Record<LoopName, Loop> = {
   city: { length: 16, wait: 0.8, intro: () => {}, turn: cityTurn },
   portal: { length: 4, wait: 3.2, intro: portalIntro, turn: portalTurn },
   overlord: { length: 8, wait: 0.2, intro: () => {}, turn: overlordTurn },
+  springs: { length: 16, wait: 1, intro: (K) => K.wind([[3, 460]], [[4, 0.012]]), turn: springsTurn },
   castle: { length: 16, wait: 0.6, intro: () => {}, turn: castleTurn },
   field: { length: 16, wait: 1, intro: (K) => K.wind([[3, 340]], [[4, 0.03]]), turn: fieldTurn },
 };

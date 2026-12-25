@@ -1,11 +1,23 @@
 import { CASTLE_NAME, FIELD_NAME } from './castleScript';
 import { CITY_NAME } from './cityScript';
 import { PEAK_NAME } from './smithScript';
+import { SPRINGS_NAME } from './springsScript';
 import { PORTS } from './yuraiScript';
 
 /** OS LUGARES NO MAPA: os nomes de cada área e dos pontos importantes. Edite aqui os textos. */
 export type AreaId =
-  'home' | 'village' | 'grove' | 'foot' | 'room' | 'smiths' | 'den' | 'peak' | 'city' | 'castle' | 'field';
+  | 'home'
+  | 'village'
+  | 'grove'
+  | 'foot'
+  | 'room'
+  | 'smiths'
+  | 'den'
+  | 'peak'
+  | 'city'
+  | 'castle'
+  | 'field'
+  | 'springs';
 export const AREA_NAMES: Record<AreaId, string> = {
   home: 'Sua casa',
   village: 'Vila natal',
@@ -18,6 +30,7 @@ export const AREA_NAMES: Record<AreaId, string> = {
   city: CITY_NAME,
   castle: CASTLE_NAME,
   field: FIELD_NAME,
+  springs: SPRINGS_NAME,
 };
 
 export type Sign =
@@ -37,7 +50,8 @@ export type Sign =
   | 'fire'
   | 'tree'
   | 'bridge'
-  | 'shield';
+  | 'shield'
+  | 'bath';
 /** [x, y, desenho, nome] */
 export type Landmark = readonly [number, number, Sign, string];
 export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
@@ -91,4 +105,17 @@ export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
   ],
   castle: [],
   field: [],
+  springs: [
+    [340, 120, 'gate', 'Estrada da cidade'],
+    [290, 590, 'house', 'Hospedaria'],
+    [615, 640, 'bath', 'Casa de banho'],
+    [640, 802, 'bath', 'Água para os pés'],
+    [940, 250, 'well', 'Cachoeira quente'],
+    [1180, 560, 'bath', 'Grande terma'],
+    [1270, 1030, 'bath', 'Terma dos macacos'],
+    [1190, 1320, 'bath', 'Terraços brancos'],
+    [660, 1350, 'fire', 'Gêiser'],
+    [212, 760, 'shrine', 'Santuário'],
+    [200, 1250, 'blades', 'Cabana do caçador'],
+  ],
 };
