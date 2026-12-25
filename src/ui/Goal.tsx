@@ -1,4 +1,4 @@
-import { GOALS, HUNTED, ROUNDS, SPEND } from '../art/goals';
+import { GOALS, HUNTED, RECALL, ROUNDS, SPEND } from '../art/goals';
 import { HUNTS } from '../art/cityScript';
 import { TASKS } from '../art/smithScript';
 import { LESSONS } from '../art/trainingScript';
@@ -21,13 +21,16 @@ export function Goal({ shown }: { shown: boolean }) {
       quest === 'yurai' &&
       HUNTS.some((id) => tasks[id] !== -1) &&
       !HUNTS.some((id) => (tasks[id] ?? -1) >= 0),
+    recall = quest === 'yurai' && HUNTS.every((id) => tasks[id] === -1),
     text = rich
       ? SPEND
       : hunted
         ? HUNTED
         : quest === 'lesson'
           ? LESSONS[lesson]?.objetivo
-          : GOALS[orders ? 'city' : quest];
+          : recall
+            ? RECALL
+            : GOALS[orders ? 'city' : quest];
   if (!text && !side.length) return null;
   const count: [number, number] | undefined =
     quest === 'go'

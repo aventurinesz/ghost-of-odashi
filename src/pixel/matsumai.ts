@@ -6,7 +6,7 @@ import { brush, crisp } from './people';
  * MATSUMAI EM ESPÍRITO, vista no jogo: flutua, meio transparente, com o cabelo comprido solto no ar.
  * As cores são as mesmas da deusa pintada na abertura.
  */
-const C = {
+const PURE = {
   o: '#101a3c',
   k: '#1f4f8f',
   h: '#3a86c8',
@@ -33,7 +33,35 @@ const C = {
   b: '#b8606a',
   z: '#6c2434',
 };
-type Key = keyof typeof C;
+/** tomada pelos males: o cabelo escurece, a pele perde a cor e a seda se mancha */
+const TAINTED: typeof PURE = {
+  o: '#12040e',
+  k: '#2a0c2c',
+  h: '#521c4a',
+  H: '#8c3460',
+  L: '#e8727c',
+  s: '#d8c0c4',
+  S: '#9c7888',
+  R: '#180a1e',
+  r: '#2c1434',
+  q: '#4c2850',
+  t: '#c8b4bc',
+  T: '#84687c',
+  y: '#b8503c',
+  Y: '#642024',
+  v: '#38163c',
+  V: '#642450',
+  u: '#a03c58',
+  U: '#e07070',
+  p: '#c03c50',
+  P: '#7c1830',
+  x: '#f04838',
+  e: '#20081c',
+  i: '#e03838',
+  b: '#74384c',
+  z: '#3c1020',
+};
+type Key = keyof typeof PURE;
 const W = 124,
   H = 92,
   CX = 62,
@@ -42,8 +70,9 @@ const W = 124,
 const BEATS = 10;
 type Face = 'calm' | 'talk' | 'blink';
 
-function build(f: number, face: Face, cast: boolean): HTMLCanvasElement {
-  const c = sheet(W, H),
+function build(f: number, face: Face, cast: boolean, dark: boolean): HTMLCanvasElement {
+  const C = dark ? TAINTED : PURE,
+    c = sheet(W, H),
     x = ctxOf(c),
     { E, P: poly, D, limb } = brush(() => x, C),
     ph = (f / BEATS) * TAU,
@@ -241,15 +270,20 @@ function build(f: number, face: Face, cast: boolean): HTMLCanvasElement {
 }
 
 const cache = new Map<string, HTMLCanvasElement>();
-function frame(f: number, face: Face, cast: boolean): HTMLCanvasElement {
-  const key = `${f}${face}${cast}`;
+function frame(f: number, face: Face, cast: boolean, dark = false): HTMLCanvasElement {
+  const key = `${f}${face}${cast}${dark}`;
   let c = cache.get(key);
-  if (!c) cache.set(key, (c = build(f, face, cast)));
+  if (!c) cache.set(key, (c = build(f, face, cast, dark)));
   return c;
 }
 /** pinta tudo com antecedência, um quadro por vez */
-export function* summon(): Generator<void> {
+export function* summon(dark = false): Generator<void> {
   for (let f = 0; f < BEATS; f++) {
+    if (dark) {
+      frame(f, 'blink', false, true);
+      yield;
+      continue;
+    }
     for (const face of ['calm', 'talk', 'blink'] as const) {
       frame(f, face, false);
       yield;
@@ -266,44 +300,63 @@ export interface Spirit {
   here: number;
   /** mãos estendidas, curando */
   cast: boolean;
+  /** quanto os males a tomaram, de 0 a 1: desacordada, escura e vermelha */
+  evil?: number;
+  /** de olhos fechados */
+  shut?: boolean;
 }
 
 /** a deusa, por cima da noite: ela não é iluminada por nada, é ela que ilumina */
 export function matsumai(x: Ctx, s: Spirit, t: number, talking: boolean): void {
-  const { here } = s;
+  const { here, evil = 0 } = s;
   if (here <= 0) return;
   const X = s.x,
     Y = s.y - 5 + sin(t * 1.3) * 2.4,
     midY = Y - 46;
-  glow(x, X, midY, 92, '90,170,255', 0.5 * here);
-  glow(x, X, midY - 8, 40, '200,236,255', 0.42 * here);
+  glow(x, X, midY, 92, '90,170,255', 0.5 * here * (1 - evil));
+  glow(x, X, midY - 8, 40, '200,236,255', 0.42 * here * (1 - evil));
+  glow(x, X, midY, 96 + 6 * sin(t * 2.3), '190,20,40', 0.26 * here * evil);
   /* aro de luz atrás da cabeça */
   for (let i = 0; i < 90; i++) {
     const a = (i / 90) * TAU + t * 0.12;
     if (i % 15 === 7) continue;
     x.globalAlpha = here * (0.5 + 0.3 * sin(a * 3 + t * 2));
-    R(x, i % 3 ? '#a8e4ff' : '#ffffff', X + cos(a) * 25, Y - 55 + sin(a) * 25, i % 5 ? 1 : 2, i % 5 ? 1 : 2);
+    R(
+      x,
+      evil > 0.5 ? (i % 3 ? '#c02838' : '#ff9a80') : i % 3 ? '#a8e4ff' : '#ffffff',
+      X + cos(a) * 25,
+      Y - 55 + sin(a) * 25,
+      i % 5 ? 1 : 2,
+      i % 5 ? 1 : 2,
+    );
   }
-  const face = t % 4.1 < 0.14 ? 'blink' : talking ? 'talk' : 'calm',
-    c = frame(floor(t * 7) % BEATS, s.cast ? 'calm' : face, s.cast);
+  const face = s.shut || t % 4.1 < 0.14 ? 'blink' : talking ? 'talk' : 'calm',
+    c = frame(floor(t * 7) % BEATS, s.cast ? 'calm' : face, s.cast),
+    ill = evil > 0 ? frame(floor(t * 7) % BEATS, 'blink', false, true) : c;
   /* aparece de baixo para cima, em faixas que se juntam */
   for (let j = 0; j < H; j += 2) {
     const k = cl(here * 1.8 - (1 - j / H) * 0.8),
       /* a barra da saia some no ar */
       low = cl((H - 8 - j) / 22);
     if (k <= 0) continue;
-    x.globalAlpha = 0.9 * k * (0.2 + 0.8 * low);
-    x.drawImage(
-      c,
-      0,
-      j,
-      W,
-      2,
-      Math.round(X) - CX + (1 - k) * 26 * sin(j * 1.7),
-      Math.round(Y) - FOOT + j,
-      W,
-      2,
-    );
+    for (const [image, part] of [
+      [c, evil < 1 ? 1 : 0],
+      [ill, evil],
+    ] as const) {
+      if (!part) continue;
+      x.globalAlpha = 0.9 * k * (0.2 + 0.8 * low) * part;
+      x.drawImage(
+        image,
+        0,
+        j,
+        W,
+        2,
+        Math.round(X) - CX + (1 - k) * 26 * sin(j * 1.7),
+        Math.round(Y) - FOOT + j,
+        W,
+        2,
+      );
+    }
   }
   x.globalAlpha = 1;
   /* pétalas e pontos de luz em volta */
@@ -315,7 +368,8 @@ export function matsumai(x: Ctx, s: Spirit, t: number, talking: boolean): void {
       py = Y + 6 - u * 84,
       fade = sin(u * Math.PI) * here;
     x.globalAlpha = fade;
-    if (i % 3) R(x, i % 2 ? '#8fdcff' : '#ffffff', px, py, 1, 1);
+    if (evil > 0.5) R(x, i % 3 ? '#e03838' : '#3c0a18', px, py, i % 3 ? 1 : 2, i % 3 ? 1 : 2);
+    else if (i % 3) R(x, i % 2 ? '#8fdcff' : '#ffffff', px, py, 1, 1);
     else {
       R(x, '#f7b4c6', px, py, floor(t * 4 + i) % 2 ? 3 : 2, floor(t * 4 + i) % 2 ? 1 : 2);
       R(x, '#fff0f4', px, py, 1, 1);

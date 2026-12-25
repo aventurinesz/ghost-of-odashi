@@ -39,7 +39,10 @@ export type Who =
   | 'gardener'
   | 'guard'
   | 'noble'
-  | 'lady';
+  | 'lady'
+  | 'courier'
+  | 'shogun'
+  | 'herald';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 type Side = 'down' | 'up' | 'side';
 
@@ -541,6 +544,45 @@ const LOOKS = {
       ['#2c4a5c', '#4c7c90'],
       ['#6a2638', '#a04658', '#cc747c'],
       { k: '#141018', h: '#26202a', H: '#463c4c', x: '#ffd0dc' },
+    ),
+  },
+  /* O CASTELO */
+  courier: {
+    legs: 20,
+    body: 'odashi',
+    band: true,
+    colors: dressed(
+      'odashi',
+      ['#1d4a4e', '#2f7672', '#6fb0a0'],
+      ['#8a5e1c', '#d8a63c'],
+      ['#23262e', '#3a4048', '#5c646c'],
+      { x: '#e8c04a', k: '#22140e', h: '#40281a', H: '#684630' },
+    ),
+  },
+  shogun: {
+    legs: 21,
+    body: 'odashi',
+    armor: true,
+    beard: true,
+    aged: true,
+    colors: dressed(
+      'odashi',
+      ['#4a0e18', '#7c1a26', '#b43c3c'],
+      ['#8a6414', '#e8bc48'],
+      ['#1c1418', '#30222a', '#4c3840'],
+      { k: '#17161a', h: '#2a282e', H: '#5a5860', L: '#9c9aa2', x: '#e8bc48', y: '#e8bc48' },
+    ),
+  },
+  herald: {
+    legs: 20,
+    body: 'odashi',
+    band: true,
+    colors: dressed(
+      'odashi',
+      ['#3a2a1c', '#5e4630', '#8c7050'],
+      ['#4a1614', '#8c2c24'],
+      ['#262226', '#3e383c', '#5c5458'],
+      { x: '#c8402c', k: '#141014', h: '#282228', H: '#463c44' },
     ),
   },
 } as Record<Who, Look>;

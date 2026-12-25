@@ -1,9 +1,11 @@
+import { CASTLE_NAME, FIELD_NAME } from './castleScript';
 import { CITY_NAME } from './cityScript';
 import { PEAK_NAME } from './smithScript';
 import { PORTS } from './yuraiScript';
 
 /** OS LUGARES NO MAPA: os nomes de cada área e dos pontos importantes. Edite aqui os textos. */
-export type AreaId = 'home' | 'village' | 'grove' | 'foot' | 'room' | 'smiths' | 'den' | 'peak' | 'city';
+export type AreaId =
+  'home' | 'village' | 'grove' | 'foot' | 'room' | 'smiths' | 'den' | 'peak' | 'city' | 'castle' | 'field';
 export const AREA_NAMES: Record<AreaId, string> = {
   home: 'Sua casa',
   village: 'Vila natal',
@@ -14,6 +16,8 @@ export const AREA_NAMES: Record<AreaId, string> = {
   den: 'Casa do ferreiro',
   peak: PEAK_NAME,
   city: CITY_NAME,
+  castle: CASTLE_NAME,
+  field: FIELD_NAME,
 };
 
 export type Sign =
@@ -85,4 +89,6 @@ export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
     [1490, 1570, 'fire', 'Bairro queimado'],
     [880, 1690, 'gate', 'Portão sul'],
   ],
+  castle: [],
+  field: [],
 };

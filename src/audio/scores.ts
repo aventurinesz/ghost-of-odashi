@@ -689,6 +689,77 @@ function portalTurn(K: Instruments, turn: number): void {
       ]
   ).forEach(([at, d, m]) => K.flute(at!, d!, m!, 0.034));
 }
+/* ---------- o castelo: tambores raros, acordes fundos e um koto que mede cada nota ---------- */
+function castleTurn(K: Instruments, turn: number): void {
+  const roots = turn % 2 ? [34, 41] : [38, 36];
+  roots.forEach((root, i) => {
+    K.pad(i * 8 - 0.4, i * 8 + 8.6, [root, root + 7, root + 12], 0.03, 'sawtooth');
+    K.pad(i * 8, i * 8 + 8.2, [root + 24, root + 31], 0.012);
+    K.thud(i * 8, 0.3, 38);
+    K.thud(i * 8 + 0.7, 0.12, 38);
+  });
+  for (const [a, m, v] of turn % 2
+    ? ([
+        [1, 62, 0.2],
+        [2.5, 63, 0.16],
+        [4, 57, 0.2],
+        [6.5, 55, 0.14],
+        [9, 57, 0.2],
+        [10.5, 62, 0.16],
+        [12, 65, 0.2],
+        [13.5, 63, 0.14],
+      ] as const)
+    : ([
+        [1, 50, 0.24],
+        [2, 57, 0.18],
+        [3, 62, 0.2],
+        [5.5, 63, 0.16],
+        [9, 55, 0.22],
+        [11, 57, 0.18],
+        [13, 50, 0.22],
+      ] as const))
+    K.koto(a, m, v);
+  if (turn % 2) K.flute(4.5, 3, 69, 0.02);
+  K.bell(15, 74, 0.016);
+}
+
+/* ---------- o campo de sakuras: a canção de Matsumai, desafinada e sem chão ---------- */
+function fieldTurn(K: Instruments, turn: number): void {
+  K.pad(-0.4, 8.6, [37, 44, 50], 0.03, 'sawtooth');
+  K.pad(7.6, 16.4, [36, 42, 51], 0.03, 'sawtooth');
+  /* a harpa quase acerta a melodia, meio tom fora do lugar */
+  for (const [a, m] of turn % 2
+    ? ([
+        [0.6, 74],
+        [2.1, 78],
+        [3.4, 73],
+        [6.2, 69],
+        [9, 75],
+        [10.8, 72],
+        [13.1, 67],
+      ] as const)
+    : ([
+        [0.4, 81],
+        [1.7, 78],
+        [3.3, 74],
+        [5, 73],
+        [8.6, 79],
+        [10.4, 75],
+        [12.6, 66],
+      ] as const)) {
+    K.harp(a, m, 0.075);
+    /* o eco volta torto */
+    K.harp(a + 0.42, m - 1, 0.03);
+  }
+  K.flute(5.6, 2.6, turn % 2 ? 73 : 74, 0.02);
+  K.flute(13.6, 2.2, 66, 0.02);
+  /* o coração da esfera */
+  for (let i = 0; i < 8; i++) {
+    K.thud(i * 2, 0.13, 40);
+    K.thud(i * 2 + 0.28, 0.08, 38);
+  }
+  K.bell(7.5, 85, 0.014);
+}
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -711,7 +782,9 @@ export type LoopName =
   | 'hunt'
   | 'city'
   | 'portal'
-  | 'overlord';
+  | 'overlord'
+  | 'castle'
+  | 'field';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -727,4 +800,6 @@ export const LOOPS: Record<LoopName, Loop> = {
   city: { length: 16, wait: 0.8, intro: () => {}, turn: cityTurn },
   portal: { length: 4, wait: 3.2, intro: portalIntro, turn: portalTurn },
   overlord: { length: 8, wait: 0.2, intro: () => {}, turn: overlordTurn },
+  castle: { length: 16, wait: 0.6, intro: () => {}, turn: castleTurn },
+  field: { length: 16, wait: 1, intro: (K) => K.wind([[3, 340]], [[4, 0.03]]), turn: fieldTurn },
 };

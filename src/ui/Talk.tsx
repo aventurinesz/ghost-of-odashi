@@ -12,11 +12,13 @@ interface Props {
   /** de quem é o retrato */
   face: Face;
   text: string;
+  /** a voz sai distorcida, e as letras também */
+  warped?: boolean;
   onNext: () => void;
 }
 
 /** Uma fala, que aparece letra por letra. Apertar uma vez mostra tudo; apertar de novo passa adiante. */
-export function Talk({ who, face, text, onNext }: Props) {
+export function Talk({ who, face, text, warped = false, onNext }: Props) {
   const [shown, setShown] = useState(calm ? text.length : 0);
   const whole = shown >= text.length;
 
@@ -24,10 +26,10 @@ export function Talk({ who, face, text, onNext }: Props) {
     if (whole) return;
     const timer = window.setTimeout(() => {
       setShown(shown + 1);
-      if (shown % 3 === 0 && text[shown] !== ' ') audio.voice(who);
+      if (shown % 3 === 0 && text[shown] !== ' ') audio.voice(who, warped);
     }, PER_LETTER);
     return () => window.clearTimeout(timer);
-  }, [shown, whole, text, who]);
+  }, [shown, whole, text, who, warped]);
 
   const press = useCallback(() => {
     if (whole) onNext();
@@ -52,7 +54,12 @@ export function Talk({ who, face, text, onNext }: Props) {
   }, [press]);
 
   return (
-    <button className="talk pixel-box" autoFocus aria-label={`${who}: ${text}`} onClick={press}>
+    <button
+      className={`talk pixel-box ${warped ? 'warped' : ''}`}
+      autoFocus
+      aria-label={`${who}: ${text}`}
+      onClick={press}
+    >
       <Portrait who={face} talking={!whole} />
       <b>{who}</b>
       <span className="said">

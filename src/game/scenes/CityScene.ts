@@ -1,5 +1,5 @@
 import { PAY } from '../../art/arsenal';
-import { TO_BE_CONTINUED } from '../../art/attackScript';
+import { CASTLE_TALK, DOORS } from '../../art/castleScript';
 import {
   EMBER_WON,
   CITY_FOLK,
@@ -29,6 +29,7 @@ import {
   cityMap,
   type Haunt,
 } from '../../pixel/city';
+import { HALL_DOOR } from '../../pixel/castle';
 import { smallBowl, songSheet, soul, soulLamp, thorns, thornsAir } from '../../pixel/cityBits';
 import { R, glow } from '../../pixel/draw';
 import { burst } from '../../pixel/matsumai';
@@ -36,17 +37,19 @@ import { bequest } from '../../pixel/overlord';
 import type { Prop } from '../../pixel/house';
 import type { Light } from '../../pixel/night';
 import { person, type Facing, type Who } from '../../pixel/people';
-import { EMBER, game, type Origin } from '../../state/game';
+import { EMBER, game, since, type Origin } from '../../state/game';
+import { saveAt } from '../../state/save';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
 import { caught, damageOf, type Spot, type Swing } from '../blows';
 import { Coins } from '../coins';
 import { Horde, type Foe } from '../horde';
 import { Overlord } from '../overlord';
-import { wait, type Script } from '../stage';
+import { stroll, wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
 import type { Mark } from '../cursor';
+import { warmFirst } from '../warm';
 import { landing } from '../warp';
 import { HighScene, bumps, type Item, type Offer } from './HighScene';
 
@@ -78,6 +81,9 @@ const FALLEN = 'overlord-fallen';
 const ROOT = 60;
 /** segundos que um espírito leva para entrar no braço de luz */
 const CAPTURE = 1.1;
+/** de que distância o carteiro vem, e o passo dele */
+const ERRAND = 230;
+const HURRY = 104;
 
 type Post = 'Ponte' | 'Portao' | 'Cais';
 interface Citizen {
@@ -94,6 +100,8 @@ interface Citizen {
   low?: boolean;
   /** foi para casa: à noite, só ficam a guarda e quem tem nome */
   gone?: boolean;
+  /** está sendo levado por um roteiro */
+  led?: boolean;
 }
 const citizen = (who: Who, x: number, y: number, rest: Facing, more: Partial<Citizen> = {}): Citizen => ({
   who,
@@ -192,6 +200,7 @@ export class CityScene extends HighScene {
       ...(this.boss?.marks ?? []),
       ...(tasks.open('thorns') ? this.roots.map((r): Mark => [r.x, r.y, 16, 26]) : []),
     ];
+    if (game.get().quest === 'summoned') warmFirst('castle');
     this.tune('city', warp);
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }
@@ -257,7 +266,7 @@ export class CityScene extends HighScene {
           T.jardineiraDepois,
         );
     }
-    if (!this.hungry(n)) return yield* voices.say(n.body.y < 500 ? T.castelo : T.guarda);
+    if (!this.hungry(n)) return yield* voices.say(n.body.y < 500 ? this.gateLine() : T.guarda);
     /* a tigela que o cozinheiro mandou */
     this.meet(`meal-${n.post}`);
     audio.sip();
@@ -299,7 +308,7 @@ export class CityScene extends HighScene {
     const { voices } = this,
       T = CITY_TALK,
       open = ([...HUNTS, 'patrol'] as HuntId[]).find((id) => tasks.open(id));
-    if (game.get().quest !== 'yurai') {
+    if (!since(game.get().quest, 'yurai')) {
       yield* voices.say(T.comandante);
       game.set({ quest: 'yurai' });
       return this.take('graves');
@@ -309,14 +318,62 @@ export class CityScene extends HighScene {
       yield* voices.say(T[`${open}Fim`]);
       this.deliver(open);
       refill();
-      if (open !== 'giant') return;
-      yield* wait(3.8);
-      this.tell(TO_BE_CONTINUED, 5);
+      /* logo depois, o carteiro do castelo chega: ver play */
+      if (open === 'giant') yield* wait(3.2);
       return;
     }
     const next = HUNTS.find((id) => !tasks.over(id)) ?? 'patrol';
     yield* voices.say(next === 'graves' ? T.comandante.slice(-1) : T[next]);
     this.take(next);
+  }
+
+  /* ---------- o chamado do castelo ---------- */
+  /** todas as caçadas entregues: o carteiro oficial traz a carta do shogun */
+  private *courier(): Script {
+    const h = this.player.body,
+      /* vem pelo lado em que o caminho está livre */
+      side = [
+        [-1, 0],
+        [1, 0],
+        [0, 1],
+        [0, -1],
+      ].find((d) =>
+        Array.from({ length: 12 }, (_, i) => (i + 1) * 20).every((r) =>
+          open(h.x + d[0]! * r, h.y + d[1]! * r),
+        ),
+      ) ?? [-1, 0],
+      from = { x: h.x + side[0]! * ERRAND, y: h.y + side[1]! * ERRAND },
+      n = citizen('courier', from.x, from.y, 'down', { led: true });
+    warmFirst('castle');
+    this.folk.push(n);
+    this.partner = n;
+    yield* stroll(n.body, h.x + side[0]! * 32, h.y + side[1]! * 32, HURRY);
+    this.face(n.body.x, n.body.y);
+    yield* wait(0.3);
+    yield* this.voices.say(CASTLE_TALK.carteiro);
+    game.set({ quest: 'summoned' });
+    audio.success();
+    this.store();
+    yield* stroll(n.body, from.x, from.y, HURRY);
+    this.folk = this.folk.filter((o) => o !== n);
+    this.partner = undefined;
+  }
+  private gateLine() {
+    const { quest } = game.get();
+    return quest === 'summoned'
+      ? CASTLE_TALK.portao
+      : since(quest, 'woken')
+        ? CASTLE_TALK.portaoDepois
+        : CITY_TALK.castelo;
+  }
+  private *enterCastle(): Script {
+    yield* this.voices.say(CASTLE_TALK.portao);
+    this.tell(DOORS, 3);
+    audio.door();
+    yield* this.veil(1, 1.2);
+    saveAt('castle', HALL_DOOR);
+    this.scene.start('castle', {});
+    for (;;) yield;
   }
 
   private *kindleLamp(i: number): Script {
@@ -555,7 +612,7 @@ export class CityScene extends HighScene {
     /* no meio de um ataque, ninguém para para conversar */
     if (this.haunt) return [];
     for (const n of this.folk) {
-      if (!isNamed(n.who) || n.route) continue;
+      if (!isNamed(n.who) || n.route || n.led) continue;
       out.push({
         x: n.body.x,
         y: n.body.y,
@@ -569,12 +626,13 @@ export class CityScene extends HighScene {
         if (!this.met(`lamp-${i}`))
           out.push({ x, y: y + 6, reach: 32, label: 'Acender a lanterna', act: () => this.kindleLamp(i) });
       });
+    const invited = game.get().quest === 'summoned';
     out.push({
       x: CASTLE.x,
       y: 350,
       reach: 34,
-      label: 'Bater no portão',
-      act: () => this.voices.say(CITY_TALK.castelo),
+      label: invited ? 'Entrar no castelo' : 'Bater no portão',
+      act: () => (invited ? this.enterCastle() : this.voices.say(this.gateLine())),
     });
     return out;
   }
@@ -599,7 +657,8 @@ export class CityScene extends HighScene {
         this.calmDown();
         audio.mood('city');
       }
-    } else if (hunt && !tasks.ready(hunt)) {
+    } else if (game.get().quest === 'yurai' && HUNTS.every(tasks.over)) return this.act(this.courier());
+    else if (hunt && !tasks.ready(hunt)) {
       const here = WHERE[hunt].find((k) => Math.hypot(h.x - HAUNTS[k].x, h.y - HAUNTS[k].y) < SENSE);
       if (here) return this.act(this.surprise(hunt, here));
     }
@@ -619,6 +678,7 @@ export class CityScene extends HighScene {
     });
     for (const n of this.folk) {
       const { body: b, route } = n;
+      if (n.led) continue;
       /* vão para casa, e voltam dela, longe dos olhos de quem joga */
       if (!isNamed(n.who) && !!n.gone !== late && Math.hypot(b.x - h.x, b.y - h.y) > 330) n.gone = late;
       if (n.gone) continue;

@@ -4,7 +4,7 @@ import { readPurse } from './purse';
 import { improved, readStats, stats, type Stats } from './stats';
 import { readTasks, type Tasks } from './tasks';
 
-const PLACES = ['home', 'village', 'grove', 'foot', 'smiths', 'peak', 'city'] as const;
+const PLACES = ['home', 'village', 'grove', 'foot', 'smiths', 'peak', 'city', 'castle', 'field'] as const;
 /** O JOGO SALVO: fica guardado no navegador e é atualizado sozinho enquanto se joga. */
 export interface Save {
   hero: Hero;

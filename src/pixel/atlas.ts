@@ -1,5 +1,6 @@
 import type { AreaId } from '../art/places';
 import { ctxOf, mk, sheet, type Ctx } from '../art/util';
+import { HALL_LAND, HALL_PROPS, hallMap } from './castle';
 import { CITY_LAND, CITY_PROPS, SOUL_LAMPS, cityFloor, cityMap } from './city';
 import { soulLamp } from './cityBits';
 import { DEN, DEN_PROPS, denFire, denMap } from './den';
@@ -10,6 +11,7 @@ import { MAP, PROPS, embers, floorLight, futon, garden, houseMap, quilt, type Pr
 import { ROOM, ROOM_PROPS, roomFire, roomMap } from './hut';
 import { PEAK_LAND, PEAK_PROPS, peakMap } from './peak';
 import { PADDIES, paintCut, standing } from './rice';
+import { FIELD_LAND, FIELD_PROPS, fieldMap } from './sakuraField';
 import { post } from './training';
 import { POSTS, VILLAGE, VILLAGE_PROPS, villageFlow, villageMap } from './village';
 
@@ -92,6 +94,8 @@ const AREAS: Record<AreaId, Area> = {
       ...SOUL_LAMPS.map(([X, Y]): Prop => ({ base: Y, draw: (x) => soulLamp(x, X, Y, 0, false) })),
     ],
   },
+  castle: { land: HALL_LAND, map: hallMap, props: () => [...HALL_PROPS], small: true },
+  field: { land: FIELD_LAND, map: fieldMap, props: () => [...FIELD_PROPS] },
 };
 const IDS = Object.keys(AREAS) as AreaId[];
 export const areaOf = (land: object | undefined): AreaId | undefined =>

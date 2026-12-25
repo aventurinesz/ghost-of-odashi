@@ -5,7 +5,9 @@ import { sittings } from '../pixel/portrait';
 import { breed } from '../pixel/beasts';
 import { forgeOverlord } from '../pixel/overlord';
 import { litter } from '../pixel/boar';
+import { HALL_PROPS, stepHall } from '../pixel/castle';
 import { CITY_PROPS, stepCity } from '../pixel/city';
+import { FIELD_PROPS, stepField } from '../pixel/sakuraField';
 import { DEN_PROPS, stepDen } from '../pixel/den';
 import { TOWN_PROPS, stepTown, townGate } from '../pixel/forgetown';
 import { PEAK_PROPS, stepPeak } from '../pixel/peak';
@@ -83,6 +85,16 @@ const PLACES: Record<Place, () => Generator<void>> = {
     yield* breed();
     yield* forgeOverlord();
     yield* kindle();
+  },
+  *castle() {
+    yield* until(stepHall);
+    yield* each(HALL_PROPS);
+  },
+  *field() {
+    yield* until(stepField);
+    yield* each(FIELD_PROPS);
+    yield* summon();
+    yield* summon(true);
   },
 };
 const ORDER = Object.keys(PLACES) as Place[];

@@ -1,8 +1,7 @@
-import type { Port } from '../art/yuraiScript';
 import { TAU, cl, cos, ctxOf, floor, hash, sheet, sin, ss, type Ctx } from '../art/util';
-import { SOUL, bolt, cracks, dot, enso, grain, rgba, swoosh } from './brush';
+import { BLOOD, SOUL, bolt, cracks, dot, enso, grain, rgba, swoosh } from './brush';
 import { R, glow } from './draw';
-import { VIEW, paintPort } from './portIcon';
+import { VIEW, paintPort, type Vista } from './portIcon';
 
 /*
  * O PORTAL que o braço de luz abre: um rasgo azul no ar que se alarga, com a paisagem do outro lado tremendo
@@ -15,7 +14,7 @@ export interface Gate {
   /** quanto já se abriu, de 0 a 1 */
   open: number;
   /** a paisagem que aparece dentro dele */
-  view: Port;
+  view: Vista;
   /** puxa tudo para dentro (-1) ou sopra para fora (1) */
   flow: -1 | 1;
 }
@@ -25,8 +24,8 @@ const RY = 39;
 /** altura do meio do portal */
 export const MIDDLE = 42;
 
-const views = new Map<Port, HTMLCanvasElement>();
-function landscape(id: Port): HTMLCanvasElement {
+const views = new Map<Vista, HTMLCanvasElement>();
+function landscape(id: Vista): HTMLCanvasElement {
   let c = views.get(id);
   if (!c) {
     c = sheet(VIEW.w, VIEW.h);
@@ -36,7 +35,7 @@ function landscape(id: Port): HTMLCanvasElement {
   return c;
 }
 /** pinta as paisagens antes da hora, para o portal não engasgar ao abrir */
-export const foresee = (id: Port): void => void landscape(id);
+export const foresee = (id: Vista): void => void landscape(id);
 
 /** primeiro um risco de pé, que cresce; depois ele se alarga, passa um pouco do ponto e volta */
 function shape(open: number): { rx: number; ry: number } {
@@ -47,7 +46,7 @@ function shape(open: number): { rx: number; ry: number } {
 }
 
 /** a paisagem do outro lado, em faixas que ondulam dentro da oval */
-function window_(x: Ctx, id: Port, X: number, Y: number, rx: number, ry: number, t: number): void {
+function window_(x: Ctx, id: Vista, X: number, Y: number, rx: number, ry: number, t: number): void {
   const c = landscape(id);
   for (let j = floor(-ry); j < ry; j++) {
     const half = floor(rx * Math.sqrt(Math.max(0, 1 - (j / ry) ** 2)));
@@ -240,9 +239,20 @@ const INKS = [
   [62, 124, 224],
   [140, 200, 255],
 ] as const;
+/** as mesmas paredes, no portal que saiu do controle */
+const ANGRY = [
+  [10, 2, 10],
+  [28, 4, 24],
+  [58, 8, 38],
+  [104, 16, 48],
+  [160, 34, 60],
+  [220, 86, 84],
+  [255, 184, 168],
+] as const;
 let mist: HTMLCanvasElement | undefined;
 /** as paredes do túnel: nuvens de tinta e de luz que giram e correm para fora */
-function walls(x: Ctx, w: number, h: number, X: number, Y: number, t: number): void {
+/** rage: quanto do túnel já ficou vermelho, de 0 a 1 */
+function walls(x: Ctx, w: number, h: number, X: number, Y: number, t: number, rage = 0): void {
   const cols = Math.ceil(w / CELL),
     rows = Math.ceil(h / CELL);
   if (!mist || mist.width !== cols || mist.height !== rows) mist = sheet(cols, rows);
@@ -259,7 +269,9 @@ function walls(x: Ctx, w: number, h: number, X: number, Y: number, t: number): v
           0.64 * grain(cos(a) * 2.2 + 30 + run * 0.5, sin(a) * 2.2 + 90 - run, 7) +
           0.36 * grain(cos(a) * 6 + 30 + run, sin(a) * 6 + 90 - run * 2.3, 9),
         /* dois tons vizinhos se misturam em xadrez */
-        c = INKS[cl(floor((n - 0.24) * 9.4 + ((i + j) % 2) * 0.5), 0, 6)]!,
+        c = (rage && grain(cos(a) * 1.6 + 12, sin(a) * 1.6 + 50 - run * 0.4, 4) < rage ? ANGRY : INKS)[
+          cl(floor((n - 0.24) * 9.4 + ((i + j) % 2) * 0.5), 0, 6)
+        ]!,
         k = (j * cols + i) * 4;
       img.data[k] = c[0];
       img.data[k + 1] = c[1];
@@ -272,23 +284,24 @@ function walls(x: Ctx, w: number, h: number, X: number, Y: number, t: number): v
 
 /**
  * O TÚNEL entre os dois portais: anéis e riscos de luz que passam correndo, e o destino que cresce lá no fundo.
- * u: quanto já se atravessou, de 0 a 1; drift desenha quem viaja.
+ * u: quanto já se atravessou, de 0 a 1; drift desenha quem viaja; rage: turbulência, de 0 a 1.
  */
 export function tunnel(
   x: Ctx,
   w: number,
   h: number,
-  id: Port,
+  id: Vista,
   u: number,
   t: number,
   drift: (X: number, Y: number) => void,
+  rage = 0,
 ): void {
-  const X = w / 2 + sin(t * 0.9) * 8,
-    Y = h / 2 - 14 + cos(t * 1.2) * 5,
+  const X = w / 2 + sin(t * 0.9) * 8 + rage * (sin(t * 2.7) * 34 + sin(t * 23) * 2),
+    Y = h / 2 - 14 + cos(t * 1.2) * 5 + rage * (cos(t * 3.3) * 20 + sin(t * 29) * 2),
     far = Math.hypot(w, h) * 0.62;
   /* as paredes: pinceladas de tinta e de luz, torcidas, que correm do fundo até quem viaja */
-  walls(x, w, h, X, Y, t);
-  glow(x, X, Y, far, '26,72,190', 0.45);
+  walls(x, w, h, X, Y, t * (1 + rage * 0.6), rage * 0.72);
+  glow(x, X, Y, far, rage > 0.5 ? '150,20,50' : '26,72,190', 0.45);
   glow(x, X, Y, far * 0.4, '90,170,255', 0.6);
   for (let i = 0; i < 230; i++) {
     const z = (t * (0.45 + hash(i, 2) * 0.6) + hash(i, 3)) % 1,
@@ -314,7 +327,7 @@ export function tunnel(
   }
   /* raios que correm em volta, e às vezes atravessam o caminho */
   const beat = floor(t * 11);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 5 + rage * 7; i++) {
     const a = hash(beat, i) * TAU,
       r = 30 + hash(beat, i + 7) * far * 0.6,
       b = a + 0.5 + hash(beat, i + 13) * 0.6;
@@ -324,10 +337,10 @@ export function tunnel(
       Y + sin(a) * r * 0.86,
       X + cos(b) * r * 1.5,
       Y + sin(b) * r * 1.3,
-      13,
+      13 + rage * 8,
       beat + i,
       0.9,
-      SOUL,
+      rage > 0.3 && i % 3 ? BLOOD : SOUL,
     );
   }
   /* o destino, no fim do túnel */
@@ -341,5 +354,8 @@ export function tunnel(
       wave = sin(a * 9 + t * 10) * 1.2;
     R(x, i % 3 ? '#a8e4ff' : '#ffffff', X + cos(a) * (rx + wave), Y + sin(a) * (ry + wave), 2, 2);
   }
-  drift(w / 2 + sin(t * 1.4) * 5, h / 2 + 62 + sin(t * 2.2) * 4 - 26 * ss(0.5, 1, u));
+  drift(
+    w / 2 + sin(t * 1.4) * 5 + rage * sin(t * 2.1) * 62,
+    h / 2 + 62 - rage * (24 + cos(t * 2.9) * 26) + sin(t * 2.2) * 4 - 26 * ss(0.5, 1, u),
+  );
 }

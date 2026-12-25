@@ -1,5 +1,5 @@
 import { fade } from '../art/frame';
-import { cl, ss, type Ctx } from '../art/util';
+import { cl, sin, ss, type Ctx } from '../art/util';
 import type { Port } from '../art/yuraiScript';
 import { audio } from '../audio/AudioDirector';
 import { openView, showView } from '../pixel/draw';
@@ -7,6 +7,7 @@ import type { Prop } from '../pixel/house';
 import { burst } from '../pixel/matsumai';
 import type { Light } from '../pixel/night';
 import { MIDDLE, beam, foresee, gathering, portal, portalAir, tunnel, type Gate } from '../pixel/portal';
+import type { Vista } from '../pixel/portIcon';
 import { game, type Origin } from '../state/game';
 import type { Spot } from './blows';
 import type { Player } from './Player';
@@ -28,6 +29,9 @@ const PACE = 46;
 const PATIENCE = 9;
 /** quanto dura o clarão de quando o portal se abre ou se fecha */
 const BOOM = 1.1;
+/** a travessia turbulenta: quanto dura, em segundos, e em que momentos dela vêm os solavancos */
+const STORM = 9;
+const JOLTS = [0.1, 0.24, 0.36, 0.47, 0.6, 0.7, 0.8, 0.9];
 
 /** leva quem joga em linha reta até um ponto; cada cena tem o seu jeito */
 type Lead = (x: number, y: number, speed: number) => Script;
@@ -43,10 +47,15 @@ export class Warp {
   private pale = 0;
   private boom: (Spot & { t: number; size: number }) | undefined;
   /** dentro do túnel: para onde, e quanto falta */
-  private inside: { to: Port; u: number; player: Player } | undefined;
+  private inside: { to: Vista; u: number; player: Player; rage: number } | undefined;
+  /** o último solavanco, de 1 a 0 */
+  private shake = 0;
 
-  /** abre o portal, entra nele e atravessa o túnel */
-  *depart(player: Player, to: Port, lead: Lead): Script {
+  /**
+   * abre o portal, entra nele e atravessa o túnel; storm: o portal sai do controle, e a travessia é longa e
+   * turbulenta — recebe quanto dela já passou, de 0 a 1
+   */
+  *depart(player: Player, to: Vista, lead: Lead, storm?: (u: number) => void): Script {
     const h = player.body;
     h.vx = h.vy = 0;
     h.facing = 'up';
@@ -74,11 +83,25 @@ export class Warp {
     yield* this.cross(player, lead(gate.x, gate.y + 3, PACE), 1);
     yield* wait(0.25, (u) => (this.pale = u));
 
-    const way = (this.inside = { to, u: 0, player });
+    const way = (this.inside = { to, u: 0, player, rage: 0 });
     yield* wait(0.8, (u) => {
       this.pale = 1 - cl(u * 2.4);
       way.u = 0.45 * u;
     });
+    if (storm) {
+      let next = 0;
+      yield* wait(STORM, (u) => {
+        way.u = 0.45 + 0.12 * sin(u * 9);
+        way.rage = ss(0.04, 0.3, u);
+        storm(u);
+        if (u <= (JOLTS[next] ?? 2)) return;
+        this.shake = 1;
+        audio.boom(next % 2 ? 0.8 : 0.4);
+        if (next % 3 === 0) audio.tear();
+        next++;
+      });
+      way.rage = 0.7;
+    }
     /* se o destino ainda está sendo pintado, a viagem demora um pouco mais */
     for (let spent = 0; spent < PATIENCE && !warm(9);) spent += yield;
     yield* wait(1, (u) => {
@@ -93,7 +116,7 @@ export class Warp {
       { x, y } = h,
       gate = (this.gate = {
         ...{ x, y: y - GAP, open: 0, flow: 1 as const },
-        view: from === 'peak' ? 'smiths' : from,
+        view: from === 'peak' ? 'smiths' : from === 'castle' ? 'city' : from,
       } satisfies Gate);
     h.y = gate.y + 3;
     h.facing = 'down';
@@ -156,13 +179,42 @@ export class Warp {
   /** o túnel e o clarão, por cima de tudo; chamado uma vez por quadro */
   over(dt: number): void {
     this.t += dt;
+    this.shake = Math.max(0, this.shake - dt * 2.2);
     if (this.boom) this.boom.t += dt;
     const { inside, t } = this;
     if (inside) {
       const v = openView(180, 228, true);
-      tunnel(v.x, v.w, v.h, inside.to, inside.u, t, (X, Y) => inside.player.adrift(v.x, X, Y));
+      const { rage, player } = inside,
+        { x } = v,
+        tilt = rage * (sin(t * 1.9) * 0.2 + sin(t * 61) * 0.05 * this.shake),
+        big = 1 + rage * 0.34;
+      x.save();
+      /* na tempestade, tudo balança, e quem viaja gira sem controle */
+      x.translate(v.w / 2, v.h / 2);
+      x.rotate(tilt);
+      x.scale(big, big);
+      x.translate(-v.w / 2, -v.h / 2);
+      tunnel(
+        x,
+        v.w,
+        v.h,
+        inside.to,
+        inside.u,
+        t,
+        (X, Y) => {
+          x.save();
+          x.translate(X, Y - 26);
+          x.rotate(rage * (t * 2.6 + sin(t * 3.1) * 0.8));
+          x.translate(-X, 26 - Y);
+          player.adrift(x, X, Y);
+          x.restore();
+        },
+        rage,
+      );
+      x.restore();
       showView(v.scale, true);
     }
+    if (this.shake > 0.05) fade(0xff5a4c, Math.ceil(this.shake * 7) / 16);
     if (this.pale > 0) fade(0xcfeeff, Math.ceil(this.pale * 16) / 16);
   }
 }

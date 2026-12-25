@@ -42,8 +42,19 @@ export function* stroll(w: Walker, x: number, y: number, speed: number): Script 
 /** Uma conversa entre quem joga e outra pessoa, ou a deusa, dentro de uma cena dirigida. */
 export class Voices {
   /** quem está falando, enquanto a boca se mexe */
-  speaker: 'mother' | 'hero' | 'matsumai' | 'crone' | 'overlord' | 'overlordTorn' | NamedId | undefined;
+  speaker:
+    | 'mother'
+    | 'hero'
+    | 'matsumai'
+    | 'matsumaiDark'
+    | 'crone'
+    | 'overlord'
+    | 'overlordTorn'
+    | NamedId
+    | undefined;
   private left = 0;
+  /** no campo de sakuras, todas as vozes saem distorcidas */
+  warped = false;
 
   /** quake: o que fazer nas falas em que a terra treme */
   constructor(private readonly quake: () => void) {}
@@ -70,6 +81,7 @@ export class Voices {
                 morador: 'mother',
                 deusa: 'matsumai',
                 voz: 'matsumai',
+                males: 'matsumaiDark',
                 senhora: 'crone',
                 chefe: 'overlord',
                 chefeFerido: 'overlordTorn',
@@ -83,6 +95,7 @@ export class Voices {
             morador: MOTHER_NAME,
             deusa: SPIRIT_NAME,
             voz: UNKNOWN,
+            males: SPIRIT_NAME,
             senhora: HERMIT_NAME,
             chefe: OVERLORD_NAME,
             chefeFerido: OVERLORD_NAME,
@@ -90,6 +103,7 @@ export class Voices {
           }[quem],
           face: speaker === 'hero' ? hero : speaker,
           text,
+          warped: this.warped,
         },
       });
       while (game.get().talk) {

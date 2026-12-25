@@ -12,6 +12,9 @@ export const CITY_FOLK = {
   bard: 'Musicista',
   gardener: 'Jardineira do castelo',
   guard: 'Guarda',
+  courier: 'Carteiro oficial',
+  shogun: 'Shogun',
+  herald: 'Mensageiro',
 } as const;
 export type CityId = keyof typeof CITY_FOLK;
 
@@ -220,7 +223,7 @@ export const CITY_TALK = {
   castelo: [
     {
       quem: 'guard',
-      fala: 'O castelo está fechado. O xogum não recebe ninguém enquanto a cidade não estiver segura.',
+      fala: 'O castelo está fechado. O shogun não recebe ninguém enquanto a cidade não estiver segura.',
     },
   ],
 

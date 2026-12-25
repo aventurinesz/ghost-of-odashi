@@ -4,10 +4,12 @@ import { calm, game, type Hero } from '../state/game';
 import type { Save } from '../state/save';
 import { profile, settings } from '../state/settings';
 import { refill } from '../state/vitals';
+import { CastleScene } from './scenes/CastleScene';
 import { ChooseScene } from './scenes/ChooseScene';
 import { CityScene } from './scenes/CityScene';
 import { CutsceneScene, FILM_OVER } from './scenes/CutsceneScene';
 import { GateScene } from './scenes/GateScene';
+import { FieldScene } from './scenes/FieldScene';
 import { FootScene } from './scenes/FootScene';
 import { GroveScene } from './scenes/GroveScene';
 import { HomeScene } from './scenes/HomeScene';
@@ -17,7 +19,7 @@ import { TownScene } from './scenes/TownScene';
 import { VillageScene } from './scenes/VillageScene';
 
 /** os lugares em que se joga; só neles há pausa */
-const PLACES = ['home', 'village', 'grove', 'foot', 'smiths', 'peak', 'city'];
+const PLACES = ['home', 'village', 'grove', 'foot', 'smiths', 'peak', 'city', 'castle', 'field'];
 const SCENES = ['gate', 'title', 'cutscene', 'choose', ...PLACES];
 
 /** Cria o jogo do Phaser e conduz a passagem entre as cenas. É só com ele que a interface fala. */
@@ -51,6 +53,8 @@ export class Director {
         TownScene,
         PeakScene,
         CityScene,
+        CastleScene,
+        FieldScene,
       ],
     });
     this.phaser.events.on(FILM_OVER, () => this.openChoose());

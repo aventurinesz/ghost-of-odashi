@@ -22,7 +22,12 @@ export const GOALS: Partial<Record<Quest, string>> = {
   called: 'Siga a luz azul',
   travel: 'Abra um portal até a cidade do grande shogunato',
   city: 'Fale com o comandante da guarda, no quartel',
+  summoned: 'Vá à audiência com o shogun, no grande castelo',
+  seek: 'Imagine Matsumai e abra um portal',
+  field: 'Encontre Matsumai entre as sakuras',
 };
+/** todas as caçadas entregues, com o carteiro ainda por chegar */
+export const RECALL = 'Volte à cidade do grande shogunato';
 /** no treino, quando a experiência já basta para uma melhoria */
 export const SPEND = 'Melhore um atributo';
 /** depois do terceiro javali da primeira caçada */

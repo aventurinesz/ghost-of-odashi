@@ -8,6 +8,7 @@ import {
   MAN,
   SKIN,
   WOMAN,
+  YOUTH,
   bead,
   cord,
   crosses,
@@ -641,6 +642,248 @@ function* guard(x: Ctx, m: Mood): Generator<void> {
   bead(x, 88.6, 52, 1.7, ['#5c94c0', '#a8d4f0', '#e4f6ff', '#ffffff']);
 }
 
+/* ---------- o castelo ---------- */
+function* courier(x: Ctx, m: Mood): Generator<void> {
+  const T: Tones = ['#160c08', '#3a2416', '#6a4428', '#b07c4c'];
+  /* rabo curto, para correr sem atrapalhar */
+  lock(x, [78, 20, 92, 8, 104, 18, 100, 40], [75, 26, 82, 24, 90, 30, 94, 44], 34, T, 361, 0.4);
+  yield;
+  lock(x, [43, 40, 38, 52, 40, 62, 42, 74], [52, 38, 49, 52, 48, 62, 47, 72], 20, T, 362, 0.35);
+  yield;
+  lock(x, [83, 40, 88, 52, 88, 62, 86, 72], [90, 42, 94, 54, 92, 64, 88, 76], 20, T, 363, 0.35);
+  yield;
+  neck(x, SKIN);
+  yield;
+  robe(x, {
+    cloth: ['#0c2628', '#1d4a4e', '#2f7672', '#7cc0ae'],
+    bands: [
+      ['#f4ead0', '#a4957a'],
+      ['#d8a63c', '#7c5418'],
+    ],
+    print: waves('#a8dccc', 0.45),
+  });
+  yield;
+  /* a alça da caixa de cartas, com o selo do Shogunato */
+  line(x, 'M24 98 C46 104 78 116 98 130', 7.4, '#160c08');
+  line(x, 'M24 98 C46 104 78 116 98 130', 5.8, '#7a4a26');
+  line(x, 'M24 96.6 C46 102.6 78 114.6 98 128.6', 1, '#d09a5c', 0.9);
+  for (let i = 0; i < 15; i++) line(x, `M${28 + i * 4.8} ${101 + i * 1.9}l1.6 1`, 0.7, '#f0d49c', 0.8);
+  bead(x, 60, 110.6, 5.4, ['#5a1010', '#94201c', '#d04a34', '#ffc09c']);
+  bead(x, 60, 110.6, 2.2, GOLD);
+  yield;
+  face(
+    x,
+    {
+      shape: YOUTH,
+      skin: SKIN,
+      iris: ['#1a100a', '#5c3c1c', '#b08040'],
+      brow: '#3a2416',
+      browW: 2.3,
+      arch: 2.2,
+      eyeH: 7.4,
+      eyeW: 12.6,
+      lip: '#c4705c',
+      lipDark: '#6b2f2a',
+      mouth: 10.4,
+      smile: 0.9,
+      blush: 0.3,
+      nose: 1,
+    },
+    m,
+  );
+  yield;
+  roots(x, T[0]!);
+  lock(x, [42, 56, 34, 32, 48, 12, 72, 15], [46, 47, 47, 32, 58, 23, 76, 21], 54, T, 364, 0.5);
+  yield;
+  lock(x, [88, 56, 97, 34, 88, 12, 70, 14], [85, 47, 86, 32, 80, 23, 72, 20], 52, T, 365, 0.5, 0.86);
+  yield;
+  lock(x, [50, 40, 50, 28, 60, 17, 72, 14], [80, 40, 82, 28, 78, 18, 75, 16], 44, T, 366, 0.5);
+  yield;
+  headband(x, '#e8c04a', '#fff0b0', '#8a5e1c');
+  yield;
+  lock(x, [60, 20, 50, 30, 46, 42, 45, 58], [70, 22, 60, 34, 54, 44, 48, 55], 20, T, 367, 0.5);
+  yield;
+  lock(x, [68, 20, 78, 30, 83, 42, 85, 56], [78, 22, 86, 32, 89, 42, 88, 58], 18, T, 368, 0.5, 0.86);
+}
+
+function* shogun(x: Ctx, m: Mood): Generator<void> {
+  const T: Tones = ['#0c0b10', '#26242c', '#55525e', '#b4b0ba'],
+    skin: Tones = ['#643224', '#a0664a', '#cc946c', '#e4b48a', '#f6d6ae'];
+  /* coque alto dentro de uma pequena coroa de ouro */
+  lock(x, [57, 18, 50, 4, 56, -10, 70, -9], [75, 18, 83, 6, 81, -5, 73, -8], 44, T, 371, 0.4);
+  yield;
+  fill(x, 'M52 16 L55 3 L60 9 L66 -2 L72 9 L78 3 L81 16 C73 20 60 20 52 16Z', '#1a0e08');
+  fill(
+    x,
+    'M53.6 15 L56 6 L60.4 11 L66 1.4 L71.6 11 L77 6 L79.4 15 C72 18.4 61 18.4 53.6 15Z',
+    fade(x, 53, 0, 80, 0, [0, '#fff0b4'], [0.4, '#e0ac40'], [1, '#7c5018']),
+  );
+  bead(x, 66, 12, 2.7, ['#4a0a10', '#94181c', '#e04a3c', '#ffc8b0']);
+  yield;
+  lock(x, [43, 40, 37, 52, 38, 64, 40, 78], [51, 38, 48, 52, 47, 64, 46, 76], 22, T, 372, 0.35);
+  yield;
+  lock(x, [83, 40, 88, 52, 89, 64, 88, 76], [90, 42, 95, 54, 93, 66, 90, 78], 22, T, 373, 0.35);
+  yield;
+  neck(x, skin, 5);
+  yield;
+  robe(x, {
+    wide: 8,
+    cloth: ['#26060c', '#5c1220', '#8e2430', '#d0605a'],
+    bands: [
+      ['#fbf3dc', '#a8987a'],
+      ['#e8bc48', '#80581a'],
+      ['#2a1016', '#120608'],
+    ],
+    print: crosses('#f0c464', 0.6),
+  });
+  yield;
+  yield* armor(x, ['#1a0c08', '#4c3010', '#a87824', '#f4d47c'], '#b8242c', '#4c0a12');
+  yield;
+  face(
+    x,
+    {
+      shape: MAN,
+      skin,
+      iris: ['#140c08', '#54381c', '#c08c3c'],
+      brow: '#1c1a20',
+      browW: 4.2,
+      arch: 2.4,
+      eyeH: 5.2,
+      eyeW: 12.6,
+      lip: '#a05a48',
+      lipDark: '#4a201a',
+      mouth: 10.6,
+      smile: -0.3,
+      blush: 0.1,
+      age: 0.8,
+      nose: 1.4,
+    },
+    m,
+  );
+  yield;
+  roots(x, T[0]!);
+  lock(x, [43, 56, 34, 34, 46, 14, 65, 14], [47, 47, 47, 32, 56, 23, 66, 19], 56, T, 374, 0.5);
+  yield;
+  lock(x, [87, 56, 96, 34, 86, 14, 67, 14], [84, 47, 85, 32, 77, 23, 67, 19], 54, T, 375, 0.5, 0.86);
+  yield;
+  lock(x, [50, 40, 50, 28, 58, 19, 65, 14], [80, 40, 80, 28, 74, 19, 68, 14], 46, T, 376, 0.5);
+  yield;
+  for (const [a, b, c, d] of [
+    [44, 53, 55, 18],
+    [46, 48, 58, 17],
+    [48, 44, 60, 17],
+    [86, 53, 77, 18],
+    [84, 47, 74, 17],
+  ] as const)
+    stroke(x, [a, b, a - 2, b - 14, c - 6, d + 6, c, d], 1.7, '#dedbe2', 0.8, true);
+  /* bigode comprido e barba em ponta */
+  const drop = m.open ? 2.4 : 0;
+  lock(
+    x,
+    [60, 85 + drop, 58, 94, 61, 104, 66, 113],
+    [74, 85 + drop, 76, 94, 72, 104, 67.6, 113],
+    50,
+    T,
+    377,
+    0.3,
+  );
+  yield;
+  lock(x, [66.6, 76.4, 57, 76, 52, 82, 50, 95], [66.6, 79.8, 60, 80, 56, 86, 52, 96], 30, T, 378, 0.4);
+  yield;
+  lock(x, [67.4, 76.4, 77, 76, 82, 82, 84, 94], [67.4, 79.8, 74, 80, 78, 86, 82, 95], 30, T, 379, 0.4, 0.86);
+}
+
+function* herald(x: Ctx, m: Mood): Generator<void> {
+  const T: Tones = ['#0e0a0e', '#282228', '#4c424a', '#8a7a84'];
+  lock(x, [42, 38, 34, 50, 38, 64, 36, 78], [52, 38, 48, 52, 47, 62, 44, 76], 22, T, 381, 0.5);
+  yield;
+  lock(x, [83, 38, 92, 50, 90, 64, 94, 76], [90, 42, 99, 54, 95, 66, 97, 80], 22, T, 382, 0.5);
+  yield;
+  neck(x, SKIN, 1);
+  yield;
+  robe(x, {
+    wide: 1,
+    cloth: ['#1c120c', '#3a2a1c', '#5e4630', '#a08460'],
+    bands: [
+      ['#d8c8a4', '#847452'],
+      ['#6a2018', '#300c0a'],
+    ],
+    print: stripes('#a88c68', 0.4),
+  });
+  yield;
+  /* cachecol vermelho, rasgado na corrida */
+  lock(
+    x,
+    [44, 86, 48, 98, 58, 106, 70, 106],
+    [38, 95, 46, 109, 58, 117, 72, 114],
+    30,
+    ['#3c0c0c', '#7a1c18', '#b83c2c', '#ec8464'],
+    383,
+    0.5,
+  );
+  yield;
+  lock(
+    x,
+    [88, 86, 84, 98, 76, 104, 64, 106],
+    [95, 94, 90, 108, 78, 114, 64, 114],
+    30,
+    ['#3c0c0c', '#701814', '#a83428', '#e07858'],
+    384,
+    0.5,
+  );
+  yield;
+  face(
+    x,
+    {
+      shape: YOUTH,
+      skin: SKIN,
+      iris: ['#140e10', '#463238', '#94747c'],
+      brow: '#1e181c',
+      browW: 2.6,
+      arch: 3.6,
+      eyeH: 8.6,
+      eyeW: 12.8,
+      lip: '#b86a56',
+      lipDark: '#5c2a20',
+      mouth: 10.8,
+      smile: -0.7,
+      blush: 0.4,
+      nose: 1,
+    },
+    m,
+  );
+  yield;
+  stubble(x, '#4a3228', 50);
+  /* fuligem e um corte na bochecha */
+  for (const [X, Y, r] of [
+    [49, 73, 5],
+    [84, 62, 4],
+    [58, 40, 4.4],
+  ] as const)
+    soft(x, X, Y, r, r * 0.6, '#2a1c18', 0.55);
+  stroke(x, [78, 68, 80, 70, 82, 71, 84.6, 74], 1.5, '#a82c24', 0.9, true);
+  roots(x, T[0]!);
+  lock(x, [42, 56, 32, 32, 46, 11, 66, 13], [46, 47, 46, 32, 56, 23, 67, 19], 56, T, 385, 0.6);
+  yield;
+  lock(x, [88, 56, 99, 34, 87, 11, 67, 13], [85, 47, 86, 32, 78, 23, 68, 19], 54, T, 386, 0.6, 0.86);
+  yield;
+  headband(x, '#c8402c', '#f49070', '#5a1410');
+  yield;
+  /* cabelo despenteado, colado de suor */
+  lock(x, [58, 18, 46, 28, 42, 44, 45, 64], [68, 20, 56, 34, 52, 46, 47, 60], 20, T, 387, 0.6);
+  yield;
+  lock(x, [66, 18, 64, 30, 60, 42, 62, 55], [76, 20, 74, 34, 69, 44, 63, 53], 18, T, 388, 0.6);
+  yield;
+  lock(x, [74, 19, 84, 30, 87, 44, 84, 62], [84, 23, 93, 36, 93, 50, 86, 64], 20, T, 389, 0.6, 0.86);
+  yield;
+  for (const [X, Y, r] of [
+    [47.4, 58, 1.7],
+    [86, 50, 1.9],
+    [83, 77, 1.5],
+  ] as const)
+    bead(x, X, Y, r, ['#5c94c0', '#a8d4f0', '#e4f6ff', '#ffffff']);
+}
+
 export const CITY_SITTERS: Record<CityId, Sitter> = {
   captain: { back: ['#1c1226', '#8c5a5c'], paint: captain },
   monk: { back: ['#2a1a12', '#d09a4c'], paint: monk },
@@ -648,4 +891,7 @@ export const CITY_SITTERS: Record<CityId, Sitter> = {
   bard: { back: ['#1c1a3c', '#c884b0'], paint: bard },
   gardener: { back: ['#14261a', '#8cb868'], paint: gardener },
   guard: { back: ['#121a2a', '#6c8cb4'], paint: guard },
+  courier: { back: ['#102c30', '#d0b060'], paint: courier },
+  shogun: { back: ['#1e080c', '#c08a34'], paint: shogun },
+  herald: { back: ['#241014', '#a8583c'], paint: herald },
 };

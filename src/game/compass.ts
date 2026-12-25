@@ -1,13 +1,15 @@
 import { HUNTS } from '../art/cityScript';
 import { ROUNDS } from '../art/goals';
 import type { AreaId } from '../art/places';
-import { HAUNTS, SOUL_LAMPS, THORNS } from '../pixel/city';
+import { HALL_SEAT } from '../pixel/castle';
+import { CASTLE, HAUNTS, SOUL_LAMPS, THORNS } from '../pixel/city';
 import { DEN_BED, DEN_EXIT } from '../pixel/den';
 import { DOOR, END as FOOT_END } from '../pixel/foothill';
 import { CAT_SPOT, DEN_DOOR, FALL_SPOT, GATE, TOWN_ARCH, TOWN_FOLK, TOWN_POSTS } from '../pixel/forgetown';
 import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
+import { SHRINE } from '../pixel/sakuraField';
 import { HOME_DOOR, POSTS } from '../pixel/village';
 import { game, type GameState } from '../state/game';
 import type { Dot } from '../state/radar';
@@ -100,6 +102,10 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
       return CAPTAIN;
     case 'yurai':
       return HUNTS.some((id) => !tasks.over(id)) && !HUNTS.some(tasks.open) ? CAPTAIN : undefined;
+    case 'summoned':
+      return here === 'castle' ? ['castle', [HALL_SEAT]] : ['city', [at(CASTLE.x, 350)]];
+    case 'field':
+      return ['field', [SHRINE]];
   }
   return undefined;
 }

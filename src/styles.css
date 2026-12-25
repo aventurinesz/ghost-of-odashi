@@ -479,6 +479,37 @@ legend {
 .unsaid {
   visibility: hidden;
 }
+/* no campo de sakuras, a voz chega dobrada: as letras tremem e deixam um rastro */
+.warped .said,
+.warped .portrait {
+  animation: warp 2.8s ease-in-out infinite;
+}
+.warped .said {
+  text-shadow:
+    3px 0 rgb(255 70 110 / 0.5),
+    -3px 1px rgb(90 170 255 / 0.5);
+}
+@keyframes warp {
+  0%,
+  100% {
+    transform: skewX(0);
+    filter: blur(0);
+  }
+  30% {
+    transform: translateX(3px) skewX(-1.6deg);
+    filter: blur(0.7px);
+  }
+  70% {
+    transform: translateX(-3px) skewX(1.4deg);
+    filter: blur(0.3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .warped .said,
+  .warped .portrait {
+    animation: none;
+  }
+}
 kbd {
   font: inherit;
   color: #d9a84e;

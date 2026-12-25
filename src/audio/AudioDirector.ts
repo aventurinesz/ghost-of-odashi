@@ -512,8 +512,8 @@ class AudioDirector {
     track.base = ctx.currentTime;
     for (const [a, m, v] of notes) track.koto(a, m, v);
   }
-  /** voz de quem fala: um sopro grave, e cada nome tem a sua altura */
-  voice(who: string): void {
+  /** voz de quem fala: um sopro grave, e cada nome tem a sua altura; warped: arrastada, dobrada e com eco */
+  voice(who: string, warped = false): void {
     this.act((F) => {
       if (who === OVERLORD_NAME) {
         F.throat(0, 0.13, 0.26, 40 + Math.random() * 5, 380, 1.3);
@@ -521,6 +521,16 @@ class AudioDirector {
       }
       const tone = [...who].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 12,
         f = 104 * 2 ** ((tone + Math.random() * 2) / 12);
+      if (warped) {
+        for (const [at, k, v] of [
+          [0, 0.74, 0.22],
+          [0.02, 0.79, 0.16],
+          [0.19, 0.71, 0.08],
+          [0.37, 0.68, 0.04],
+        ] as const)
+          F.throat(at, 0.17, v, f * k, (520 + tone * 22) * 0.78, 0.7);
+        return;
+      }
       F.throat(0, 0.08, 0.3, f, 520 + tone * 22, 0.25);
     });
   }
