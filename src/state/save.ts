@@ -16,6 +16,7 @@ const PLACES = [
   'castle',
   'field',
   'springs',
+  'nokori',
 ] as const;
 /** O JOGO SALVO: fica guardado no navegador e é atualizado sozinho enquanto se joga. */
 export interface Save {

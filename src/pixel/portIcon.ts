@@ -5,8 +5,9 @@ import { INK, R, form, sakuraTree, tone, turned, type Tones } from './draw';
 /** AS PAISAGENS da tela de viagem: 96 por 60 pontos cada uma. */
 export const VIEW = { w: 96, h: 60 };
 /** o que um portal pode mostrar: os lugares da tela de viagem, o campo de Matsumai e as termas */
-export type Vista = Port | 'field' | 'springs';
+export type Vista = Port | 'field' | 'springs' | 'nokori';
 const SKY: Record<Vista, Tones> = {
+  nokori: ['#17163c', '#46306e', '#9c5688', '#c87c8c'],
   field: ['#4a2a5c', '#8a4a7c', '#d0809c', '#f8c8c8'],
   springs: ['#33305c', '#6e4a74', '#c0706c', '#f4b87c'],
   foot: ['#5a6f96', '#7f97b8', '#b3c3d4', '#ecdcd0'],
@@ -54,6 +55,29 @@ export function paintPort(x: Ctx, id: Vista): void {
       x.drawImage(sakuraTree(n % 4), X - 60 * k, 40 + near * 20 - 128 * k, 120 * k, 136 * k);
     }
     for (let i = 0; i < 40; i++) R(x, i % 3 ? '#f8c4d0' : '#fff0f4', hash(i, 5) * w, hash(i, 6) * h, 1, 1);
+  } else if (id === 'nokori') {
+    /* faixas de tinta no céu, a lua partida e ruínas numa ilha solta */
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++)
+        if (abs(sin(j * 0.34 + sin(i * 0.09) * 2.6 + sin(i * 0.03) * 3)) < 0.14) R(x, '#e8a8a8', i, j, 1, 1);
+    for (let j = -8; j <= 8; j++) {
+      const half = Math.sqrt(64 - j * j) || 1;
+      R(x, '#f4dcd4', 68 - half, 14 + j, half, 1);
+      R(x, '#e0b8c4', 71, 11 + j, half, 1);
+    }
+    form(x, 10, 40, 72, 18, ['#0e0a1e', '#2a2144', '#54466e', '#8f80a0'], (u, v) =>
+      abs(u) > 1 - v * v * 0.9 ? -1 : cl(v < 0.2 ? 0.95 : 0.6 - v * 0.5, 0, 0.99),
+    );
+    for (const [X, tall] of [
+      [28, 16],
+      [38, 22],
+      [50, 12],
+    ] as const)
+      form(x, X, 42 - tall, 4, tall, ROCK, (u) => 0.8 - u * 0.3);
+    for (let i = 0; i < 26; i++)
+      R(x, '#140e1e', 64 + sin(i * 0.26) * 6 * (i / 26), 42 - i, i < 14 ? 3 : 2, 1);
+    for (let i = 0; i < 14; i++)
+      R(x, i % 2 ? '#3c8c88' : '#a83c80', 60 + hash(i, 7) * 16, 14 + hash(i, 8) * 9, 2, 2);
   } else if (id === 'springs') {
     /* bordos vermelhos em volta da água quente, e a hospedaria com as janelas acesas */
     ridge(x, (i) => 16 + abs(i - 30) * 0.4 + sin(i * 0.5) * 2, ROCK, 0);

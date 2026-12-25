@@ -1,15 +1,20 @@
 import { CITY_FOLK } from '../../art/cityScript';
 import { ART_TEXT, LIGHT_TEXT } from '../../art/lightScript';
-import { AID_TEXT } from '../../art/mateScript';
+import { AID_TEXT, MATE_NAME } from '../../art/mateScript';
+import { DREAD_TALK } from '../../art/nokoriScript';
 import { SPRINGS_NAME, SPRINGS_TALK } from '../../art/springsScript';
 import { hash, type Ctx } from '../../art/util';
 import { audio } from '../../audio/AudioDirector';
+import { shroud } from '../../pixel/abyss';
+import { spear } from '../../pixel/cityBits';
 import { R } from '../../pixel/draw';
 import type { Prop } from '../../pixel/house';
 import { CUT, MOON } from '../../pixel/moves';
+import { NOKORI_START } from '../../pixel/nokori';
 import { person, type Facing, type Who } from '../../pixel/people';
 import {
   ARENA,
+  PORCH,
   SEATS,
   SPRINGS_BACK,
   SPRINGS_DEN,
@@ -24,20 +29,22 @@ import {
   springsMap,
 } from '../../pixel/springs';
 import { bather, leaves } from '../../pixel/springsArt';
-import { curtain } from '../../pixel/windblade';
-import { allied, game, mastered, since } from '../../state/game';
+import { curtain, leafBurst } from '../../pixel/windblade';
+import { NOKORI_CAMP, allied, game, mastered, since, type Origin } from '../../state/game';
 import { ARTS, attune, light } from '../../state/light';
 import { AIDS } from '../../state/mate';
 import { saveAt } from '../../state/save';
 import { TOP, worth } from '../../state/stats';
 import { hurt, refill, vitals } from '../../state/vitals';
+import { Abyss } from '../abyss';
 import type { Spot } from '../blows';
 import { Horde } from '../horde';
+import type { Light } from '../../pixel/night';
 import { HALF, Master } from '../master';
 import { readyMate } from '../mate';
 import { Meditation } from '../meditation';
 import { readyArts } from '../radiance';
-import { wait, type Script } from '../stage';
+import { stroll, wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
 import { warmFirst } from '../warm';
@@ -60,6 +67,31 @@ const DESCENT: [number, number][] = [
 const WATCH: [number, number][] = [[388, 1664]];
 /** na cidade, logo depois do portão sul */
 const CITY_GATE = { x: 880, y: 1688 };
+/** A NOITE SEM LUA: até onde se luta, na frente da casa, e de onde a criatura se levanta */
+const YARD = { x: 316, y: 1338, a: 152, b: 62 };
+const LAIR = { x: 372, y: 1262 };
+const yard = (x: number, y: number): boolean =>
+  ((x - YARD.x) / YARD.a) ** 2 + ((y - YARD.y) / YARD.b) ** 2 < 1;
+/** os Yurais atraídos pela luz: tipo e lugar, em volta do meio */
+const WAVES = [
+  [
+    ['imp', -110, 6],
+    ['imp', 112, -14],
+    ['imp', 84, 34],
+    ['oni', -40, -42],
+  ],
+  [
+    ['oni', 116, 4],
+    ['imp', -104, -14],
+    ['imp', 52, -44],
+    ['oni', -118, 14],
+    ['imp', 70, 38],
+  ],
+] as const;
+/** quanto a luta contra a criatura dura, no máximo, em segundos */
+const ENDURE = 38;
+/** a linha dos lanceiros */
+const LINE = [196, 240, 284, 344, 388, 430].map((x, i) => ({ x, y: 1304 + (i % 2) * 5 }));
 /** já esteve aqui: nome guardado no jogo salvo */
 const SEEN = 'springs-seen';
 
@@ -128,6 +160,17 @@ export class SpringsScene extends HighScene {
   /** já aguentou a técnica final no último combate */
   private stood = false;
   private calm = new Meditation();
+  /** Arashi está à vista, fora do vento? */
+  private present = false;
+  /** o ataque na frente da casa: os Yurais, e depois a criatura */
+  private siege: 'swarm' | 'titan' | undefined;
+  private wave = 0;
+  private abyss: Abyss | undefined;
+  /** quanto a noite está mais escura do que devia, de 0 a 1 */
+  private dread = 0;
+  private guards: Guest[] = [];
+  private bursts: (Spot & { t: number })[] = [];
+  private arrows: { from: Spot; to: Spot; t: number }[] = [];
   /** quanto a técnica final escurece o mundo, e o clarão dela */
   private shade = 0;
   private flare = 0;
@@ -136,36 +179,65 @@ export class SpringsScene extends HighScene {
     super('springs');
   }
 
-  init({ at }: { at?: Spot } = {}): void {
+  init({ at, warp }: { at?: Spot; warp?: Origin } = {}): void {
     this.folk = crowd();
     /* jogo salvo que já tinha a luz no nível máximo */
     if (game.get().quest === 'focus' && light.get().level >= TOP) game.set({ quest: 'trial' });
     const { quest } = game.get(),
       down = since(quest, 'duel'),
-      [X, Y] = since(quest, 'calm') ? WATCH[0]! : DESCENT.at(-1)!;
+      [X, Y] = allied(quest) ? [PORCH.x, PORCH.y] : since(quest, 'calm') ? WATCH[0]! : DESCENT.at(-1)!;
     this.hunter = down
       ? guest('veteran', X, Y, 'down')
       : guest('veteran', SPRINGS_DEN.x, SPRINGS_DEN.y, 'left', { low: true });
     this.route = [];
     this.fight = this.pack = this.stood = false;
-    this.shade = this.flare = 0;
+    this.shade = this.flare = this.dread = this.wave = 0;
+    this.present = quest === 'bond';
+    this.siege = this.abyss = undefined;
+    this.bursts = [];
+    this.arrows = [];
+    this.guards = since(quest, 'nokori')
+      ? [guest('guard', 250, 1322, 'down'), guest('guard', 384, 1322, 'down')]
+      : [];
     this.calm = new Meditation();
     game.set({ breathing: false });
     const spot = at ?? SPRINGS_START;
     this.enter(spot.x, spot.y, 'down');
     const { player } = this,
       inside = (x: number, y: number) =>
-        clearing(x, y) < -8 && footing(SPRINGS_LAND, x, y).kind === 'land' && !bumps(SPRINGS_SOLID, x, y);
+        (this.siege ? yard(x, y) : clearing(x, y) < -8) &&
+        footing(SPRINGS_LAND, x, y).kind === 'land' &&
+        !bumps(SPRINGS_SOLID, x, y);
     this.horde = new Horde(inside);
     this.master = new Master(this.hunter.body, this.horde, inside, (p, s) => player.jolt(p, s));
     player.hard = (x, y) => bumps(SPRINGS_SOLID, x, y);
-    player.swat = (s) => (this.pack ? this.horde.struck(s) : this.fight ? this.master.struck(s) : []);
+    player.swat = (s) =>
+      this.abyss
+        ? [...this.abyss.struck(s), ...this.horde.struck(s)]
+        : this.pack
+          ? this.horde.struck(s)
+          : this.fight
+            ? this.master.struck(s)
+            : [];
     player.targets = player.foes = () =>
-      this.pack ? this.horde.standing : this.fight ? this.master.standing : [];
-    player.marks = () => (this.pack ? this.horde.marks : this.fight ? this.master.marks : []);
-    warmFirst('city');
-    this.tune('springs');
-    this.act(this.arrive());
+      this.abyss
+        ? [...this.abyss.standing, ...this.horde.standing]
+        : this.pack
+          ? this.horde.standing
+          : this.fight
+            ? this.master.standing
+            : [];
+    player.marks = () =>
+      this.abyss
+        ? [...this.abyss.marks, ...this.horde.marks]
+        : this.pack
+          ? this.horde.marks
+          : this.fight
+            ? this.master.marks
+            : [];
+    warmFirst(since(quest, 'bond') ? 'nokori' : 'city');
+    this.tune('springs', warp);
+    this.act(quest === 'dread' ? this.resumed() : warp ? this.emerge(warp) : this.arrive());
   }
 
   private *arrive(): Script {
@@ -431,7 +503,7 @@ export class SpringsScene extends HighScene {
     yield* this.voices.say(T.nome.slice(0, 1));
     game.set({ quest: 'bond' });
     audio.success();
-    this.tell('Hayate entrou no grupo!', 3.4);
+    this.tell(`${MATE_NAME} entrou no grupo!`, 3.4);
     refill();
     this.store();
     yield* wait(1.6);
@@ -477,10 +549,11 @@ export class SpringsScene extends HighScene {
     audio.mood('springs');
     yield* wait(0.9);
     yield* this.voices.say(SPRINGS_TALK.dupla);
+    this.showUp(PORCH.x, PORCH.y, 'down', true);
     refill();
     this.store();
   }
-  /** no aperto da primeira luta em grupo, Hayate não deixa ninguém cair */
+  /** no aperto da primeira luta em grupo, Arashi não deixa ninguém cair */
   private bite(n: number, from: Spot): void {
     const { player } = this,
       h = player.body;
@@ -491,7 +564,230 @@ export class SpringsScene extends HighScene {
     if (n < life) return void hurt(n);
     refill();
     readyMate();
-    this.tell('Hayate: Eu seguro! Respire e volte!', 2.6);
+    this.tell(`${MATE_NAME}: Eu seguro! Respire e volte!`, 2.6);
+  }
+  /* ---------- a noite sem lua ---------- */
+  /** Arashi sai do vento neste ponto; quiet: ninguém está vendo */
+  private showUp(x: number, y: number, facing: Facing, quiet = false): void {
+    Object.assign(this.hunter.body, { x, y, vx: 0, vy: 0, turn: 0, facing, moving: false });
+    this.hunter.rest = facing;
+    this.present = true;
+    if (quiet) return;
+    this.bursts.push({ x, y, t: 0 });
+    audio.leaves();
+  }
+  private slipAway(): void {
+    const { x, y } = this.hunter.body;
+    this.present = false;
+    this.bursts.push({ x, y, t: 0 });
+    audio.leaves();
+  }
+  /** ele avisa do perigo, e quem joga tenta abrir a passagem */
+  private *warning(): Script {
+    const { hunter, player } = this,
+      T = DREAD_TALK,
+      { x, y } = hunter.body;
+    yield* this.lead(x + 4, y + 34, 70);
+    this.face(x, y);
+    hunter.body.facing = 'down';
+    this.aim = { x: x + 6, y: y - 6 };
+    yield* wait(0.4);
+    yield* this.voices.say(T.aviso);
+    this.aim = { x: NOKORI_CAMP.x - 10, y: NOKORI_CAMP.y - 44 };
+    const steps = this.lead(NOKORI_CAMP.x, NOKORI_CAMP.y, 78),
+      walk = stroll(hunter.body, NOKORI_CAMP.x - 46, NOKORI_CAMP.y - 6, 78);
+    for (let dt = 0, a = false, b = false; !a || !b; dt = yield) {
+      if (!a) a = steps.next(dt).done === true;
+      if (!b) b = walk.next(dt).done === true;
+    }
+    hunter.body.facing = 'up';
+    yield* wait(0.4);
+    audio.mood('portal');
+    let near = 0;
+    yield* this.warp.strain(player, 'nokori', 5, (u) => {
+      this.dread = 0.75 * Math.max(0, (u - 0.35) / 0.65);
+      if (u > 0.45 + near * 0.2) {
+        near++;
+        audio.boom(0.3);
+      }
+    });
+    audio.mood('dread');
+    hunter.body.facing = 'right';
+    yield* this.voices.say(T.escurece);
+    this.horde.awed = true;
+    this.siege = 'swarm';
+    this.summon();
+    yield* wait(0.9, (u) => (this.dread = 0.75 + 0.25 * u));
+    yield* this.voices.say(T.atraidos);
+    yield* this.warp.snuff(player);
+    game.set({ quest: 'dread' });
+    saveAt('springs', NOKORI_CAMP);
+    this.slipAway();
+    yield* wait(0.4);
+    this.swarm();
+  }
+  /** o jogo foi fechado no meio do ataque: recomeça dos Yurais */
+  private *resumed(): Script {
+    this.dread = 1;
+    this.siege = 'swarm';
+    this.horde.awed = true;
+    this.move(NOKORI_CAMP.x, NOKORI_CAMP.y);
+    audio.mood('dread');
+    yield* this.veil(0, 1.2);
+    this.summon();
+    yield* this.voices.say(DREAD_TALK.retoma);
+    this.swarm();
+  }
+  private summon(): void {
+    for (const [kind, x, y] of WAVES[this.wave]!) {
+      this.horde.burst(YARD.x + x, YARD.y + y, 12, 90);
+      this.horde.spawn(kind, YARD.x + x, YARD.y + y);
+    }
+    this.wave++;
+    this.player.jolt(4, 0.5);
+  }
+  private swarm(): void {
+    this.horde.awed = false;
+    this.pack = true;
+    refill();
+    readyArts();
+    readyMate();
+    this.tell(AIDS.map((a) => `${AID_TEXT[a].key}: ${AID_TEXT[a].name}`).join('   '), 5);
+  }
+  /** o chão se levanta, e se enche de olhos */
+  private *rises(): Script {
+    const { player } = this,
+      h = player.body,
+      T = DREAD_TALK;
+    this.pack = false;
+    player.arts.settle();
+    player.pain = 0;
+    yield* wait(0.8);
+    this.showUp(h.x + (h.x > YARD.x ? -34 : 34), h.y + 2, 'up');
+    yield* wait(0.5);
+    yield* this.voices.say(T.silencio);
+    const beast = (this.abyss = new Abyss(
+      LAIR.x,
+      LAIR.y,
+      this.horde,
+      (x, y) => yard(x, y),
+      (p, s) => player.jolt(p, s),
+    ));
+    this.siege = 'titan';
+    h.facing = 'up';
+    h.turn = 0;
+    this.aim = { x: LAIR.x - 40, y: LAIR.y - 52 };
+    let beat = 0;
+    yield* wait(3.6, (u) => {
+      beast.up = u * u * (3 - 2 * u);
+      if (u < beat * 0.16) return;
+      beat++;
+      audio.boom(0.6);
+      player.jolt(3 + 4 * u, 0.7);
+    });
+    yield* wait(0.7);
+    audio.growl(true);
+    yield* wait(1.9, (u) => (beast.shown = u));
+    audio.roar(1);
+    player.jolt(8, 1);
+    yield* wait(0.8);
+    yield* this.voices.say(T.olhos);
+    this.slipAway();
+    refill();
+    readyArts();
+    readyMate();
+    beast.awake = true;
+    this.tell('Esquive quando a sombra crescer no chão!', 5);
+  }
+  /** no limite: o último golpe, e a guarda do shogunato */
+  private *rescued(): Script {
+    const { player } = this,
+      beast = this.abyss!,
+      h = player.body,
+      T = DREAD_TALK,
+      x0 = h.x,
+      y0 = h.y,
+      X = Math.max(290, Math.min(372, h.x));
+    beast.settle();
+    player.arts.settle();
+    this.aim = { x: X, y: 1312 };
+    beast.slam(h.x, h.y, 1.3);
+    yield* wait(0.95);
+    player.hit(0, 1);
+    hurt(vitals.get().life - 1);
+    this.flare = 0.25;
+    yield* wait(0.45, (u) => {
+      const k = 1 - (1 - u) ** 3;
+      h.x = x0 + (X - x0) * k;
+      h.y = y0 + (1372 - y0) * k;
+      this.flare = 0.25 * (1 - u);
+    });
+    h.vx = h.vy = 0;
+    player.pain = 0;
+    player.low = true;
+    h.facing = 'up';
+    h.turn = 0;
+    audio.heart(1);
+    yield* wait(1.3);
+    this.showUp(X - 30, 1352, 'up');
+    yield* wait(0.5);
+    yield* this.voices.say(T.caido);
+    /* o olho se acende para terminar, e as flechas chegam antes */
+    audio.roar(1);
+    yield* wait(1.1, (u) => (beast.heat = u));
+    for (let i = 0; i < 7; i++)
+      this.arrows.push({
+        from: { x: LAIR.x + 190 + i * 16, y: 1390 - i * 9 },
+        to: { x: LAIR.x - 60 + i * 20, y: LAIR.y - 92 + (i % 3) * 18 },
+        t: -i * 0.05,
+      });
+    audio.swipe();
+    yield* wait(0.5);
+    beast.flinch();
+    beast.heat = 0;
+    audio.roar(0.8);
+    player.jolt(6, 0.6);
+    /* os lanceiros entram correndo e fecham a linha */
+    this.guards = LINE.map(({ y }, i) => guest('guard', 560 + (5 - i) * 26, y + 24, 'up'));
+    const captain = guest('captain', 610, 1372, 'left'),
+      runs = [
+        ...this.guards.map((g, i) => stroll(g.body, LINE[i]!.x, LINE[i]!.y, 190)),
+        stroll(captain.body, X + 40, 1356, 170),
+      ];
+    this.guards.push(captain);
+    for (let dt = 0, left = runs; left.length; dt = yield) left = left.filter((r) => !r.next(dt).done);
+    for (const g of this.guards) g.body.facing = 'up';
+    audio.unsheathe();
+    yield* wait(0.3);
+    yield* this.voices.say(T.guarda.slice(0, 1));
+    beast.slam(LINE[0]!.x - 24, 1292);
+    yield* wait(1.05);
+    audio.parry();
+    captain.rest = captain.body.facing = 'left';
+    this.face(captain.body.x, captain.body.y);
+    yield* this.voices.say(T.guarda.slice(1));
+    player.low = false;
+    refill();
+    yield* this.voices.say(T.ordem);
+    game.set({ quest: 'nokori' });
+    saveAt('springs', NOKORI_CAMP);
+    audio.success();
+    beast.slam(LINE[5]!.x + 20, 1296);
+    yield* this.enterNokori();
+  }
+  /** a passagem se abre de verdade */
+  private *enterNokori(): Script {
+    yield* this.lead(NOKORI_CAMP.x, NOKORI_CAMP.y, 80);
+    this.aim = { x: NOKORI_CAMP.x, y: NOKORI_CAMP.y - 40 };
+    yield* this.warp.depart(this.player, 'nokori', (a, b, v) => this.lead(a, b, v));
+    saveAt('nokori', NOKORI_START);
+    this.scene.start('nokori', { warp: 'springs' });
+    for (;;) yield;
+  }
+  private *watch(): Script {
+    const g = this.guards[0]!;
+    this.face(g.body.x, g.body.y);
+    yield* this.voices.say(DREAD_TALK.vigia);
   }
   private *after(): Script {
     const { master, player } = this,
@@ -530,6 +826,7 @@ export class SpringsScene extends HighScene {
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
     hurt(Math.min(n, life - 1));
     if (n < life) return;
+    if (this.abyss) return this.act(this.rescued());
     if (this.master.phase === 1) this.act(this.retry());
     if (this.master.phase === 3) this.act(this.again());
   }
@@ -537,11 +834,23 @@ export class SpringsScene extends HighScene {
     const { player, master, fight } = this,
       h = player.body;
     this.calm.update(dt);
-    if (this.pack && !this.staged && !this.horde.hunters.length) return this.act(this.paired());
+    if (this.pack && !this.staged && !this.horde.hunters.length) {
+      if (!this.siege) return this.act(this.paired());
+      if (this.wave < WAVES.length) this.summon();
+      else return this.act(this.rises());
+    }
     master.led = !fight && (this.route.length > 0 || this.staged);
     const safe = player.rolling || player.tier > 0 || player.pain > 0 || this.staged;
     this.horde.update(dt, h, safe || !this.pack, (n, from) => this.bite(n, from));
     master.update(dt, h, safe, !fight || this.pack || this.staged, (n, from) => this.wound(n, from));
+    if (this.abyss) {
+      this.abyss.update(dt, h, safe, (n, from) => this.wound(n, from));
+      if (!this.staged) {
+        /* a câmera sobe para mostrar a criatura */
+        this.aim = { x: h.x * 0.65 + LAIR.x * 0.35, y: Math.max(LAIR.y + 4, h.y - 80) };
+        if (this.abyss.spent > ENDURE) this.act(this.rescued());
+      }
+    }
     if (!fight || this.pack || this.staged) return;
     if (master.spent) return this.act(master.phase === 3 ? this.joins() : this.second());
     if (master.phase === 3 && !this.stood && master.part <= HALF) return this.act(this.storm());
@@ -549,7 +858,7 @@ export class SpringsScene extends HighScene {
       this.act(this.storm());
   }
   protected override barred(): string | undefined {
-    return this.fight ? 'Não dá para abrir um portal no meio de uma luta!' : undefined;
+    return this.fight || this.siege ? 'Não dá para abrir um portal no meio de uma luta!' : undefined;
   }
 
   /* ---------- a meditação ---------- */
@@ -639,14 +948,19 @@ export class SpringsScene extends HighScene {
     return (
       bumps(SPRINGS_SOLID, x, y) ||
       (this.fight && clearing(x, y) > -8) ||
-      [...this.folk, ...(this.fight || this.joined ? [] : [this.hunter])].some((n) =>
+      (!!this.siege && !yard(x, y)) ||
+      [...this.folk, ...this.guards, ...(this.around ? [this.hunter] : [])].some((n) =>
         blocks(n.body, this.player.body, x, y),
       )
     );
   }
-  /** Hayate já anda com quem joga: não espera mais na clareira */
+  /** Arashi já anda com quem joga: não espera mais na clareira */
   private get joined(): boolean {
     return allied(game.get().quest);
+  }
+  /** o caçador está no mapa, como qualquer outra pessoa? */
+  private get around(): boolean {
+    return !this.fight && (!this.joined || (this.present && !this.player.mate.out));
   }
   protected items(): readonly Item[] {
     return [];
@@ -655,7 +969,25 @@ export class SpringsScene extends HighScene {
     const { x, y } = this.hunter.body,
       { quest } = game.get(),
       out: Offer[] = [];
-    if (this.fight) return out;
+    if (this.fight || this.siege) return out;
+    if (quest === 'bond' && this.around)
+      out.push({ x, y, reach: 46, label: `Conversar: ${MATE_NAME}`, act: () => this.warning() });
+    if (since(quest, 'nokori')) {
+      out.push({
+        ...NOKORI_CAMP,
+        reach: 40,
+        label: 'Entrar na Dimensão Nokori',
+        act: () => this.enterNokori(),
+      });
+      for (const { body } of this.guards)
+        out.push({
+          x: body.x,
+          y: body.y,
+          reach: 34,
+          label: `Conversar: ${CITY_FOLK.guard}`,
+          act: () => this.watch(),
+        });
+    }
     if (since(quest, 'calm'))
       for (const s of SEATS)
         out.push({ x: s.x, y: s.y, reach: 38, label: 'Meditar', act: () => this.meditate(s) });
@@ -688,6 +1020,8 @@ export class SpringsScene extends HighScene {
   protected stir(dt: number): void {
     const h = this.player.body,
       to = this.route[0];
+    this.bursts = this.bursts.filter((b) => (b.t += dt / 0.55) < 1);
+    this.arrows = this.arrows.filter((a) => (a.t += dt / 0.42) < 1);
     if (to) {
       const b = this.hunter.body,
         far = Math.hypot(to[0] - b.x, to[1] - b.y);
@@ -731,13 +1065,24 @@ export class SpringsScene extends HighScene {
           ...look(b),
           t: t + b.x,
           low: !!low,
-          weapon: n === this.hunter && !low ? 'katana' : undefined,
+          weapon: (n === this.hunter && !low) || who === 'captain' ? 'katana' : undefined,
           talking: Math.floor(t * 7) % 2 === 0 && voices.speaker === who,
         });
+        if (who === 'guard') spear(x, b);
         /* ao lado do fogo, a espada descansa no chão */
         if (n === this.hunter && low) this.blade(x, b);
       },
     };
+  }
+  /** uma flecha da guarda, em arco */
+  private arrow(x: Ctx, { from, to, t }: { from: Spot; to: Spot; t: number }): void {
+    if (t < 0) return;
+    for (let i = 0; i < 16; i++) {
+      const u = Math.max(0, t - i * 0.012),
+        X = from.x + (to.x - from.x) * u,
+        Y = from.y + (to.y - from.y) * u - 46 * Math.sin(u * Math.PI);
+      R(x, i < 2 ? '#ffffff' : i < 12 ? '#c89a64' : '#e8dcc8', X, Y, 2, i < 2 ? 2 : 1);
+    }
   }
   /** a espada comprida dele, deitada no chão ao alcance da mão */
   private blade(x: Ctx, b: Walker): void {
@@ -754,13 +1099,19 @@ export class SpringsScene extends HighScene {
     const { t, player } = this,
       { cam } = player,
       { master, fight } = this,
-      dusk = since(game.get().quest, 'duel') ? NIGHT : GLOOM,
+      { dread, abyss } = this,
+      base = since(game.get().quest, 'duel') ? NIGHT : GLOOM,
+      dusk = base + (0.96 - base) * dread,
+      /* as lanternas perdem a força */
+      lamps = 1 - 0.62 * dread,
+      fixed = dread ? SPRINGS_LIGHTS.map(([X, Y, r, a]): Light => [X, Y, r, a * lamps]) : SPRINGS_LIGHTS,
       seen = (X: number, Y: number, r: number) =>
         Math.abs(X - cam.x) < 400 + r && Math.abs(Y - cam.y) < 280 + r,
       more: Prop[] = [];
     if (fight) more.push(...master.props(Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'veteran'));
     more.push(...this.horde.props());
-    for (const n of fight || this.joined ? this.folk : [...this.folk, this.hunter])
+    if (abyss) more.push(...abyss.props());
+    for (const n of [...this.folk, ...this.guards, ...(this.around ? [this.hunter] : [])])
       if (seen(n.body.x, n.body.y, 40)) more.push(this.drawn(n));
     for (const [who, X, Y, facing] of BATHERS)
       if (seen(X, Y, 40)) more.push({ base: Y, draw: (x) => bather(x, who, X, Y, t, facing) });
@@ -768,16 +1119,25 @@ export class SpringsScene extends HighScene {
       {
         map: springsMap(),
         props: SPRINGS_PROPS,
-        lights: fight ? [...SPRINGS_LIGHTS, ...master.lights(), ...this.horde.lights()] : SPRINGS_LIGHTS,
+        lights:
+          fight || this.siege
+            ? [
+                ...fixed,
+                ...(fight ? master.lights() : []),
+                ...this.horde.lights(),
+                ...(abyss?.lights() ?? []),
+              ]
+            : fixed,
         gloom: dusk,
         snow: 0,
         ground: (x) => {
           springsFloor(x, t, seen);
           if (fight) master.ground(x);
           this.horde.ground(x);
+          abyss?.ground(x);
         },
         air: (x) => {
-          springsAir(x, t, dusk, seen);
+          springsAir(x, t, base * lamps, seen);
           leaves(x, t, cam.x, cam.y);
           const cover = (rgb: string, a: number) => {
             if (a <= 0.01) return;
@@ -785,6 +1145,14 @@ export class SpringsScene extends HighScene {
             x.fillRect(cam.x - 700, cam.y - 500, 1400, 1000);
           };
           cover('3,10,14', this.shade);
+          cover('10,2,26', dread * 0.34);
+          if (this.siege) {
+            shroud(x, YARD.x, YARD.y, YARD.a, YARD.b, dread, t);
+            this.horde.over(x);
+            abyss?.over(x, { x: cam.x, y: cam.y }, !this.staged);
+          }
+          for (const a of this.arrows) this.arrow(x, a);
+          for (const b of this.bursts) leafBurst(x, b.x, b.y, b.t);
           if (fight) {
             curtain(x, 360, 1618, t);
             master.over(x, !this.staged && !this.pack);

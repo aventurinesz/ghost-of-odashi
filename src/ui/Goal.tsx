@@ -1,9 +1,9 @@
-import { GOALS, HUNTED, IN_VALLEY, RECALL, ROUNDS, SPEND } from '../art/goals';
+import { GOALS, HUNTED, IN_NOKORI, IN_VALLEY, RECALL, ROUNDS, SPEND } from '../art/goals';
 import { HUNTS } from '../art/cityScript';
 import { TASKS } from '../art/smithScript';
 import { LESSONS } from '../art/trainingScript';
 import { PADDIES } from '../pixel/rice';
-import { game } from '../state/game';
+import { game, relicsLeft } from '../state/game';
 import { light } from '../state/light';
 import { TOP, cheapest, stats } from '../state/stats';
 import { TASK_IDS } from '../state/tasks';
@@ -34,7 +34,11 @@ export function Goal({ shown }: { shown: boolean }) {
             ? RECALL
             : quest === 'south' && met.includes('springs-seen')
               ? IN_VALLEY
-              : GOALS[orders ? 'city' : quest];
+              : quest === 'nokori' && met.includes('nokori-seen')
+                ? relicsLeft().length
+                  ? IN_NOKORI
+                  : undefined
+                : GOALS[orders ? 'city' : quest];
   if (!text && !side.length) return null;
   const count: [number, number] | undefined =
     quest === 'go'

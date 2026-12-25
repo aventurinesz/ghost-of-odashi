@@ -1,5 +1,6 @@
 import { CASTLE_NAME, FIELD_NAME } from './castleScript';
 import { CITY_NAME } from './cityScript';
+import { NOKORI_NAME } from './nokoriScript';
 import { PEAK_NAME } from './smithScript';
 import { SPRINGS_NAME } from './springsScript';
 import { PORTS } from './yuraiScript';
@@ -17,7 +18,8 @@ export type AreaId =
   | 'city'
   | 'castle'
   | 'field'
-  | 'springs';
+  | 'springs'
+  | 'nokori';
 export const AREA_NAMES: Record<AreaId, string> = {
   home: 'Sua casa',
   village: 'Vila natal',
@@ -31,6 +33,7 @@ export const AREA_NAMES: Record<AreaId, string> = {
   castle: CASTLE_NAME,
   field: FIELD_NAME,
   springs: SPRINGS_NAME,
+  nokori: NOKORI_NAME,
 };
 
 export type Sign =
@@ -116,8 +119,13 @@ export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
     [1190, 1320, 'bath', 'Terraços brancos'],
     [660, 1350, 'fire', 'Gêiser'],
     [212, 760, 'shrine', 'Santuário'],
-    [200, 1250, 'blades', 'Cabana do caçador'],
+    [200, 1250, 'blades', 'Casa do Arashi'],
     [360, 1720, 'blades', 'Clareira de bambu'],
     [1066, 366, 'shrine', 'Pedra de meditação'],
+  ],
+  nokori: [
+    [196, 296, 'shrine', 'Sino caído'],
+    [556, 340, 'boat', 'Barco sem água'],
+    [612, 150, 'grave', 'Pedra riscada'],
   ],
 };

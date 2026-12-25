@@ -31,8 +31,13 @@ export const GOALS: Partial<Record<Quest, string>> = {
   calm: 'Sente-se na pedra da clareira e medite',
   focus: 'Medite até a luz chegar ao nível máximo',
   trial: 'Aceite o desafio do caçador, na clareira',
+  bond: 'Encontre Arashi na frente da casa dele',
+  dread: 'Aguente o ataque',
+  nokori: 'Entre na Dimensão Nokori',
   south: 'Saia pelo portão sul e procure o caçador nas termas',
 };
+/** já dentro de Nokori */
+export const IN_NOKORI = 'Explore as ruínas de Nokori';
 /** todas as caçadas entregues, com o carteiro ainda por chegar */
 export const RECALL = 'Volte à cidade do grande shogunato';
 /** depois de chegar ao vale das termas */

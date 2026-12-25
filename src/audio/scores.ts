@@ -890,6 +890,77 @@ function calmTurn(K: Instruments, turn: number): void {
   if (turn % 2) K.flute(6, 5, 69, 0.016);
 }
 
+/* ---------- Nokori: uma canção de ninar que anda um pouco fora do lugar ---------- */
+function nokoriTurn(K: Instruments, turn: number): void {
+  /* duas notas quase iguais, uma ao lado da outra, fazem o ar ondular */
+  [
+    [45, 52, 59],
+    [44, 51, 58.2],
+  ].forEach((c, i) => {
+    K.pad(i * 10 - 0.6, i * 10 + 11, c, 0.026, 'sine');
+    K.pad(
+      i * 10,
+      i * 10 + 10.6,
+      c.map((m) => m + 0.14),
+      0.018,
+      'sine',
+    );
+  });
+  const tune = (
+    turn % 2
+      ? [
+          [0, 76],
+          [1.7, 72],
+          [3.4, 71],
+          [5.3, 65],
+          [8, 69],
+          [10.2, 75],
+          [12, 71],
+          [14.1, 68],
+          [16.6, 64],
+        ]
+      : [
+          [0.4, 69],
+          [2, 72],
+          [3.7, 76],
+          [5.6, 75],
+          [8.6, 71],
+          [10.6, 68],
+          [12.4, 71],
+          [14.6, 77],
+          [17, 76],
+        ]
+  ) as [number, number][];
+  for (const [a, m] of tune) {
+    K.koto(a, m, 0.13);
+    /* o eco volta desafinado, e às vezes chega antes da nota */
+    K.harp(a + 0.62, m + 12.3, 0.018);
+    K.harp(Math.max(0, a - 0.36), m - 11.8, 0.014);
+  }
+  /* uma caixinha de música que perde a conta */
+  for (let i = 0; i < 13; i++)
+    K.harp(1 + i * 1.37, [88, 84, 83, 89, 81, 87, 80][(i + turn) % 7]! + (i % 3 ? 0 : 0.25), 0.012);
+  K.flute(turn % 2 ? 4 : 11, 5, turn % 2 ? 63.2 : 64.8, 0.018);
+  K.bell(19, 57.4, 0.022);
+  if (turn % 2) K.bell(9, 70.6, 0.012);
+}
+/* ---------- a noite sem lua: um coração enorme debaixo da terra ---------- */
+function dreadTurn(K: Instruments, turn: number): void {
+  for (let i = 0; i < 6; i++) {
+    K.thud(i * 1.6, 0.42, 34);
+    K.thud(i * 1.6 + 0.3, 0.26, 32);
+    if (i % 2) K.pat(i * 1.6 + 0.8, 0.14, 700);
+  }
+  [
+    [26, 32, 38],
+    [27, 33, 39],
+  ].forEach((c, i) => K.pad(i * 4.8, i * 4.8 + 5.2, c, 0.024, 'sawtooth'));
+  K.pad(0, 9.8, [62, 63], 0.006, 'sawtooth');
+  [50, 51, 56, 50, 57, 56, 51, 45].forEach((m, i) => K.koto(i * 1.2, m, i % 4 ? 0.12 : 0.2));
+  if (turn % 2) K.flute(3.2, 4, 75, 0.024);
+  else K.bell(4.8, 44, 0.05);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -918,7 +989,9 @@ export type LoopName =
   | 'springs'
   | 'duel'
   | 'gale'
-  | 'calm';
+  | 'calm'
+  | 'nokori'
+  | 'dread';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -937,6 +1010,8 @@ export const LOOPS: Record<LoopName, Loop> = {
   springs: { length: 16, wait: 1, intro: (K) => K.wind([[3, 460]], [[4, 0.012]]), turn: springsTurn },
   duel: { length: 9.6, wait: 0.3, intro: () => {}, turn: duelTurn },
   gale: { length: 7.68, wait: 0.2, intro: (K) => K.wind([[1, 700]], [[2, 0.03]]), turn: galeTurn },
+  nokori: { length: 20, wait: 1, intro: (K) => K.wind([[3, 300]], [[4, 0.014]]), turn: nokoriTurn },
+  dread: { length: 9.6, wait: 0.2, intro: () => {}, turn: dreadTurn },
   calm: { length: 16, wait: 0.6, intro: () => {}, turn: calmTurn },
   castle: { length: 16, wait: 0.6, intro: () => {}, turn: castleTurn },
   field: { length: 16, wait: 1, intro: (K) => K.wind([[3, 340]], [[4, 0.03]]), turn: fieldTurn },

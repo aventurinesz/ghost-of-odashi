@@ -117,6 +117,46 @@ export class Warp {
     });
   }
 
+  /** tenta abrir a passagem, que treme e não se completa; during recebe quanto já passou, de 0 a 1 */
+  *strain(player: Player, to: Vista, seconds: number, during: (u: number) => void): Script {
+    const h = player.body;
+    h.vx = h.vy = 0;
+    h.facing = 'up';
+    h.turn = 0;
+    foresee(to);
+    const gate = (this.gate = { x: h.x, y: h.y - GAP, open: 0, view: to, flow: -1 as const });
+    let torn = false;
+    yield* wait(seconds, (u) => {
+      player.casting = ss(0, 0.16, u);
+      this.gather = ss(0.04, 0.3, u) * (0.8 + 0.2 * sin(u * 60));
+      this.ray = ss(0.3, 0.4, u) * (0.7 + 0.3 * sin(u * 47));
+      gate.open = ss(0.3, 0.7, u) * (0.4 + 0.07 * sin(u * 70));
+      if (!torn && u > 0.3) {
+        torn = true;
+        audio.tear();
+        player.jolt(4, 0.6);
+      }
+      during(u);
+    });
+  }
+  /** a passagem se fecha de uma vez, com um estouro */
+  *snuff(player: Player): Script {
+    const { gate } = this,
+      { gather, ray } = this,
+      open = gate?.open ?? 0;
+    audio.seal();
+    yield* wait(0.35, (u) => {
+      if (gate) gate.open = open * (1 - u);
+      this.gather = gather * (1 - u);
+      this.ray = ray * (1 - u);
+      player.casting = 1 - u;
+    });
+    if (gate) this.boom = { x: gate.x, y: gate.y - MIDDLE, t: 0, size: 0.8 };
+    this.gate = undefined;
+    this.gather = this.ray = 0;
+    player.casting = undefined;
+  }
+
   /** o portal se abre do outro lado, quem joga sai dele, e ele se fecha */
   *arrive(player: Player, from: Origin, lead: Lead): Script {
     const h = player.body,

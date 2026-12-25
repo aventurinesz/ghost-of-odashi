@@ -12,7 +12,7 @@ import { walk } from './walk';
 import { look, walker, type Walker } from './walker';
 
 /*
- * A TROCA: quem joga sai de campo em folhas, Hayate entra, usa uma habilidade e devolve o lugar. São os mesmos golpes
+ * A TROCA: quem joga sai de campo em folhas, Arashi entra, usa uma habilidade e devolve o lugar. São os mesmos golpes
  * da luta contra ele.
  */
 /** LÂMINAS DE VENTO: quando saem os dois leques, em segundos, e quando ele vai embora */

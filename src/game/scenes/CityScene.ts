@@ -31,7 +31,7 @@ import {
 } from '../../pixel/city';
 import { HALL_DOOR } from '../../pixel/castle';
 import { SPRINGS_START } from '../../pixel/springs';
-import { smallBowl, songSheet, soul, soulLamp, thorns, thornsAir } from '../../pixel/cityBits';
+import { smallBowl, songSheet, soul, soulLamp, spear, thorns, thornsAir } from '../../pixel/cityBits';
 import { R, glow } from '../../pixel/draw';
 import { burst } from '../../pixel/matsumai';
 import { bequest } from '../../pixel/overlord';
@@ -762,25 +762,11 @@ export class CityScene extends HighScene {
           low: !!low,
           talking: Math.floor(t * 7) % 2 === 0 && this.partner === n && voices.speaker === who,
         });
-        if (who === 'guard') this.spear(x, b);
+        if (who === 'guard') spear(x, b);
         if (who === 'bard') this.lute(x, b.x, b.y);
         if (post && this.met(`meal-${post}`)) smallBowl(x, b.x, b.y - 24, t);
       },
     };
-  }
-  private spear(x: Ctx, b: Walker): void {
-    const s = b.facing === 'left' || b.facing === 'up' ? -1 : 1,
-      X = Math.round(b.x + s * 12),
-      Y = Math.round(b.y);
-    R(x, '#1a1014', X - 1, Y - 62, 4, 61);
-    R(x, '#7a4a2c', X, Y - 61, 2, 59);
-    R(x, '#a86c40', X, Y - 61, 1, 59);
-    R(x, '#b8392c', X - 1, Y - 60, 4, 4);
-    for (let i = 0; i < 11; i++) {
-      const w = i < 5 ? 1 + (i >> 1) : 3;
-      R(x, '#1a1014', X + 1 - w / 2 - 1, Y - 72 + i, w + 2, 1);
-      R(x, i % 11 < 6 ? '#ffffff' : '#a8b0c0', X + 1 - w / 2, Y - 72 + i, w, 1);
-    }
   }
   /** o instrumento no colo da musicista, com as cordas tremendo */
   private lute(x: Ctx, X: number, Y: number): void {

@@ -94,6 +94,22 @@ export function smallBowl(x: Ctx, X: number, Y: number, t: number): void {
   }
 }
 
+/** a lança dos guardas, em pé ao lado de quem a segura */
+export function spear(x: Ctx, b: { x: number; y: number; facing: string }): void {
+  const s = b.facing === 'left' || b.facing === 'up' ? -1 : 1,
+    X = Math.round(b.x + s * 12),
+    Y = Math.round(b.y);
+  R(x, '#1a1014', X - 1, Y - 62, 4, 61);
+  R(x, '#7a4a2c', X, Y - 61, 2, 59);
+  R(x, '#a86c40', X, Y - 61, 1, 59);
+  R(x, '#b8392c', X - 1, Y - 60, 4, 4);
+  for (let i = 0; i < 11; i++) {
+    const w = i < 5 ? 1 + (i >> 1) : 3;
+    R(x, '#1a1014', X + 1 - w / 2 - 1, Y - 72 + i, w + 2, 1);
+    R(x, i % 11 < 6 ? '#ffffff' : '#a8b0c0', X + 1 - w / 2, Y - 72 + i, w, 1);
+  }
+}
+
 /** um Yurai aprisionado: sai vermelho, fica azul e entra no braço de luz; u de 0 a 1 */
 export function soul(x: Ctx, X: number, Y: number, u: number, t: number): void {
   const blue = cl(u * 1.6 - 0.3),

@@ -89,8 +89,8 @@ export const SPRINGS_TALK = {
     { quem: 'heroi', fala: 'Então você vai comigo para Nokori?' },
   ],
   nome: [
-    { quem: 'veteran', fala: 'Vou. E pode me chamar de Hayate.' },
-    { quem: 'heroi', fala: 'Hayate... Obrigad{o}. De verdade.' },
+    { quem: 'veteran', fala: 'Vou. E pode me chamar de Arashi.' },
+    { quem: 'heroi', fala: 'Arashi... Obrigad{o}. De verdade.' },
   ],
   /** Yurais aparecem: a primeira luta em grupo */
   cercados: [
@@ -99,7 +99,8 @@ export const SPRINGS_TALK = {
   ],
   dupla: [
     { quem: 'heroi', fala: 'Nós dois lutamos bem juntos!' },
-    { quem: 'veteran', fala: 'Nada mau para o primeiro dia. Vá na frente, {nome}. Eu vou estar no vento.' },
+    { quem: 'veteran', fala: 'Nada mau para o primeiro dia. Me encontre na frente da minha casa, {nome}.' },
+    { quem: 'veteran', fala: 'Antes de Nokori, nós precisamos conversar.' },
   ],
   /** lutar outra vez, sem mudar a história */
   revanche: [{ quem: 'veteran', fala: 'Outra vez? Gosto disso. Mostre o que a luz aprendeu.' }],

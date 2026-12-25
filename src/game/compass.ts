@@ -9,10 +9,11 @@ import { CAT_SPOT, DEN_DOOR, FALL_SPOT, GATE, TOWN_ARCH, TOWN_FOLK, TOWN_POSTS }
 import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
+import { NOKORI_START, RELICS } from '../pixel/nokori';
 import { SHRINE } from '../pixel/sakuraField';
-import { ARENA, SEATS, SPRINGS_DEN, SPRINGS_START } from '../pixel/springs';
+import { ARENA, PORCH, SEATS, SPRINGS_DEN, SPRINGS_START } from '../pixel/springs';
 import { HOME_DOOR, POSTS } from '../pixel/village';
-import { game, type GameState } from '../state/game';
+import { NOKORI_CAMP, game, relicsLeft, type GameState } from '../state/game';
 import type { Dot } from '../state/radar';
 import { TASK_IDS, tasks, type TaskId } from '../state/tasks';
 
@@ -31,7 +32,8 @@ const WAYS: Partial<Record<AreaId, Partial<Record<AreaId, Dot>>>> = {
   den: { smiths: DEN_EXIT },
   peak: { smiths: PEAK_START },
   city: { springs: at(880, 1700) },
-  springs: { city: SPRINGS_START },
+  springs: { city: SPRINGS_START, nokori: NOKORI_CAMP },
+  nokori: { springs: NOKORI_START },
 };
 /** a primeira passagem do caminho entre duas áreas */
 function toward(from: AreaId, to: AreaId, seen: AreaId[] = []): Dot | undefined {
@@ -113,6 +115,12 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
       return ['springs', [at(ARENA.x, ARENA.y)]];
     case 'trial':
       return ['springs', [at(ARENA.x, ARENA.y)]];
+    case 'bond':
+      return ['springs', [PORCH]];
+    case 'nokori': {
+      const left = relicsLeft().map((id) => RELICS[id]);
+      return left.length ? ['nokori', left] : undefined;
+    }
     case 'calm':
       return ['springs', [SEATS[0]]];
     case 'focus':

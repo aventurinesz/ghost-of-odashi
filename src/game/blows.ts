@@ -378,7 +378,7 @@ export const TIDE_HIT: Blow = {
   shake: 0,
   light: true,
 };
-/** Lâminas de Vento, de Hayate: cada uma das cinco */
+/** Lâminas de Vento, de Arashi: cada uma das cinco */
 export const WIND_HIT: Blow = {
   time: 1,
   step: 0,
@@ -391,7 +391,7 @@ export const WIND_HIT: Blow = {
   stop: 0,
   shake: 0,
 };
-/** Mil Folhas, de Hayate: em todos em volta; o tamanho fica em mate.ts */
+/** Mil Folhas, de Arashi: em todos em volta; o tamanho fica em mate.ts */
 export const STORM_HIT: Blow = {
   time: 1,
   step: 0,

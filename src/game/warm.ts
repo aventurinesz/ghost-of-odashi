@@ -9,6 +9,8 @@ import { HALL_PROPS, stepHall } from '../pixel/castle';
 import { CITY_PROPS, stepCity } from '../pixel/city';
 import { FIELD_PROPS, stepField, stepMeadow } from '../pixel/sakuraField';
 import { SPRINGS_PROPS, stepSprings } from '../pixel/springs';
+import { stirAbyss } from '../pixel/abyss';
+import { NOKORI_PROPS, gatherPieces, stepNokori, stepSky } from '../pixel/nokori';
 import { DEN_PROPS, stepDen } from '../pixel/den';
 import { TOWN_PROPS, stepTown, townGate } from '../pixel/forgetown';
 import { PEAK_PROPS, stepPeak } from '../pixel/peak';
@@ -101,6 +103,14 @@ const PLACES: Record<Place, () => Generator<void>> = {
   *springs() {
     yield* until(stepSprings);
     yield* each(SPRINGS_PROPS);
+    yield* stirAbyss();
+    yield* breed();
+  },
+  *nokori() {
+    yield* until(stepNokori);
+    yield* until(stepSky);
+    yield* gatherPieces();
+    yield* each(NOKORI_PROPS);
   },
 };
 const ORDER = Object.keys(PLACES) as Place[];

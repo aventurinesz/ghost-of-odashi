@@ -228,6 +228,8 @@ function ground(x: number, y: number): 'land' | 'wall' {
   if (over(x, y)) return 'land';
   return max(pooled(x, y), flow(x, y)) > -8 || basin(x, y) > -6 || steps(x, y) > -0.05 ? 'wall' : 'land';
 }
+/** na frente da casa do caçador, onde Arashi espera */
+export const PORCH = { x: 214, y: 1300 };
 export const SPRINGS_LAND: Land = { ...SPRINGS, ground, rises: [] };
 
 /* ---------- a mata ---------- */

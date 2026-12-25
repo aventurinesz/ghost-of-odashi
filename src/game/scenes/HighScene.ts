@@ -60,6 +60,8 @@ export interface Look {
   /** no chão, embaixo de todos */
   ground?: (x: Ctx) => void;
   snow: number;
+  /** o que se vê além da terra, em pontos da tela; sem ele, só o escuro e a névoa */
+  sky?: (v: View, ox: number, oy: number) => void;
   /** pétalas no vento, no lugar da neve */
   petals?: number;
 }
@@ -89,7 +91,10 @@ export abstract class HighScene extends StageScene {
   /** a música do lugar */
   private song: LoopName = 'forge';
 
-  protected abstract readonly place: Extract<Save['place'], 'smiths' | 'peak' | 'city' | 'springs'>;
+  protected abstract readonly place: Extract<
+    Save['place'],
+    'smiths' | 'peak' | 'city' | 'springs' | 'nokori'
+  >;
   protected abstract land(): Land;
   /** construções, árvores e pessoas paradas */
   protected abstract blocked(x: number, y: number): boolean;
@@ -405,10 +410,11 @@ export abstract class HighScene extends StageScene {
         X! < ox + v.w && X! + w! > ox && Y! < oy + v.h && Y! + a! > oy;
     x.fillStyle = '#1c2234';
     x.fillRect(0, 0, v.w, v.h);
+    look.sky?.(v, ox, oy);
     x.save();
     x.translate(-ox, -oy);
     x.drawImage(look.map, 0, 0);
-    fog(x, t, land, ox, oy, v.w, v.h);
+    if (!look.sky) fog(x, t, land, ox, oy, v.w, v.h);
     look.ground?.(x);
     const things: Prop[] = [
       ...look.props.filter((p) => seen(p.area)),

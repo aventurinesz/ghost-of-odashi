@@ -198,7 +198,7 @@ export class Player {
   private foot = 0;
   /** as habilidades de luz */
   readonly arts = new Radiance(this);
-  /** Hayate, que entra no lugar de quem joga */
+  /** Arashi, que entra no lugar de quem joga */
   readonly mate = new Mate(this);
   /** último ataque forte sorteado */
   private lastStrong = -1;

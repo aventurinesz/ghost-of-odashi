@@ -9,6 +9,7 @@ import { TOWN_LAND, TOWN_POSTS, TOWN_PROPS, townGate, townMap } from './forgetow
 import { GROVE, GROVE_PROPS, groveMap } from './grove';
 import { MAP, PROPS, embers, floorLight, futon, garden, houseMap, quilt, type Prop } from './house';
 import { ROOM, ROOM_PROPS, roomFire, roomMap } from './hut';
+import { NOKORI_LAND, NOKORI_PROPS, nokoriMap } from './nokori';
 import { PEAK_LAND, PEAK_PROPS, peakMap } from './peak';
 import { PADDIES, paintCut, standing } from './rice';
 import { FIELD_LAND, FIELD_PROPS, fieldMap } from './sakuraField';
@@ -102,6 +103,7 @@ const AREAS: Record<AreaId, Area> = {
     ground: (x) => springsFloor(x, 0, () => true),
     props: () => [...SPRINGS_PROPS],
   },
+  nokori: { land: NOKORI_LAND, map: nokoriMap, props: () => [...NOKORI_PROPS] },
   field: { land: FIELD_LAND, map: fieldMap, props: () => [...FIELD_PROPS] },
 };
 const IDS = Object.keys(AREAS) as AreaId[];

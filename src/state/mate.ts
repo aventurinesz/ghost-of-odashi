@@ -1,7 +1,7 @@
 import { createStore } from './createStore';
 
 /*
- * O COMBATE EM GRUPO: Hayate, o caçador de Yurais, e as duas habilidades dele. Mude aqui os descansos; o dano fica
+ * O COMBATE EM GRUPO: Arashi, o caçador de Yurais, e as duas habilidades dele. Mude aqui os descansos; o dano fica
  * em game/blows.ts.
  */
 export type Aid = 'wind' | 'storm';
