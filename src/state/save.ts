@@ -25,7 +25,11 @@ export interface Save {
   place: (typeof PLACES)[number];
   x: number;
   y: number;
+  /** versão dos mapas em que x e y foram anotados */
+  maps?: number;
 }
+/** 2: a vila dos ferreiros ficou maior */
+const MAPS = 2;
 
 const KEY = 'odashi-jogo';
 /** de quanto em quanto tempo se salva, em segundos */
@@ -48,6 +52,9 @@ export function readSave(): Save | undefined {
       !Number.isFinite(s.y)
     )
       return undefined;
+    if (s.place === 'smiths' && s.maps !== MAPS)
+      /* a crista do sul só mudou de lugar; na vila, recomeça ao lado da praça */
+      Object.assign(s, s.quest === 'cross' ? { x: s.x! + 240, y: s.y! + 350 } : { x: 856, y: 786 });
     const saved = readStats(s.stats),
       tasks = readTasks(s.tasks),
       purse = readPurse(s, s.quest, tasks),
@@ -104,6 +111,7 @@ export function saveNow(): void {
         met,
         stats: stats.get(),
         ...last,
+        maps: MAPS,
       } satisfies Save),
     );
   } catch {

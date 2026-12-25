@@ -4,7 +4,7 @@ import type { AreaId } from '../art/places';
 import { HAUNTS, SOUL_LAMPS, THORNS } from '../pixel/city';
 import { DEN_BED, DEN_EXIT } from '../pixel/den';
 import { DOOR, END as FOOT_END } from '../pixel/foothill';
-import { CAT_SPOT, DEN_DOOR, FALL_SPOT, GATE, TOWN_POSTS } from '../pixel/forgetown';
+import { CAT_SPOT, DEN_DOOR, FALL_SPOT, GATE, TOWN_ARCH, TOWN_FOLK, TOWN_POSTS } from '../pixel/forgetown';
 import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
@@ -36,7 +36,7 @@ function toward(from: AreaId, to: AreaId, seen: AreaId[] = []): Dot | undefined 
 }
 
 /** as pessoas que esperam uma resposta */
-const HUNTER: Aim = ['smiths', [at(690, 288)]];
+const HUNTER: Aim = ['smiths', [TOWN_FOLK.hunter]];
 const CAPTAIN: Aim = ['city', [at(1100, 694)]];
 const TRAIL: Aim = ['peak', [at(400, 790)]];
 const POSTED: [string, number, number][] = [
@@ -45,10 +45,10 @@ const POSTED: [string, number, number][] = [
   ['Cais', 1362, 1062],
 ];
 const GIVERS: Record<TaskId, Aim> = {
-  cat: ['smiths', [at(266, 384)]],
+  cat: ['smiths', [TOWN_FOLK.girl]],
   hammers: ['smiths', [FALL_SPOT]],
-  herbs: ['smiths', [at(222, 628)]],
-  beasts: ['smiths', [at(556, 330)]],
+  herbs: ['smiths', [TOWN_FOLK.healer]],
+  beasts: ['smiths', [TOWN_FOLK.miner]],
   bounty: HUNTER,
   graves: CAPTAIN,
   docks: CAPTAIN,
@@ -83,7 +83,7 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
     case 'climb':
       return ['foot', [at(470, FOOT_END)]];
     case 'cross':
-      return ['smiths', [at(480, 876)]];
+      return ['smiths', [TOWN_ARCH]];
     case 'smith':
       return ['smiths', [FALL_SPOT]];
     case 'blade':

@@ -16,7 +16,7 @@ import { warm, warmFirst } from './warm';
 /** onde se chega em cada lugar */
 const LANDINGS: Record<Port, Spot> = {
   foot: { x: 222, y: 496 },
-  smiths: { x: 578, y: 582 },
+  smiths: { x: 856, y: 786 },
   city: { x: 880, y: 974 },
 };
 export const landing = (to: Port): Spot => ({ ...LANDINGS[to] });

@@ -21,18 +21,23 @@ import { R, glow, mood, openView, showView } from '../../pixel/draw';
 import { END } from '../../pixel/foothill';
 import {
   ANVILS,
-  CAMPFIRE,
+  CAT_HOME,
   CAT_SPOT,
+  COACH,
+  COACH_BACK,
   DEN_DOOR,
   FALL_SPOT,
   GATE,
+  TOWN_ARCH,
   TOWN_BACK,
+  TOWN_FOLK,
   TOWN_HAMMERS,
   TOWN_LAND,
   TOWN_LIGHTS,
   TOWN_LINE,
   TOWN_POSTS,
   TOWN_PROPS,
+  TOWN_ROUND,
   TOWN_SOLID,
   TOWN_START,
   TOWN_TOP,
@@ -77,13 +82,13 @@ const OUT: [number, number][] = [
   [160, 222],
 ];
 const UPHILL: [number, number][] = [
-  [752, 646],
-  [655, 640],
-  [655, 500],
-  [667, 430],
-  [640, 300],
-  [640, 180],
-  [640, 96],
+  [DEN_DOOR.x, DEN_DOOR.y + 38],
+  [1010, 822],
+  [985, 700],
+  [985, 540],
+  [GATE.x, 380],
+  [GATE.x, 180],
+  [GATE.x, 96],
 ];
 /** a cama em que quem joga dorme */
 const BED = { x: 267, y: 186 };
@@ -110,8 +115,7 @@ const local = (who: Local['who'], x: number, y: number, rest: Facing, more: Part
   reach: 40,
   ...more,
 });
-/** onde o ferreiro fica enquanto ensina o combo */
-const COACH = { x: 640, y: 704 };
+const { master, hunter, healer, miner, girl, refugee, trader } = TOWN_FOLK;
 
 /** A vila dos ferreiros: a chegada saltando as fendas, o ferreiro desastrado, a katana, o trabalho e os vizinhos. */
 export class TownScene extends HighScene {
@@ -200,27 +204,16 @@ export class TownScene extends HighScene {
       quest === 'blade'
         ? local('smith', COACH.x, COACH.y, 'left')
         : local('smith', FALL_SPOT.x, FALL_SPOT.y, 'down'),
-      local('master', 432, 494, 'down'),
-      local('hunter', 690, 288, 'down'),
-      local('healer', 222, 628, 'down'),
-      local('miner', 556, 330, 'down'),
-      local('girl', 266, 384, 'left'),
-      local('refugee', CAMPFIRE.x + 36, CAMPFIRE.y + 4, 'left'),
-      local('trader', 352, 517, 'down', { reach: 64 }),
+      local('master', master.x, master.y, 'down'),
+      local('hunter', hunter.x, hunter.y, 'down'),
+      local('healer', healer.x, healer.y, 'down'),
+      local('miner', miner.x, miner.y, 'down'),
+      local('girl', girl.x, girl.y, 'left'),
+      local('refugee', refugee.x, refugee.y, 'left'),
+      local('trader', trader.x, trader.y, 'down', { reach: 64 }),
       local('striker', a[0] - 22, a[1] + 1, 'right', { beat: 0 }),
       local('striker', b[0] + 22, b[1] + 1, 'left', { beat: 0.5 }),
-      local('striker', 268, 460, 'right', {
-        route: [
-          [268, 460],
-          [300, 492],
-          [420, 500],
-          [520, 600],
-          [470, 690],
-          [520, 600],
-          [420, 500],
-          [300, 492],
-        ],
-      }),
+      local('striker', ...TOWN_ROUND[0]!, 'right', { route: TOWN_ROUND }),
     ];
   }
   private get smith(): Local {
@@ -358,7 +351,7 @@ export class TownScene extends HighScene {
     audio.mood('forge');
     audio.arrive();
     this.tell(PLACE_NAME, 3);
-    this.aim = { x: 470, y: 640 };
+    this.aim = { x: TOWN_ARCH.x, y: TOWN_ARCH.y - 250 };
     yield* wait(3.2);
     this.fallen = true;
     this.away = false;
@@ -427,7 +420,7 @@ export class TownScene extends HighScene {
     this.aim = undefined;
     smith.rest = 'left';
     Object.assign(smith.body, walker(COACH.x, COACH.y, 'left'));
-    this.move(604, 706);
+    this.move(COACH.x - 36, COACH.y + 2);
     h.facing = 'right';
     this.store();
     yield* wait(0.3);
@@ -471,7 +464,7 @@ export class TownScene extends HighScene {
   private home(): void {
     const { smith } = this;
     smith.route = [
-      [650, 676],
+      [COACH_BACK.x, COACH_BACK.y],
       [FALL_SPOT.x, FALL_SPOT.y],
     ];
     smith.leg = 0;
@@ -707,7 +700,7 @@ export class TownScene extends HighScene {
     if (beat !== this.lastBeat) {
       this.lastBeat = beat;
       const { x, y } = this.player.body,
-        near = 1 - Math.min(1, Math.hypot(x - 392, y - 440) / 300);
+        near = 1 - Math.min(1, Math.hypot(x - ANVIL.x, y - ANVIL.y) / 330);
       if (near > 0.05 && !this.inside && quest !== 'called') audio.anvil(near * near);
     }
   }
@@ -823,7 +816,7 @@ export class TownScene extends HighScene {
     }
     if (!tasks.ready('cat')) {
       const back = tasks.over('cat'),
-        [X, Y] = back ? [246, 396] : [CAT_SPOT.x, CAT_SPOT.y];
+        { x: X, y: Y } = back ? CAT_HOME : CAT_SPOT;
       more.push({ base: Y, draw: (x) => kitten(x, X, Y, t, 1) });
     }
     this.scenery(
@@ -889,4 +882,6 @@ export class TownScene extends HighScene {
     showView(v.scale, true);
   }
 }
+/** o meio das duas bigornas, de onde vem o som */
+const ANVIL = { x: (ANVILS[0]![0] + ANVILS[1]![0]) / 2, y: ANVILS[0]![1] };
 const ITEMS: Item[] = hammersAt(TOWN_HAMMERS, 0);

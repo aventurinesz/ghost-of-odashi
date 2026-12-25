@@ -22,9 +22,9 @@ export type FolkId = keyof typeof FOLK;
 
 /** pensamentos na subida: [altura do mapa em que aparecem, frase] */
 export const PASS: [number, string][] = [
-  [1188, 'Uma fenda... Dá para passar com um salto.'],
-  [1086, 'A ponte caiu! Salte e, no ar, aperte o salto outra vez para usar a força do braço.'],
-  [956, 'O braço me empurrou para cima! Eu consegui!'],
+  [1538, 'Uma fenda... Dá para passar com um salto.'],
+  [1436, 'A ponte caiu! Salte e, no ar, aperte o salto outra vez para usar a força do braço.'],
+  [1306, 'O braço me empurrou para cima! Eu consegui!'],
 ];
 export const CRASH = 'CRÁS! POU! TLIM, TLIM, TLIM...';
 export const PLACE_NAME = 'Vila dos Ferreiros';
