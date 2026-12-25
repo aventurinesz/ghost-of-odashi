@@ -17,6 +17,7 @@ import {
   type Stance,
 } from '../pixel/overlord';
 import { caught, damageOf, type Spot, type Swing } from './blows';
+import type { Mark } from './cursor';
 import type { Horde } from './horde';
 import type { IsFree } from './walker';
 
@@ -112,6 +113,11 @@ export class Overlord {
   /** quem pode apanhar: no alto do salto, ninguém o alcança */
   get standing(): Overlord[] {
     return this.z > 20 || ['rise', 'spent', 'kneel'].includes(this.state) ? [] : [this];
+  }
+
+  /** onde o cursor o encontra */
+  get marks(): Mark[] {
+    return this.standing.map((o) => [o.x, o.y - o.z, 42, 116]);
   }
 
   struck(s: Swing): Spot[] {

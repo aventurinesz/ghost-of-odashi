@@ -6,6 +6,7 @@ import { R, glow } from '../pixel/draw';
 import type { Prop } from '../pixel/house';
 import { digits } from '../pixel/training';
 import { caught, damageOf, type Spot, type Swing } from './blows';
+import type { Mark } from './cursor';
 import type { IsFree } from './walker';
 
 /*
@@ -96,6 +97,11 @@ export class Boars {
   get standing(): Boar[] {
     if (this.asleep) return [];
     return this.all.filter((b) => b.state !== 'down' && b.state !== 'gone');
+  }
+
+  /** onde o cursor os encontra */
+  get marks(): Mark[] {
+    return this.standing.map((b) => [b.x, b.y, 28, 38]);
   }
 
   private turn(b: Boar, state: State): void {

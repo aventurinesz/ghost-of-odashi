@@ -4,6 +4,7 @@ import type { Prop } from '../pixel/house';
 import { digits, post, wobble } from '../pixel/training';
 import { POSTS } from '../pixel/village';
 import { caught, damageOf, type Spot, type Swing } from './blows';
+import type { Mark } from './cursor';
 
 interface Hit {
   x: number;
@@ -33,6 +34,11 @@ export class Posts {
     spots: readonly (readonly [number, number])[] = POSTS,
   ) {
     this.all = spots.map(([x, y]) => ({ x, y, t: 9, force: 0 }));
+  }
+
+  /** onde o cursor os encontra */
+  get marks(): Mark[] {
+    return this.all.map((p) => [p.x, p.y, 10, 44]);
   }
 
   /** um golpe passou por eles; devolve onde pegou */

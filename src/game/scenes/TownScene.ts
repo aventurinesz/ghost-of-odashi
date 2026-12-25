@@ -171,6 +171,7 @@ export class TownScene extends HighScene {
       return hits;
     };
     this.player.targets = () => (this.inside ? [] : this.posts.all);
+    this.player.marks = () => (this.inside ? [] : this.posts.marks);
     this.tune(quest === 'cross' ? 'road' : quest === 'called' ? 'dream' : 'forge', warp);
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }

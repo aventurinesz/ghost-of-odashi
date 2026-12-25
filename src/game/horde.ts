@@ -7,6 +7,7 @@ import type { Prop } from '../pixel/house';
 import type { Light } from '../pixel/night';
 import { digits } from '../pixel/training';
 import { caught, damageOf, type Spot, type Swing } from './blows';
+import type { Mark } from './cursor';
 import type { IsFree } from './walker';
 
 /*
@@ -98,6 +99,11 @@ export class Horde {
   /** as que podem apanhar */
   get standing(): Foe[] {
     return this.foes.filter((f) => f.state !== 'melt' && (f.state !== 'rise' || f.t > RISE * 0.6));
+  }
+
+  /** onde o cursor as encontra */
+  get marks(): Mark[] {
+    return this.standing.map((f) => [f.x, f.y - f.z, 18 * SIZE[f.kind], 34 * SIZE[f.kind]]);
   }
 
   spawn(kind: Kind, x: number, y: number, prey?: Spot): void {

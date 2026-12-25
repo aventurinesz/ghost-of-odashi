@@ -143,6 +143,7 @@ export class VillageScene extends StageScene {
     this.siege = undefined;
     this.player.swat = (s) => [...this.flock.struck(s), ...this.posts.struck(s)];
     this.player.targets = () => [...this.flock.hens, ...this.posts.all];
+    this.player.marks = () => this.posts.marks;
     if (quest === 'told') game.set({ quest: 'attack' });
     if (game.get().quest === 'attack') this.besiege();
     if (!this.siege && at && touches(at.x, at.y, 0, 0, VILLAGE.w, VILLAGE.h) && !this.solid(at.x, at.y))
@@ -165,6 +166,7 @@ export class VillageScene extends StageScene {
     this.npcs = siege.people;
     this.player.swat = (s) => [...siege.horde.struck(s), ...this.posts.struck(s)];
     this.player.targets = this.player.foes = () => siege.horde.standing;
+    this.player.marks = () => [...siege.horde.marks, ...this.posts.marks];
     refill();
     audio.mood('siege');
     saveAt('village', this.player.body);

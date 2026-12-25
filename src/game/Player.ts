@@ -30,6 +30,7 @@ import {
   type Spot,
   type Swing,
 } from './blows';
+import { hover, type Mark } from './cursor';
 import { walk, type Act } from './walk';
 import { look, steer, walker, type IsFree, type Walker } from './walker';
 
@@ -163,6 +164,8 @@ export class Player {
   targets: () => readonly Spot[] = () => [];
   /** quem ameaça quem joga: os pontos vermelhos do minimapa */
   foes: () => readonly Spot[] = () => [];
+  /** em cima de quem o cursor vira um punho enfaixado */
+  marks: () => readonly Mark[] = () => [];
   /** caído: quanto já tombou, de 0 (de pé) a 1 (deitado), e se está de olhos fechados */
   lying: { fall: number; shut: boolean } | undefined;
   /** para que lado a cabeça cai: 1 direita, -1 esquerda */
@@ -385,6 +388,7 @@ export class Player {
         axis(snap(this.cam.y, h.y) + quake * 0.6 * Math.cos(since * 80), v.h, map.h) +
         q(shake * 0.7 * Math.cos(t * 59));
     this.shown = { ox, oy, scale: v.scale };
+    hover(this.marks(), ox, oy, v.scale);
     /* o minimapa acompanha daqui; se for noite, a cena diz logo depois */
     Object.assign(radar, { land: map, body: h, foes: this.foes, gloom: 0 });
     return { ox, oy };

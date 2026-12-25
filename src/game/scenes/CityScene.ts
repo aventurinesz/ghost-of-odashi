@@ -46,6 +46,7 @@ import { Overlord } from '../overlord';
 import { wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
+import type { Mark } from '../cursor';
 import { landing } from '../warp';
 import { HighScene, bumps, type Item, type Offer } from './HighScene';
 
@@ -186,6 +187,11 @@ export class CityScene extends HighScene {
     this.player.swat = (s) => [...this.horde.struck(s), ...(this.boss?.struck(s) ?? []), ...this.uproot(s)];
     this.player.foes = () => [...this.horde.standing, ...(this.boss?.standing ?? [])];
     this.player.targets = () => [...this.player.foes(), ...(tasks.open('thorns') ? this.roots : [])];
+    this.player.marks = () => [
+      ...this.horde.marks,
+      ...(this.boss?.marks ?? []),
+      ...(tasks.open('thorns') ? this.roots.map((r): Mark => [r.x, r.y, 16, 26]) : []),
+    ];
     this.tune('city', warp);
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }

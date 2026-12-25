@@ -32,7 +32,6 @@ button {
   background: none;
   color: inherit;
   font: inherit;
-  cursor: pointer;
 }
 button:focus-visible {
   outline: 2px solid #fff;
@@ -318,7 +317,6 @@ legend {
   font-size: 16px;
   line-height: 1.15;
   text-align: center;
-  cursor: pointer;
   transition: background 0.2s;
 }
 .tabs input {
@@ -962,11 +960,7 @@ kbd {
   left: auto;
 }
 .map-sheet canvas {
-  cursor: grab;
   touch-action: none;
-}
-.map-sheet canvas:active {
-  cursor: grabbing;
 }
 .map-zoom {
   position: absolute;
@@ -1585,7 +1579,6 @@ button:hover > .glyph.level {
   border-left-color: #4a3d2a;
   background: #211c25;
   color: #8a806e;
-  cursor: default;
 }
 .stat button[aria-disabled='true'] small {
   color: #8a806e;
