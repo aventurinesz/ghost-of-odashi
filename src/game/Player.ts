@@ -31,6 +31,7 @@ import {
   type Swing,
 } from './blows';
 import { hover, type Mark } from './cursor';
+import { Radiance } from './radiance';
 import { walk, type Act } from './walk';
 import { look, steer, walker, type IsFree, type Walker } from './walker';
 
@@ -194,6 +195,8 @@ export class Player {
   private tremor = { power: 0, time: 1, t: 1 };
   /** qual pé tocou o chão por último */
   private foot = 0;
+  /** as habilidades de luz */
+  readonly arts = new Radiance(this);
   /** último ataque forte sorteado */
   private lastStrong = -1;
 
@@ -299,6 +302,7 @@ export class Player {
     const h = this.body,
       go = (x: number, y: number) => steer(h, x, y, dt, HERO_SPEED, HERO_PACE, this.isFree);
     this.surging(dt, control);
+    this.arts.update(dt, control);
     if (!control) {
       this.charge = 0;
       const { facing } = h;
@@ -315,7 +319,11 @@ export class Player {
     const { x: dx, y: dy } = walk,
       n = Math.hypot(dx, dy) || 1,
       busy = this.hitting,
-      speed = HERO_SPEED * this.slow * (busy && this.air < 0 ? this.stride : this.charge ? 0.5 : 1),
+      casting = this.arts.pose !== undefined,
+      speed =
+        HERO_SPEED *
+        this.slow *
+        (casting ? 0.25 : busy && this.air < 0 ? this.stride : this.charge ? 0.5 : 1),
       { facing } = h;
     go((dx / n) * speed, (dy / n) * speed);
     this.treading();
@@ -324,7 +332,7 @@ export class Player {
       h.facing = pose(...this.toward(walk.grip.spot)).facing;
       h.turn = 0;
     }
-    if (busy) {
+    if (busy || casting) {
       /* não vira no meio do golpe */
       h.facing = facing;
       h.turn = 0;
@@ -456,6 +464,16 @@ export class Player {
     return o ? [o.dx, o.dy] : [dx, dy];
   }
 
+  /** vira para onde uma habilidade vai sair, e devolve a direção */
+  toFace(spot: Spot | undefined): [number, number] {
+    const [dx, dy] = this.aim('light', spot);
+    this.body.facing = pose(dx, dy).facing;
+    this.body.turn = 0;
+    this.blow.t = 9;
+    this.drop();
+    return [dx, dy];
+  }
+
   /** de quem joga até um ponto da janela, medido a partir do meio do corpo */
   private toward(spot: Spot): [number, number] {
     const { ox, oy, scale } = this.shown,
@@ -501,7 +519,7 @@ export class Player {
   }
 
   /** clarões onde o golpe pegou */
-  private flash(spots: Spot[], dx: number, dy: number, strong: boolean, by: WeaponId | undefined): void {
+  flash(spots: Spot[], dx: number, dy: number, strong: boolean, by: WeaponId | undefined): void {
     const turn = Math.atan2(dy, dx);
     for (const s of spots)
       this.sparks.push({ x: s.x - dx * 5, y: s.y, at: this.t, strong, by, turn: turn + Math.random() - 0.5 });
@@ -798,7 +816,9 @@ export class Player {
 
   /** como o corpo está agora, para person() */
   private pose(talking = false): Pose {
-    const d = this.dodge,
+    /** o braço de luz erguido, num portal ou numa habilidade */
+    const raised = this.casting ?? this.arts.pose,
+      d = this.dodge,
       { leap } = this,
       { n, t: spent, tilt } = this.blow;
     return {
@@ -817,8 +837,8 @@ export class Player {
       lifting: !!leap && this.t - leap.at < LEAP_POSE,
       land: Math.max(0, 1 - this.landed / 0.14),
       punch:
-        this.casting !== undefined
-          ? { n: PALM, k: 0.16 + 0.24 * this.casting }
+        raised !== undefined
+          ? { n: PALM, k: 0.16 + 0.24 * raised }
           : this.hitting
             ? { n, k: spent / BLOWS[n]!.time, tilt }
             : this.charge > 0.06 && this.weapon
@@ -865,6 +885,7 @@ export class Player {
   /** a onda do salto duplo e os anéis do soco de luz */
   private force(x: Ctx): void {
     const { t, wave, blow: b, body: h, weapon } = this;
+    this.arts.draw(x);
     if (weapon && this.charge > 0.06) gather(x, weapon, h.x, h.y, Math.min(1, this.charge / CHARGE), t);
     for (const s of this.surges)
       if (s.kind === 'moon')

@@ -1,12 +1,15 @@
-import { TO_BE_CONTINUED } from '../../art/attackScript';
 import { CITY_FOLK } from '../../art/cityScript';
+import { ART_TEXT, LIGHT_TEXT } from '../../art/lightScript';
 import { SPRINGS_NAME, SPRINGS_TALK } from '../../art/springsScript';
-import type { Ctx } from '../../art/util';
+import { hash, type Ctx } from '../../art/util';
 import { audio } from '../../audio/AudioDirector';
 import { R } from '../../pixel/draw';
 import type { Prop } from '../../pixel/house';
+import { CUT, MOON } from '../../pixel/moves';
 import { person, type Facing, type Who } from '../../pixel/people';
 import {
+  ARENA,
+  SEATS,
   SPRINGS_BACK,
   SPRINGS_DEN,
   SPRINGS_LAND,
@@ -14,22 +17,44 @@ import {
   SPRINGS_PROPS,
   SPRINGS_SOLID,
   SPRINGS_START,
+  clearing,
   springsAir,
   springsFloor,
   springsMap,
 } from '../../pixel/springs';
 import { bather, leaves } from '../../pixel/springsArt';
-import { game, since } from '../../state/game';
+import { curtain } from '../../pixel/windblade';
+import { game, mastered, since } from '../../state/game';
+import { ARTS, attune, light } from '../../state/light';
 import { saveAt } from '../../state/save';
+import { worth } from '../../state/stats';
+import { hurt, refill, vitals } from '../../state/vitals';
 import type { Spot } from '../blows';
+import { Horde } from '../horde';
+import { Master } from '../master';
+import { Meditation } from '../meditation';
+import { readyArts } from '../radiance';
 import { wait, type Script } from '../stage';
-import type { Land } from '../terrain';
+import { footing, type Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
 import { warmFirst } from '../warm';
 import { HighScene, bumps, type Item, type Offer } from './HighScene';
 
-/** fim de tarde: as lanternas já estão acesas */
+/** fim de tarde, com as lanternas já acesas; e a noite, depois de horas de conversa com o caçador */
 const GLOOM = 0.34;
+const NIGHT = 0.52;
+/** A SEGUNDA FASE termina na técnica final: depois deste tempo, em segundos, ou com esta parte da vida */
+const PATIENCE = 34;
+const WEAK = 0.3;
+/** o caminho do caçador do fogo até a clareira, e onde ele fica depois da luta */
+const DESCENT: [number, number][] = [
+  [388, 1348],
+  [348, 1420],
+  [352, 1500],
+  [360, 1630],
+  [ARENA.x, ARENA.y - 4],
+];
+const WATCH: [number, number][] = [[388, 1664]];
 /** na cidade, logo depois do portão sul */
 const CITY_GATE = { x: 880, y: 1688 };
 /** já esteve aqui: nome guardado no jogo salvo */
@@ -89,6 +114,16 @@ export class SpringsScene extends HighScene {
   protected readonly place = 'springs';
   private folk: Guest[] = [];
   private hunter!: Guest;
+  /** para onde o caçador ainda está andando */
+  private route: [number, number][] = [];
+  private master!: Master;
+  /** só para as faíscas e os números do dano */
+  private horde!: Horde;
+  private fight = false;
+  private calm = new Meditation();
+  /** quanto a técnica final escurece o mundo, e o clarão dela */
+  private shade = 0;
+  private flare = 0;
 
   constructor() {
     super('springs');
@@ -96,9 +131,28 @@ export class SpringsScene extends HighScene {
 
   init({ at }: { at?: Spot } = {}): void {
     this.folk = crowd();
-    this.hunter = guest('veteran', SPRINGS_DEN.x, SPRINGS_DEN.y, 'left', { low: true });
+    const { quest } = game.get(),
+      down = since(quest, 'duel'),
+      [X, Y] = since(quest, 'calm') ? WATCH[0]! : DESCENT.at(-1)!;
+    this.hunter = down
+      ? guest('veteran', X, Y, 'down')
+      : guest('veteran', SPRINGS_DEN.x, SPRINGS_DEN.y, 'left', { low: true });
+    this.route = [];
+    this.fight = false;
+    this.shade = this.flare = 0;
+    this.calm = new Meditation();
+    game.set({ breathing: false });
     const spot = at ?? SPRINGS_START;
     this.enter(spot.x, spot.y, 'down');
+    const { player } = this,
+      inside = (x: number, y: number) =>
+        clearing(x, y) < -8 && footing(SPRINGS_LAND, x, y).kind === 'land' && !bumps(SPRINGS_SOLID, x, y);
+    this.horde = new Horde(inside);
+    this.master = new Master(this.hunter.body, this.horde, inside, (p, s) => player.jolt(p, s));
+    player.hard = (x, y) => bumps(SPRINGS_SOLID, x, y);
+    player.swat = (s) => (this.fight ? this.master.struck(s) : []);
+    player.targets = player.foes = () => (this.fight ? this.master.standing : []);
+    player.marks = () => (this.fight ? this.master.marks : []);
     warmFirst('city');
     this.tune('springs');
     this.act(this.arrive());
@@ -118,18 +172,14 @@ export class SpringsScene extends HighScene {
     this.store();
   }
 
-  /** o caçador, ao lado do fogo: aqui o capítulo termina */
+  /** o caçador, ao lado do fogo */
   private *meeting(): Script {
     const { hunter, player } = this,
       { x, y } = hunter.body,
       T = SPRINGS_TALK;
     this.face(x, y);
-    if (since(game.get().quest, 'ally')) {
-      hunter.body.facing = 'down';
-      yield* this.voices.say(T.depois);
-      hunter.body.facing = hunter.rest;
-      return;
-    }
+    /* a conversa já tinha acontecido: retoma dali */
+    if (since(game.get().quest, 'ally')) return yield* this.evening();
     yield* this.lead(x + 2, y + 34, 70);
     player.body.facing = 'up';
     player.body.turn = 0;
@@ -150,13 +200,265 @@ export class SpringsScene extends HighScene {
     this.store();
     audio.success();
     player.low = true;
-    yield* wait(1.4);
-    yield* this.veil(1, 2.2);
-    this.tell(TO_BE_CONTINUED, 4.4);
-    yield* wait(5);
+    yield* wait(1.2);
+    yield* this.evening();
+  }
+
+  /** as horas passam, a noite cai, e ele quer ver quem joga lutar */
+  private *evening(): Script {
+    const { hunter, player } = this;
+    yield* this.veil(1, 1.6);
+    this.tell('Horas de conversa depois...', 3);
+    game.set({ quest: 'duel' });
+    this.move(SPRINGS_DEN.x + 2, SPRINGS_DEN.y + 34);
+    this.store();
+    player.low = hunter.low = false;
+    player.body.facing = 'up';
+    hunter.body.facing = 'down';
+    yield* wait(3.2);
+    yield* this.veil(0, 1.6);
+    yield* this.voices.say(SPRINGS_TALK.convite);
+    this.route = [...DESCENT];
+    yield* wait(1.6);
+  }
+
+  /* ---------- a luta ---------- */
+  private *duel(): Script {
+    const { hunter, player, master } = this,
+      again = mastered(game.get().quest),
+      { x, y } = ARENA;
+    this.route = [];
+    this.face(hunter.body.x, hunter.body.y);
+    master.face(player.body);
+    yield* this.voices.say(again ? SPRINGS_TALK.revanche : SPRINGS_TALK.antes);
+    /* cada um toma a sua distância */
+    this.aim = { x, y: y - 8 };
+    const steps = this.lead(x - 62, y + 6, 92);
+    for (let dt = 0, a = false, b = false; !a || !b; dt = yield) {
+      if (!a) a = steps.next(dt).done === true;
+      const h = hunter.body,
+        far = Math.hypot(x + 62 - h.x, y + 6 - h.y);
+      b = far < 4;
+      steer(h, b ? 0 : ((x + 62 - h.x) / far) * 80, b ? 0 : ((y + 6 - h.y) / far) * 80, dt, 80, 1.6);
+    }
+    hunter.body.moving = false;
+    this.face(hunter.body.x, hunter.body.y);
+    master.face(player.body);
+    refill();
+    readyArts();
+    master.begin(1);
+    master.aura = 0;
+    audio.mood('duel');
+    yield* wait(0.8);
+    this.fight = true;
+  }
+  /** caiu ainda na primeira fase: ele espera, e recomeça */
+  private *retry(): Script {
+    const { player } = this;
+    player.low = true;
+    yield* wait(0.7);
+    yield* this.voices.say(SPRINGS_TALK.denovo);
     player.low = false;
-    hunter.body.facing = hunter.rest;
-    yield* this.veil(0, 1.2);
+    player.pain = 0;
+    refill();
+    this.master.begin(1);
+    yield* wait(0.4);
+  }
+  /** ele se levanta e tira a espada */
+  private *second(): Script {
+    const { master, player } = this,
+      h = master.body;
+    player.arts.settle();
+    this.aim = { x: h.x, y: h.y - 24 };
+    yield* wait(0.9);
+    yield* this.voices.say(SPRINGS_TALK.segunda.slice(0, 1));
+    master.begin(2);
+    master.face(player.body);
+    yield* this.voices.say(SPRINGS_TALK.segunda.slice(1));
+    audio.mood('gale');
+    audio.unsheathe();
+    /* o vento chega antes da lâmina */
+    yield* wait(1.1, (u) => (master.aura = u * 0.6));
+    master.posed = { n: CUT, k: 0 };
+    master.puff();
+    master.slash(h.x - 60, h.y - 40, h.x + 60, h.y - 6);
+    audio.gust();
+    player.jolt(6, 0.6);
+    this.flare = 0.5;
+    yield* wait(0.9, (u) => {
+      master.aura = 0.6 + 0.4 * u;
+      this.flare = 0.5 * Math.max(0, 1 - u * 3);
+    });
+    master.posed = undefined;
+    refill();
+  }
+
+  /** MIL FOLHAS: a técnica final. Ninguém escapa dela */
+  private *storm(): Script {
+    const { master: m, player } = this,
+      h = player.body,
+      cut = (i: number) => {
+        const a = i * 2.4 + 0.35,
+          off = (hash(i, 5) - 0.5) * 80,
+          X = h.x - Math.sin(a) * off,
+          Y = h.y - 20 + Math.cos(a) * off * 0.7;
+        m.slash(X - Math.cos(a) * 165, Y - Math.sin(a) * 105, X + Math.cos(a) * 165, Y + Math.sin(a) * 105);
+      };
+    player.arts.settle();
+    player.pain = 0;
+    this.aim = { x: h.x, y: h.y - 22 };
+    m.face(h);
+    m.posed = { n: MOON, k: 0 };
+    this.tell('Arte do vento: Mil Folhas', 3.2);
+    audio.gather();
+    yield* wait(1.2, (u) => (this.shade = 0.76 * u));
+    m.puff();
+    m.gone = true;
+    audio.leaves();
+    yield* wait(0.4);
+    for (let i = 0; i < 14; i++) {
+      cut(i);
+      audio.slice(i % 2 === 0);
+      player.jolt(2.5, 0.12);
+      yield* wait(0.15 - i * 0.006);
+    }
+    /* tudo para; ele já está do outro lado, guardando a espada */
+    yield* wait(0.5);
+    const s = h.x > ARENA.x ? -1 : 1;
+    Object.assign(m.body, { x: h.x + s * 56, y: h.y + 6, vx: 0, vy: 0, turn: 0, moving: false });
+    m.body.facing = s > 0 ? 'right' : 'left';
+    m.gone = false;
+    m.posed = undefined;
+    m.puff();
+    yield* wait(0.9);
+    audio.sheathe();
+    yield* wait(0.3);
+    for (let i = 0; i < 9; i++) cut(i * 3 + 1);
+    this.flare = 1;
+    audio.storm();
+    player.jolt(10, 0.9);
+    player.hit(0, 0.4);
+    hurt(vitals.get().life - 1);
+    m.puff();
+    player.low = true;
+    yield* wait(1.8, (u) => {
+      this.shade = 0.76 * (1 - u);
+      this.flare = Math.max(0, 1 - u * 2.4);
+      m.aura = 1 - u;
+    });
+    yield* this.after();
+  }
+  private *after(): Script {
+    const { master, player } = this,
+      again = mastered(game.get().quest),
+      T = SPRINGS_TALK;
+    this.fight = false;
+    player.pain = 0;
+    audio.mood('springs');
+    yield* wait(0.6);
+    master.face(player.body);
+    if (!again) {
+      yield* this.voices.say(T.derrota.slice(0, 2));
+      player.low = false;
+      this.face(master.x, master.y);
+      yield* this.voices.say(T.derrota.slice(2, 7));
+      this.aim = { x: SEATS[0].x - 20, y: SEATS[0].y - 14 };
+      yield* wait(0.8);
+      yield* this.voices.say(T.derrota.slice(7));
+      game.set({ quest: 'calm' });
+    } else {
+      yield* this.voices.say(T.revanche_fim);
+      player.low = false;
+    }
+    refill();
+    this.store();
+    this.route = [...WATCH];
+  }
+  /** o golpe leva uma parte da vida máxima */
+  private wound(share: number, from: Spot): void {
+    const { player } = this,
+      h = player.body;
+    if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
+    const far = Math.hypot(h.x - from.x, h.y - from.y) || 1,
+      n = Math.round(worth('life') * share),
+      { life } = vitals.get();
+    player.hit((h.x - from.x) / far, (h.y - from.y) / far);
+    hurt(Math.min(n, life - 1));
+    if (n >= life && this.master.phase === 1) this.act(this.retry());
+  }
+  protected override live(dt: number): void {
+    const { player, master, fight } = this,
+      h = player.body;
+    this.calm.update(dt);
+    this.horde.update(dt, h, true, () => {});
+    master.led = !fight && (this.route.length > 0 || this.staged);
+    const safe = player.rolling || player.tier > 0 || player.pain > 0 || this.staged;
+    master.update(dt, h, safe, !fight || this.staged, (n, from) => this.wound(n, from));
+    if (!fight || this.staged) return;
+    if (master.spent) return this.act(this.second());
+    if (master.phase === 2 && (master.spentTime > PATIENCE || vitals.get().life < worth('life') * WEAK))
+      this.act(this.storm());
+  }
+  protected override barred(): string | undefined {
+    return this.fight ? 'Não dá para abrir um portal no meio de uma luta!' : undefined;
+  }
+
+  /* ---------- a meditação ---------- */
+  private *meditate(seat: Spot): Script {
+    const { calm, player } = this,
+      first = !mastered(game.get().quest);
+    yield* this.lead(seat.x, seat.y + 16, 70);
+    yield* this.lead(seat.x, seat.y - 1, 46);
+    player.body.facing = 'down';
+    player.body.turn = 0;
+    player.low = true;
+    this.aim = { x: seat.x, y: seat.y - 6 };
+    audio.mood('calm');
+    game.set({ breathing: true });
+    yield* calm.run((text, s) => this.tell(text, s));
+    game.set({ breathing: false });
+    if (calm.whole || (!first && calm.score)) {
+      /* a primeira meditação sempre desperta a luz */
+      const got = first ? Math.max(calm.score, 10) : calm.score,
+        up = attune(got),
+        { level } = light.get();
+      if (up) {
+        calm.flourish();
+        audio.awaken();
+        player.jolt(5, 0.9);
+        this.tell(`${LIGHT_TEXT.name}: nível ${level}`, 3.4);
+      } else {
+        audio.success();
+        this.tell(`+${got} de harmonia`, 3);
+      }
+      yield* wait(up ? 2.2 : 1.4);
+    }
+    yield* calm.wake();
+    player.low = false;
+    if (first && calm.whole) yield* this.wakened(seat);
+    else yield* this.lead(seat.x, seat.y + 20, 60);
+    this.store();
+    audio.mood('springs');
+  }
+  /** as três habilidades, uma por vez */
+  private *wakened(seat: Spot): Script {
+    const { player, hunter, master } = this;
+    game.set({ quest: 'focus' });
+    yield* this.lead(seat.x - 34, seat.y + 40, 70);
+    this.aim = { x: seat.x - 34, y: seat.y + 20 };
+    master.face(player.body);
+    for (const art of ARTS) {
+      player.body.facing = art === 'lance' ? 'left' : 'down';
+      player.arts.release(art);
+      this.tell(`Nova habilidade: ${ART_TEXT[art].name}`, 2.2);
+      yield* wait(2.3);
+      player.arts.settle();
+    }
+    this.store();
+    this.face(hunter.body.x, hunter.body.y);
+    this.aim = undefined;
+    yield* this.voices.say(SPRINGS_TALK.desperta);
+    this.tell('F usa a luz. 1, 2 e 3 trocam a habilidade.', 7);
   }
 
   private *leave(): Script {
@@ -178,15 +480,39 @@ export class SpringsScene extends HighScene {
   protected blocked(x: number, y: number): boolean {
     return (
       bumps(SPRINGS_SOLID, x, y) ||
-      [...this.folk, this.hunter].some((n) => blocks(n.body, this.player.body, x, y))
+      (this.fight && clearing(x, y) > -8) ||
+      [...this.folk, ...(this.fight ? [] : [this.hunter])].some((n) => blocks(n.body, this.player.body, x, y))
     );
   }
   protected items(): readonly Item[] {
     return [];
   }
   protected offers(): Offer[] {
-    const { x, y } = this.hunter.body;
-    return [{ x, y, reach: 46, label: `Conversar: ${CITY_FOLK.veteran}`, act: () => this.meeting() }];
+    const { x, y } = this.hunter.body,
+      { quest } = game.get(),
+      out: Offer[] = [];
+    if (this.fight) return out;
+    if (since(quest, 'calm'))
+      for (const s of SEATS)
+        out.push({ x: s.x, y: s.y, reach: 38, label: 'Meditar', act: () => this.meditate(s) });
+    /* andando, ele não para para conversar */
+    if (!this.route.length)
+      out.push({
+        ...{ x, y, reach: 46 },
+        label:
+          quest === 'duel'
+            ? 'Começar a luta'
+            : mastered(quest)
+              ? 'Lutar de novo'
+              : `Conversar: ${CITY_FOLK.veteran}`,
+        act: () => (quest === 'calm' ? this.waiting() : since(quest, 'duel') ? this.duel() : this.meeting()),
+      });
+    return out;
+  }
+  private *waiting(): Script {
+    this.face(this.hunter.body.x, this.hunter.body.y);
+    this.master.face(this.player.body);
+    yield* this.voices.say(SPRINGS_TALK.espera);
   }
   protected play(): void {
     const { player } = this;
@@ -194,7 +520,16 @@ export class SpringsScene extends HighScene {
   }
 
   protected stir(dt: number): void {
-    const h = this.player.body;
+    const h = this.player.body,
+      to = this.route[0];
+    if (to) {
+      const b = this.hunter.body,
+        far = Math.hypot(to[0] - b.x, to[1] - b.y);
+      if (far < 5) {
+        this.route.shift();
+        if (!this.route.length) this.master.face(h);
+      } else steer(b, ((to[0] - b.x) / far) * 88, ((to[1] - b.y) / far) * 88, dt, 88, 1.6);
+    }
     for (const n of this.folk) {
       const { body: b, route } = n;
       if (!route) {
@@ -230,9 +565,11 @@ export class SpringsScene extends HighScene {
           ...look(b),
           t: t + b.x,
           low: !!low,
+          weapon: n === this.hunter && !low ? 'katana' : undefined,
           talking: Math.floor(t * 7) % 2 === 0 && voices.speaker === who,
         });
-        if (n === this.hunter) this.blade(x, b);
+        /* ao lado do fogo, a espada descansa no chão */
+        if (n === this.hunter && low) this.blade(x, b);
       },
     };
   }
@@ -250,23 +587,43 @@ export class SpringsScene extends HighScene {
   protected draw(): void {
     const { t, player } = this,
       { cam } = player,
+      { master, fight } = this,
+      dusk = since(game.get().quest, 'duel') ? NIGHT : GLOOM,
       seen = (X: number, Y: number, r: number) =>
         Math.abs(X - cam.x) < 400 + r && Math.abs(Y - cam.y) < 280 + r,
       more: Prop[] = [];
-    for (const n of [...this.folk, this.hunter]) if (seen(n.body.x, n.body.y, 40)) more.push(this.drawn(n));
+    if (fight) more.push(...master.props(Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'veteran'));
+    for (const n of fight ? this.folk : [...this.folk, this.hunter])
+      if (seen(n.body.x, n.body.y, 40)) more.push(this.drawn(n));
     for (const [who, X, Y, facing] of BATHERS)
       if (seen(X, Y, 40)) more.push({ base: Y, draw: (x) => bather(x, who, X, Y, t, facing) });
     this.scenery(
       {
         map: springsMap(),
         props: SPRINGS_PROPS,
-        lights: SPRINGS_LIGHTS,
-        gloom: GLOOM,
+        lights: fight ? [...SPRINGS_LIGHTS, ...master.lights()] : SPRINGS_LIGHTS,
+        gloom: dusk,
         snow: 0,
-        ground: (x) => springsFloor(x, t, seen),
+        ground: (x) => {
+          springsFloor(x, t, seen);
+          if (fight) master.ground(x);
+        },
         air: (x) => {
-          springsAir(x, t, GLOOM, seen);
+          springsAir(x, t, dusk, seen);
           leaves(x, t, cam.x, cam.y);
+          const cover = (rgb: string, a: number) => {
+            if (a <= 0.01) return;
+            x.fillStyle = `rgba(${rgb},${a.toFixed(3)})`;
+            x.fillRect(cam.x - 700, cam.y - 500, 1400, 1000);
+          };
+          cover('3,10,14', this.shade);
+          if (fight) {
+            curtain(x, 360, 1618, t);
+            master.over(x, !this.staged);
+            this.horde.over(x);
+          }
+          this.calm.draw(x, player.body.x, player.body.y, 700, 500);
+          cover('224,255,240', this.flare * 0.85);
         },
       },
       more,

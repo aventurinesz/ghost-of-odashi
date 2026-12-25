@@ -10,7 +10,7 @@ import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
 import { SHRINE } from '../pixel/sakuraField';
-import { SPRINGS_DEN, SPRINGS_START } from '../pixel/springs';
+import { ARENA, SEATS, SPRINGS_DEN, SPRINGS_START } from '../pixel/springs';
 import { HOME_DOOR, POSTS } from '../pixel/village';
 import { game, type GameState } from '../state/game';
 import type { Dot } from '../state/radar';
@@ -107,6 +107,12 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
       return HUNTS.some((id) => !tasks.over(id)) && !HUNTS.some(tasks.open) ? CAPTAIN : undefined;
     case 'south':
       return here === 'castle' ? ['castle', [HALL_DOOR]] : ['springs', [SPRINGS_DEN]];
+    case 'ally':
+      return ['springs', [SPRINGS_DEN]];
+    case 'duel':
+      return ['springs', [at(ARENA.x, ARENA.y)]];
+    case 'calm':
+      return ['springs', [SEATS[0]]];
     case 'summoned':
     case 'report':
       return here === 'castle' ? ['castle', [HALL_SEAT]] : ['city', [at(CASTLE.x, 350)]];

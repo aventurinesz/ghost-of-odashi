@@ -1,4 +1,4 @@
-import { armed, game, radiant, travels } from '../state/game';
+import { armed, game, mastered, radiant, travels } from '../state/game';
 import { arsenal } from '../state/purse';
 
 const CONTROLS: [string, string][] = [
@@ -19,6 +19,13 @@ const SWAP: [string, string] = ['Q', 'trocar de arma'];
 /** só depois de aprender com Matsumai */
 const PORTAL: [string, string] = ['T', 'abrir portal'];
 
+/** só depois da primeira meditação */
+const ARTS: [string, string][] = [
+  ['F', 'habilidade de luz'],
+  ['1, 2, 3 ou R', 'trocar de habilidade'],
+  ['H', 'poder de luz'],
+];
+
 /** Lista das teclas, na dica do começo. */
 export function Controls() {
   const state = game.use(),
@@ -34,6 +41,7 @@ export function Controls() {
       {[
         ...CONTROLS.slice(0, 4),
         ...(many ? [SWAP] : []),
+        ...(mastered(quest) ? ARTS : []),
         ...(travels(quest) ? [PORTAL] : []),
         ...CONTROLS.slice(4),
       ].map(([key, what]) => (

@@ -17,6 +17,7 @@ import {
   WHIRL,
 } from '../pixel/moves';
 import { empowered } from '../state/game';
+import { radiance } from '../state/light';
 import { worth } from '../state/stats';
 
 export interface Blow {
@@ -349,6 +350,49 @@ export const FIRE_HIT: Blow = {
   shake: 0,
 };
 
+/** Lança Celeste: em cada um que o raio atravessa */
+export const LANCE_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 52,
+  reach: 26,
+  arc: -0.9,
+  all: true,
+  push: 260,
+  lift: 120,
+  stop: 0.02,
+  shake: 0,
+  light: true,
+};
+/** Maré Serena: em cada um que a onda alcança; o tamanho dela fica em radiance.ts */
+export const TIDE_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 24,
+  reach: 100,
+  arc: -1,
+  all: true,
+  push: 230,
+  lift: 130,
+  stop: 0,
+  shake: 0,
+  light: true,
+};
+/** Véu da Lua: o empurrão em quem bate nele */
+export const VEIL_HIT: Blow = {
+  time: 1,
+  step: 0,
+  damage: 8,
+  reach: 62,
+  arc: -1,
+  all: true,
+  push: 270,
+  lift: 100,
+  stop: 0,
+  shake: 0,
+  light: true,
+};
+
 /** BÔNUS: golpe no ar, golpe saindo do rolamento e ataque forte logo depois de acertar o terceiro soco */
 export const BOOST = { air: 1.25, rush: 1.3, finish: 1.25 };
 /** quanto os golpes do braço de luz crescem com o poder do Yurai-chefe */
@@ -375,7 +419,7 @@ export const damageOf = ({ blow, boost }: Swing): number =>
   Math.round(
     blow.damage *
       boost *
-      (blow.light && empowered() ? EMBER_BOOST : 1) *
+      (blow.light ? radiance() * (empowered() ? EMBER_BOOST : 1) : 1) *
       (1 + worth('strength') / 100) *
       (1 + (Math.random() * 2 - 1) * VARY),
   );

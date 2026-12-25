@@ -38,16 +38,28 @@ import {
   mud,
   onsen,
   screen,
+  seat,
   trophies,
 } from './springsArt';
+import { post } from './training';
 import { bench, bush, cedar, house, still, type VillageProp } from './village';
 
 /*
  * O VALE DAS TERMAS visto de cima. A estrada da cidade desce do norte por uma fenda no paredão. Do alto cai uma
  * cachoeira quente, que vira o rio do vale: a oeste dele ficam a rua das hospedarias, o santuário e a casa de banho;
  * a leste, as termas ao ar livre e os terraços brancos; ao sul, o gêiser e a cabana do caçador, entre os bambus.
+ * Da cabana, uma trilha desce até a clareira onde ele treina.
  */
-const SPRINGS = { w: 1440, h: 1560 };
+const SPRINGS = { w: 1440, h: 1880 };
+/** o vale acaba aqui; mais ao sul, só a trilha e a clareira de bambu têm chão */
+const SOUTH = 1486;
+/** A CLAREIRA onde o caçador treina: o meio dela, onde ele espera, e o tamanho */
+export const ARENA = { x: 360, y: 1700, a: 176, b: 88 };
+/** AS PEDRAS DE MEDITAÇÃO: a da clareira e a da cachoeira */
+export const SEATS = [
+  { x: 450, y: 1650 },
+  { x: 1066, y: 376 },
+] as const;
 /** onde se chega pela estrada, e a partir de onde se volta para a cidade */
 export const SPRINGS_START = { x: 340, y: 104 };
 export const SPRINGS_BACK = 52;
@@ -95,9 +107,16 @@ const TRAILS: Way[] = [
   [470, 1130, 392, 1226, 15],
   [392, 1226, 330, 1300, 17],
   [560, 1180, 626, 1284, 13],
+  [336, 1380, 350, 1490, 16],
+  [350, 1490, 360, 1630, 17],
 ];
 const plaza = (x: number, y: number): number => pad(x, y, 640, 796, 176, 82, 26);
 const camp = (x: number, y: number): number => pad(x, y, 292, 1340, 122, 60, 54);
+
+/** distância até a beira da clareira: negativa dentro dela */
+export const clearing = (x: number, y: number): number => pad(x, y, ARENA.x, ARENA.y, ARENA.a, ARENA.b, 72);
+/** o chão da mata do sul */
+const grove = (x: number, y: number): number => min(clearing(x, y), along(TRAILS, x, y));
 
 /* ---------- construções ---------- */
 const INN = { X: 160, base: 640, w: 260 };
@@ -139,6 +158,10 @@ const LAMPS: [number, number][] = [
   [254, 850],
   [1330, 700],
   [1350, 930],
+  [262, 1628],
+  [474, 1626],
+  [240, 1776],
+  [482, 1776],
 ];
 const JIZOS: [number, number][] = [
   [386, 190],
@@ -200,7 +223,7 @@ const over = (x: number, y: number): boolean =>
 
 const EDGE = 78;
 function ground(x: number, y: number): 'land' | 'wall' {
-  if (x < EDGE || x > SPRINGS.w - EDGE || y > SPRINGS.h - 74) return 'wall';
+  if (x < EDGE || x > SPRINGS.w - EDGE || (y > SOUTH && grove(x, y) > -8)) return 'wall';
   if (y < low(x) + 9) return gorge(x, y) < -8 ? 'land' : 'wall';
   if (over(x, y)) return 'land';
   return max(pooled(x, y), flow(x, y)) > -8 || basin(x, y) > -6 || steps(x, y) > -0.05 ? 'wall' : 'land';
@@ -218,16 +241,18 @@ const busy = (x: number, y: number): number =>
     along(TRAILS, x, y),
     plaza(x, y),
     camp(x, y),
+    clearing(x, y),
+    ...SEATS.map((s) => Math.hypot(x - s.x, y - s.y) - 30),
     -max(pooled(x, y), flow(x, y)),
     -steps(x, y) * 110,
     vent(x, y),
     built(x, y) + 8,
   );
-for (let row = 0; row < 27; row++)
+for (let row = 0; row < 34; row++)
   for (let i = 0; i < 26; i++) {
     const x = floor(i * 58 + (row % 2) * 29 + hash(i, row + 3) * 26 - 12),
       y = floor(262 + row * 50 + hash(row, i + 50) * 24),
-      side = x < EDGE + 6 || x > SPRINGS.w - EDGE - 6 || y > SPRINGS.h - 80;
+      side = x < EDGE + 6 || x > SPRINGS.w - EDGE - 6 || y > SOUTH - 6;
     if (y < low(x) + 30 || Math.hypot(x - HUT.x, y - HUT.y) < 70) continue;
     if (busy(x, y) < 16 || [36, 70, 104].some((up) => busy(x, y - up) < (side ? 2 : 14))) {
       /* onde não cabe uma árvore, às vezes cabe uma moita */
@@ -241,7 +266,7 @@ for (let row = 0; row < 27; row++)
       continue;
     }
     if (!side && cloud(x, y, 130, 9) < 0.36) continue;
-    const wild = x < 470 && y > 1150;
+    const wild = x < 470 + cl((y - 1400) / 60) * 180 && y > 1150;
     TREES.push({
       x,
       y,
@@ -265,6 +290,10 @@ export const SPRINGS_SOLID: Box[] = [
   { x: HUT.x - 40, y: HUT.y - 40, w: 80, h: 40 },
   ...[-41, 41].map((d) => ({ x: 212 + d - 7, y: 838, w: 14, h: 8 })),
   { x: 262, y: 1272, w: 56, h: 8 },
+  { x: 292, y: 1618, w: 56, h: 8 },
+  ...SEATS.map((s) => ({ x: s.x - 22, y: s.y - 14, w: 44, h: 13 })),
+  { x: 199, y: 1692, w: 14, h: 7 },
+  { x: 207, y: 1728, w: 14, h: 7 },
   { x: 556, y: 752, w: 50, h: 9 },
   { x: 1060, y: 660, w: 40, h: 9 },
 ];
@@ -273,6 +302,7 @@ const GRASS: Tones = ['#29382c', '#3b4a33', '#55603c', '#747a4a', '#9a965e'];
 const HOT: Tones = ['#17505c', '#24707a', '#3d9698', '#72c2ba', '#c8f0e4'];
 const PAVE: Tones = ['#4c4648', '#686062', '#857c78', '#a0968e', '#bdb2a4'];
 const CREAM: Tones = ['#8a7a68', '#b4a48c', '#d8cab0', '#f0e6d0', '#fffaec'];
+const SAND: Tones = ['#3c3430', '#57493f', '#75624f', '#948067', '#b5a283'];
 const SULPHUR: Tones = ['#5c4c30', '#86703e', '#ac9450', '#ccb868', '#e8dc94'];
 
 function water(X: number, Y: number, d: number, T = HOT): string {
@@ -344,6 +374,22 @@ function soil(X: number, Y: number): string {
       );
     return blocks(PAVE, X, Y, 19, 11, 0.54 - (lane > -4 ? 0.22 : 0) + (cloud(X, Y, 44, 2) - 0.5) * 0.24);
   }
+  const ring = clearing(X, Y) + rag;
+  if (ring < 0) {
+    /* terra batida por anos de treino, riscada em círculos como um jardim de areia */
+    const far = Math.hypot(X - ARENA.x, (Y - ARENA.y) * 1.65) + (cloud(X, Y, 30, 6) - 0.5) * 10,
+      rake = far > 26 && far < 150 ? sin(far * 0.62) * 0.13 : 0;
+    return tone(
+      SAND,
+      cl(
+        0.46 + rake + (cloud(X, Y, 26, 5) - 0.5) * 0.4 + (hash(X, Y) - 0.5) * 0.14 - cl(1 + ring / 13) * 0.3,
+        0,
+        0.99,
+      ),
+      X,
+      Y,
+    );
+  }
   const v = vent(X, Y);
   if (v < 0)
     return tone(
@@ -406,7 +452,7 @@ function* paint(): Generator<void, HTMLCanvasElement> {
       if (i % 4 === 0) pebble(x, X, Y, i, ['#4a3a24', '#b8a45c', '#f0e8a8']);
       continue;
     }
-    if (!paved && camp(X, Y) > -4) {
+    if (!paved && min(camp(X, Y), clearing(X, Y)) > -4) {
       if (i % 7 === 0) pebble(x, X, Y, i, ['#2e2a2c', '#6e6a66', '#9c988e']);
       if (i % 3 === 0 && cloud(X, Y, 34, 17) > 0.42) tuft(x, X, Y, GRASS, i);
     }
@@ -433,7 +479,7 @@ function* paint(): Generator<void, HTMLCanvasElement> {
     }
     yield;
   }
-  for (let i = 0; i < 74; i++) {
+  for (let i = 0; i < 93; i++) {
     const Y = 350 + i * 16.4,
       s = i % 2 ? 1 : -1,
       X = stream(Y) + s * (WIDE + 5 + hash(i, 7) * 4);
@@ -547,6 +593,12 @@ export const SPRINGS_PROPS: VillageProp[] = [
   still(762, [548, 738, 64, 32], (x) => bench(x, 556, 762, 48)),
   still(669, [1050, 646, 60, 30], (x) => buckets(x, 1066, 668)),
   still(1280, [254, 1196, 74, 94], (x) => trophies(x, 266, 1280)),
+  still(1626, [284, 1542, 74, 94], (x) => trophies(x, 296, 1626)),
+  ...SEATS.map((s) => still(s.y - 6, [s.x - 40, s.y - 46, 80, 60], (x, f) => seat(x, s.x, s.y, f), 4, 5)),
+  ...[
+    [206, 1699],
+    [214, 1735],
+  ].map(([X, Y]) => still(Y!, [X! - 16, Y! - 46, 36, 52], (x) => post(x, X!, Y!, 0))),
   /* o corrimão da frente das pontes */
   ...BRIDGES.map((b) => {
     const X = floor(stream(b)) - 46;
@@ -595,6 +647,7 @@ export const SPRINGS_LIGHTS: Light[] = [
   [INN.X + INN.w / 2, INN.base - 120, 150, 0.8],
   [SHRINE.X + SHRINE.w / 2, SHRINE.base - 18, 74, 0.85],
   [CAMP.x, CAMP.y - 8, 110, 0.95],
+  ...SEATS.map((s): Light => [s.x, s.y - 12, 54, 0.6]),
 ];
 
 type Seen = (X: number, Y: number, r: number) => boolean;
@@ -632,8 +685,8 @@ export function springsFloor(x: Ctx, t: number, seen: Seen): void {
     }
   }
   /* o rio */
-  for (let i = 0; i < 230; i++) {
-    const Y = 340 + ((hash(i, 2) * 1210 + t * (16 + hash(i, 4) * 16)) % 1210),
+  for (let i = 0; i < 290; i++) {
+    const Y = 340 + ((hash(i, 2) * 1520 + t * (16 + hash(i, 4) * 16)) % 1520),
       X = stream(Y) + (hash(i, 1) - 0.5) * 54;
     if (!seen(X, Y, 8) || over(X, Y)) continue;
     ripple(x, X, Y, 4 + (i % 4) * 3, 0.6 * sin(((t * 0.5 + hash(i, 3)) % 1) * Math.PI), '214,246,238');
@@ -702,6 +755,9 @@ export function springsAir(x: Ctx, t: number, dusk: number, seen: Seen): void {
       for (const a of [-26, 26])
         glow(x, s.X + s.w / 2 + a, s.base - 36, 26, '255,140,70', 0.14 + dusk * 0.34 + f);
   if (seen(CAMP.x, CAMP.y, 100)) glow(x, CAMP.x, CAMP.y - 10, 84, '255,132,56', 0.3 + dusk * 0.3 + f * 2);
+  /* as pedras de meditação guardam um resto de luz */
+  for (const s of SEATS)
+    if (seen(s.x, s.y, 50)) glow(x, s.x, s.y - 8, 40, '110,180,255', 0.2 + 0.08 * sin(t * 1.7));
   /* a água guarda a luz do fim da tarde */
   for (const p of POOLS)
     if (seen(p.x, p.y, p.a)) glow(x, p.x, p.y, p.a * 1.05, '90,220,210', 0.1 + dusk * 0.16);
@@ -727,7 +783,7 @@ export function springsAir(x: Ctx, t: number, dusk: number, seen: Seen): void {
   if (seen(FOOTBATH.x, FOOTBATH.y, 90)) mist(FOOTBATH.x, FOOTBATH.y, FOOTBATH.a, FOOTBATH.b, 10, 0.5);
   if (seen(TERRACE.x, TERRACE.y, 220)) mist(TERRACE.x, TERRACE.y, TERRACE.a * 0.8, TERRACE.b * 0.8, 24, 0.55);
   if (seen(FALL.x, 220, 120)) mist(FALL.x, 236, 50, 14, 20, 0.85);
-  for (let Y = 380; Y < 1500; Y += 74) if (seen(stream(Y), Y, 60)) mist(stream(Y), Y, 30, 34, 5, 0.42);
+  for (let Y = 380; Y < 1860; Y += 74) if (seen(stream(Y), Y, 60)) mist(stream(Y), Y, 30, 34, 5, 0.42);
   if (seen(VENT.x, VENT.y - 60, 160)) geyser(x, VENT.x, VENT.y - 2, t);
   for (const [X, Y] of [
     [230, 470],

@@ -420,7 +420,15 @@ export abstract class HighScene extends StageScene {
     things.sort((a, b) => a.base - b.base).forEach((p) => p.draw(x, t));
     x.restore();
     skyShade(v, t, ox, oy, 1 - look.gloom);
-    night(v, ox, oy, t, look.gloom, [[h.x, h.y - 18, 70, 0.4], ...this.warp.lights()], look.lights);
+    night(
+      v,
+      ox,
+      oy,
+      t,
+      look.gloom,
+      [[h.x, h.y - 18, 70, 0.4], ...this.warp.lights(), ...player.arts.lights()],
+      look.lights,
+    );
     x.save();
     x.translate(-ox, -oy);
     look.air(x);

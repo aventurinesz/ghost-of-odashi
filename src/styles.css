@@ -1614,6 +1614,206 @@ button:hover > .glyph.level {
 .stat button[aria-disabled='true'] small {
   color: #8a806e;
 }
+/* ---- habilidades de luz ---- */
+.arts {
+  position: absolute;
+  right: 14px;
+  bottom: 2.4vh;
+  z-index: 2;
+  display: grid;
+  grid-template: 'list use' auto 'name name' auto / auto 84px;
+  gap: 6px 10px;
+  align-items: center;
+}
+.arts button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #35507a;
+  border-radius: 50%;
+  background: rgba(14, 18, 32, 0.9);
+  box-shadow: 0 0 0 3px #0c0a0e;
+  touch-action: none;
+  user-select: none;
+}
+.arts canvas {
+  image-rendering: pixelated;
+}
+.art-list {
+  display: flex;
+  grid-area: list;
+  gap: 9px;
+}
+.art-list button {
+  width: 44px;
+  height: 44px;
+}
+.art-list canvas {
+  width: 24px;
+  height: 24px;
+  opacity: 0.6;
+}
+.art-list button[aria-pressed='true'],
+.arts button:hover,
+.arts button:focus-visible {
+  outline: 0;
+  border-color: #9fe2ff;
+  border-radius: 50%;
+  background: #1c2c4c;
+}
+.art-list [aria-pressed='true'] canvas {
+  opacity: 1;
+}
+.arts b {
+  position: absolute;
+  right: -4px;
+  bottom: -5px;
+  min-width: 17px;
+  padding: 0 3px;
+  border: 2px solid #0c0a0e;
+  background: #24365c;
+  color: #e6f4ff;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+.arts .art-use {
+  grid-area: use;
+  width: 84px;
+  height: 84px;
+}
+.art-use canvas {
+  width: 48px;
+  height: 48px;
+}
+/* o descanso: uma sombra redonda que se abre até a habilidade voltar */
+.art-use::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgba(6, 6, 14, 0.8) var(--rest), transparent 0);
+}
+.arts .art-use.full {
+  border-color: #9fe2ff;
+  animation: art-full 0.4s;
+}
+@keyframes art-full {
+  30% {
+    background: #74c0ff;
+    box-shadow: 0 0 22px 8px rgba(92, 184, 255, 0.8);
+  }
+}
+.arts .art-use b {
+  z-index: 1;
+  right: 2px;
+  bottom: -2px;
+  font-size: 19px;
+}
+.art-name {
+  grid-area: name;
+  color: #cfeaff;
+  font-size: 20px;
+  line-height: 1;
+  text-align: right;
+  text-shadow:
+    2px 0 #0c0a0e,
+    -2px 0 #0c0a0e,
+    0 2px #0c0a0e,
+    0 -2px #0c0a0e;
+}
+/* a dica da meditação, com o botão de parar */
+.prompt.breath {
+  bottom: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  max-width: calc(100% - 24px);
+}
+.breath button {
+  padding: 2px 12px;
+  border: 2px solid #96794a;
+  border-radius: 0;
+  background: #2c2229;
+  color: #f0cf8a;
+  font-size: 20px;
+}
+.lights .stat-text {
+  padding-right: 14px;
+}
+.stat.light {
+  --tone: #74c0ff;
+}
+.stat.light .stat-text b {
+  color: #9fe2ff;
+}
+.harmony {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #cfeaff;
+  font-size: 20px;
+}
+.harmony-bar {
+  flex: 1;
+  height: 14px;
+  border: 2px solid #35507a;
+  background: #0f0b12;
+}
+.harmony-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#cfeeff 0 25%, #74c0ff 25% 70%, #2c62cc 70%);
+}
+.pause-box.stats.lights {
+  width: min(680px, 100%);
+}
+.stats .art-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.art-cards li {
+  display: grid;
+}
+.art-cards button {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-content: start;
+  padding: 12px 10px;
+  border: 2px solid #35507a;
+  border-radius: 0;
+  background: #131a2a;
+  color: #cbd6e6;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.art-cards canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.art-cards b {
+  color: #9fe2ff;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+.art-cards em {
+  color: #8fa6c8;
+  font-size: 17px;
+  font-style: normal;
+}
+.art-cards button:hover,
+.art-cards button:focus-visible,
+.art-cards button[aria-pressed='true'] {
+  outline: 0;
+  border-color: #9fe2ff;
+  border-radius: 0;
+  background: #1c2c4c;
+}
 .pads {
   position: absolute;
   left: 16px;
@@ -1734,7 +1934,8 @@ button:hover > .glyph.level {
     padding: 18px 14px 16px;
   }
   .wares,
-  .ports {
+  .ports,
+  .stats .art-cards {
     grid-template-columns: minmax(0, 1fr);
   }
   .pause-box.travel {
@@ -1817,8 +2018,17 @@ button:hover > .glyph.level {
   }
   .hint,
   .talk kbd,
-  .prompt b {
+  .prompt b,
+  .arts b,
+  .art-name {
     display: none;
+  }
+  .arts {
+    bottom: calc(3vh + 172px);
+  }
+  .arts .art-use {
+    width: 78px;
+    height: 78px;
   }
   .prompt {
     bottom: calc(3vh + 190px);
@@ -1863,6 +2073,37 @@ button:hover > .glyph.level {
   }
   .prompt {
     bottom: calc(3vh + 70px);
+  }
+}
+/* as habilidades de luz no toque: deitado, ao lado dos golpes; em pé, embaixo do botão de conversar */
+@media (any-pointer: coarse) and (max-height: 480px) {
+  .arts {
+    right: 188px;
+    bottom: 9px;
+    grid-template-columns: auto 60px;
+  }
+  .arts .art-use {
+    width: 60px;
+    height: 60px;
+  }
+  .art-use canvas {
+    width: 36px;
+    height: 36px;
+  }
+  .art-list {
+    gap: 7px;
+  }
+  .art-list button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (any-pointer: coarse) and (max-width: 600px) {
+  .game:has(.arts) .prompt:not(.breath) {
+    bottom: calc(3vh + 274px);
+  }
+  .game:has(.arts) .caption {
+    bottom: calc(3vh + 350px);
   }
 }
 

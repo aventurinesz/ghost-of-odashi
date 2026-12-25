@@ -1,6 +1,8 @@
 import { STAT_TEXT } from '../art/trainingScript';
 import { EMBER_TEXT } from '../art/cityScript';
-import { empowered, game } from '../state/game';
+import { LIGHT_TEXT } from '../art/lightScript';
+import { empowered, game, meditates } from '../state/game';
+import { light, shineOf } from '../state/light';
 import { saveNow } from '../state/save';
 import { STATS, TOP, costOf, stats, worth, type Stat } from '../state/stats';
 import { raise } from '../state/vitals';
@@ -59,8 +61,31 @@ function Row({ stat }: { stat: Stat }) {
   );
 }
 
+/** o poder de luz, que não se compra: só mostra o nível e abre a tela dele */
+function LightRow({ onOpen }: { onOpen: () => void }) {
+  const { level } = light.use();
+  return (
+    <li className="stat light">
+      <span className="stat-seal">
+        <Icon name="light" />
+      </span>
+      <div className="stat-text">
+        <b>{LIGHT_TEXT.name}</b>
+        <small>{LIGHT_TEXT.about}</small>
+        <span className="stat-level" role="img" aria-label={`Nível ${level} de ${TOP}`}>
+          {Array.from({ length: TOP }, (_, i) => (
+            <i key={i} className={i < level ? 'on' : ''} />
+          ))}
+        </span>
+        <span className="stat-worth">+{shineOf(level)}%</span>
+      </div>
+      <button onClick={onOpen}>Ver</button>
+    </li>
+  );
+}
+
 /** Atributos: gastar a experiência do treino. O jogo fica parado enquanto a tela está aberta. */
-export function StatsPanel({ onClose }: { onClose: () => void }) {
+export function StatsPanel({ onClose, onLight }: { onClose: () => void; onLight: () => void }) {
   const { xp } = stats.use();
   const close = useSheet('c', onClose);
 
@@ -75,6 +100,7 @@ export function StatsPanel({ onClose }: { onClose: () => void }) {
           {STATS.map((k) => (
             <Row key={k} stat={k} />
           ))}
+          {meditates(game.get().quest) && <LightRow onOpen={onLight} />}
         </ul>
         {empowered() && <p className="stats-ember">{EMBER_TEXT}</p>}
         <p className="pause-note">Treine nos troncos para ganhar experiência.</p>

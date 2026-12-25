@@ -10,7 +10,7 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para abrir portais -> na cidade do grande shogunato -> caçando com a guarda da cidade -> chamado ao castelo pelo carteiro -> depois da audiência, tentando encontrar Matsumai -> no campo de sakuras -> Matsumai despertada, a conversa com ela -> com o poder de entrar em Nokori, de volta ao shogun -> a caminho do caçador das termas -> caçador encontrado */
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para abrir portais -> na cidade do grande shogunato -> caçando com a guarda da cidade -> chamado ao castelo pelo carteiro -> depois da audiência, tentando encontrar Matsumai -> no campo de sakuras -> Matsumai despertada, a conversa com ela -> com o poder de entrar em Nokori, de volta ao shogun -> a caminho do caçador das termas -> caçador encontrado, horas de conversa -> desafiado a lutar na clareira de bambu -> vencido, falta meditar pela primeira vez -> a luz do braço sob controle, com as três habilidades */
 export const QUESTS = [
   'none',
   'go',
@@ -44,6 +44,9 @@ export const QUESTS = [
   'report',
   'south',
   'ally',
+  'duel',
+  'calm',
+  'focus',
 ] as const;
 export type Quest = (typeof QUESTS)[number];
 /** a história já chegou a este ponto? */
@@ -56,6 +59,10 @@ export const maimed = (q: Quest): boolean => q === 'lost' || q === 'flee';
 export const radiant = (q: Quest): boolean => since(q, 'forge');
 /** já ganhou a katana curta? */
 export const armed = (q: Quest): boolean => since(q, 'blade');
+/** já conhece a meditação? */
+export const meditates = (q: Quest): boolean => since(q, 'calm');
+/** já controla as habilidades de luz? */
+export const mastered = (q: Quest): boolean => since(q, 'focus');
 /** o arroz já foi entregue? */
 export const delivered = (q: Quest): boolean => since(q, 'elder');
 
@@ -85,6 +92,8 @@ export interface GameState {
   talk: { who: string; face: Face; text: string; warped?: boolean } | undefined;
   /** o que dá para fazer aqui perto, como conversar ou abrir a porta */
   near: string | undefined;
+  /** meditando: as teclas só acompanham a respiração */
+  breathing: boolean;
   /** quem joga já pode andar */
   free: boolean;
   quest: Quest;
@@ -126,6 +135,7 @@ export const game = createStore<GameState>({
   hero: 'odashi',
   talk: undefined,
   near: undefined,
+  breathing: false,
   free: false,
   quest: 'none',
   reaped: 0,

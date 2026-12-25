@@ -1,6 +1,7 @@
 import { fade } from '../../art/frame';
 import { ss } from '../../art/util';
 import { REVEAL, paintReveal, paintTitle } from '../../art/title';
+import { light } from '../../state/light';
 import { audio } from '../../audio/AudioDirector';
 import { calm, game, trained } from '../../state/game';
 import { readSave } from '../../state/save';
@@ -62,6 +63,7 @@ export class TitleScene extends StageScene {
         game.set({ hero, quest, reaped, lesson, count, tasks, met, night: trained(quest) });
         game.set({ coins, weapons, weapon, shop: false });
         stats.set(resume.stats);
+        light.set({ ...resume.light, rest: 0 });
         refill();
         this.scene.start(place, { back: true, at: { x, y } });
         return;

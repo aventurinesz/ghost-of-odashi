@@ -26,6 +26,9 @@ export const GOALS: Partial<Record<Quest, string>> = {
   seek: 'Imagine Matsumai e abra um portal',
   field: 'Encontre Matsumai entre as sakuras',
   report: 'Conte ao shogun o que Matsumai disse',
+  ally: 'Converse com o caçador, ao lado do fogo',
+  duel: 'Siga o caçador até a clareira de bambu',
+  calm: 'Sente-se na pedra da clareira e medite',
   south: 'Saia pelo portão sul e procure o caçador nas termas',
 };
 /** todas as caçadas entregues, com o carteiro ainda por chegar */

@@ -1,7 +1,9 @@
 import type { Ctx } from '../art/util';
+import type { Art } from '../state/light';
 import type { Stat } from '../state/stats';
 
-/** DESENHOS DOS ATRIBUTOS: 16 por 16 pontos. Linhas de 8 são a metade esquerda, e a direita é o espelho dela. */
+export type IconName = Stat | Art | 'light';
+/** DESENHOS DOS ATRIBUTOS e das habilidades de luz: 16 por 16 pontos. Linhas de 8 são a metade esquerda, e a direita é o espelho dela. */
 export const ICON = 16;
 const COLORS: Record<string, string> = {
   k: '#1a0d14',
@@ -14,8 +16,88 @@ const COLORS: Record<string, string> = {
   S: '#e2ae84',
   G: '#d8e68c',
   e: '#55782f',
+  D: '#182a5e',
+  b: '#2c62cc',
+  B: '#74c0ff',
+  W: '#f0faff',
 };
-const ROWS: Record<Stat, string[]> = {
+const ROWS: Record<IconName, string[]> = {
+  /* flor de lótus acesa */
+  light: [
+    '........',
+    '.......k',
+    '......kW',
+    '......kW',
+    '.....kBW',
+    '.....kBW',
+    '...kkkBW',
+    '..kBbkBB',
+    '..kBBkBB',
+    '.kkbBBkB',
+    'kBbkbBBk',
+    'kBBbkbBB',
+    '.kBBbbbB',
+    '..kkBBbb',
+    '....kkkk',
+    '........',
+  ],
+  /* cúpula, com a lua dentro */
+  veil: [
+    '........',
+    '....kkkk',
+    '..kkBBBB',
+    '.kBBWWBB',
+    '.kBWbbbb',
+    'kBWbbDDD',
+    'kBWbDDDD',
+    'kBbbDDWW',
+    'kBbDDWBB',
+    'kBbDDWBb',
+    'kBbDDWBb',
+    'kBbDDDWB',
+    'kBbbDDDW',
+    '.kBbbDDD',
+    '..kBBbbb',
+    '...kkkkk',
+  ],
+  /* lança */
+  lance: [
+    '.............kkk',
+    '...........kkWWk',
+    '..........kBWWWk',
+    '.....k...kBWWWk.',
+    '....kBk.kBWWWk..',
+    '.....kBkBWWWk...',
+    '......kBWWBk....',
+    '.......kWBBk....',
+    '......kBWkBBk...',
+    '.....kBWk.kBk...',
+    '....kBWk...k....',
+    '...kBWk.........',
+    '..kbBk..........',
+    '.kbbk...........',
+    'kbbk............',
+    '.kk.............',
+  ],
+  /* onda em espiral */
+  tide: [
+    '.....kkkkkk.....',
+    '...kkBBBBBBkk...',
+    '..kBBWWWWWBBBk..',
+    '.kBWWkkkkkWBBBk.',
+    '.kBWk.....kWBBk.',
+    'kBWk..kkk..kWBBk',
+    'kBWk.kBBBk.kWBBk',
+    'kBWk.kWkBBkWBBk.',
+    'kBBk.kWWkWWWBBk.',
+    'kbBWk.kkkBBBBk..',
+    '.kbBWk..kkkkk...',
+    '.kbbBWkk....kk..',
+    '..kbbBBWkkkkBk..',
+    '...kkbbBBBBBk...',
+    '.....kkbbbkk....',
+    '.......kkk......',
+  ],
   /* punho fechado, visto de frente; este não é espelhado */
   strength: [
     '......kkkk......',
@@ -75,7 +157,7 @@ const ROWS: Record<Stat, string[]> = {
   ],
 };
 
-export function paintIcon(x: Ctx, name: Stat): void {
+export function paintIcon(x: Ctx, name: IconName): void {
   x.clearRect(0, 0, ICON, ICON);
   ROWS[name].forEach((row, j) =>
     [...row].forEach((ch, i) => {

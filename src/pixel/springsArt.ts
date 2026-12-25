@@ -331,6 +331,47 @@ export function leaves(x: Ctx, t: number, cx: number, cy: number): void {
 }
 export const LEAF = HUES.map((T) => [T[1]!, T[2]!, T[3]!] as const);
 
+/** pedra de meditação: uma laje gasta, com uma corda sagrada em volta e duas velas; f: quadro das chamas */
+export function seat(x: Ctx, X: number, Y: number, f: number): void {
+  shadow(x, X + 3, Y, 30, 9, 0.4);
+  /* a pedra em pé, atrás, com um círculo gravado */
+  form(x, X - 14, Y - 42, 28, 32, STONE, (u, v, i, j) =>
+    Math.abs(u) ** 3 > 0.35 + v * 0.7
+      ? -1
+      : cl(0.72 - u * 0.24 - v * 0.3 + (hash(i >> 1, j >> 1) - 0.5) * 0.2, 0, 0.99),
+  );
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 44) * Math.PI * 2 - 1.2;
+    R(x, i % 5 ? '#8fdcff' : '#e8f8ff', X + Math.cos(a) * 7, Y - 28 + Math.sin(a) * 7, 1, 1);
+  }
+  /* a laje */
+  form(x, X - 24, Y - 15, 48, 15, STONE, (u, v, i, j) => {
+    const q = u * u + (v * 2 - 1) ** 2 * 0.9;
+    return q > 1 ? -1 : cl((v < 0.6 ? 0.86 : 0.34) - q * 0.12 + (hash(i >> 1, j) - 0.5) * 0.18, 0, 0.99);
+  });
+  for (let i = 0; i < 16; i++)
+    R(x, i % 3 ? '#55703c' : '#7f9a50', X - 22 + hash(i, 41) * 42, Y - 6 + hash(i, 42) * 4, 2, 1);
+  /* a corda de palha e as tiras de papel */
+  for (let i = -21; i <= 21; i++) {
+    const y = Y - 5 + Math.sqrt(1 - (i / 23) ** 2) * 4;
+    R(x, i % 4 ? '#c9a860' : '#8a6c38', X + i, y, 1, 3);
+    if (i % 11 === 0) {
+      R(x, '#f0e8d8', X + i, y + 3, 2, 3);
+      R(x, '#c8bca8', X + i + 1, y + 6, 2, 2);
+    }
+  }
+  for (const [s, k] of [
+    [-1, 0],
+    [1, 2],
+  ] as const) {
+    const a = X + s * 30;
+    R(x, '#d8ccb4', a - 1, Y - 9, 3, 7);
+    R(x, '#8a7a68', a - 2, Y - 2, 5, 2);
+    R(x, '#ffb84a', a - 1, Y - 13 - ((f + k) % 2), 3, 4);
+    R(x, '#fff2c0', a, Y - 12, 1, 2);
+  }
+}
+
 /** couros esticados e armas penduradas, na parede da cabana */
 export function trophies(x: Ctx, X: number, base: number): void {
   shadow(x, X + 20, base, 26, 5);

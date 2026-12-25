@@ -28,6 +28,7 @@ import { person, sleeper } from '../../pixel/people';
 import { sack } from '../../pixel/rice';
 import { delivered, game } from '../../state/game';
 import { autosave, saveNow } from '../../state/save';
+import { DIM, light } from '../../state/light';
 import { BEGINNER, stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { HERO_PACE, HERO_SPEED, Player } from '../Player';
@@ -104,6 +105,7 @@ export class HomeScene extends StageScene {
       game.set({ quest: 'none', reaped: 0, lesson: 0, count: 0, tasks: {}, night: false, met: [] });
       game.set({ coins: 0, weapons: [], weapon: 'katana', shop: false });
       stats.set(BEGINNER);
+      light.set({ ...DIM, rest: 0 });
       refill();
     }
     this.t = back ? 100 : 0;

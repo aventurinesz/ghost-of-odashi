@@ -1,5 +1,6 @@
 import type { WeaponId } from '../art/arsenal';
 import { EMBER, QUESTS, game, type Hero, type Quest } from './game';
+import { light, readLight, type Light } from './light';
 import { readPurse } from './purse';
 import { improved, readStats, stats, type Stats } from './stats';
 import { readTasks, type Tasks } from './tasks';
@@ -31,6 +32,8 @@ export interface Save {
   weapons: WeaponId[];
   weapon: WeaponId;
   stats: Stats;
+  /** o poder de luz; jogos salvos antes da meditação não o têm */
+  light: Light;
   /** com quem já se conversou */
   met: string[];
   place: (typeof PLACES)[number];
@@ -90,6 +93,7 @@ export function readSave(): Save | undefined {
       tasks,
       ...purse,
       stats: saved,
+      light: readLight(s.light),
       met,
       place: s.place,
       x: s.x!,
@@ -106,7 +110,8 @@ let since = 0;
 
 /** guarda a história até aqui, no último lugar seguro por onde se passou */
 export function saveNow(): void {
-  const { hero, quest, reaped, lesson, count, tasks, coins, weapons, weapon, met } = game.get();
+  const { hero, quest, reaped, lesson, count, tasks, coins, weapons, weapon, met } = game.get(),
+    { level, harmony, art } = light.get();
   if (!last || quest === 'none') return;
   try {
     localStorage.setItem(
@@ -123,6 +128,7 @@ export function saveNow(): void {
         weapon,
         met,
         stats: stats.get(),
+        light: { level, harmony, art },
         ...last,
         maps: MAPS,
       } satisfies Save),

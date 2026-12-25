@@ -231,7 +231,7 @@ export class PeakScene extends HighScene {
   private wound(n: number, from: Spot): void {
     const { player } = this,
       h = player.body;
-    if (player.pain > 0 || this.staged) return;
+    if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1;
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
     if (hurt(n)) this.act(this.fainted());

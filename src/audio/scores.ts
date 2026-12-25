@@ -805,6 +805,91 @@ function springsTurn(K: Instruments, turn: number): void {
   if (turn % 2 === 0) K.bell(15, 81, 0.012);
 }
 
+/* ---------- o teste do caçador: taiko e koto, um passo de cada vez ---------- */
+function duelTurn(K: Instruments, turn: number): void {
+  const beat = 0.3,
+    drums = [3, 0, 0, 1, 2, 0, 1, 0, 3, 0, 1, 1, 2, 0, 1, 2];
+  for (let i = 0; i < 32; i++) {
+    const v = drums[i % 16]!,
+      a = i * beat;
+    if (v) K.thud(a, 0.11 * v, v === 3 ? 46 : 64);
+    if (v === 2) K.pat(a, 0.12, 1300);
+    if (i % 2 === 0) K.koto(a, [50, 57, 62, 63, 62, 57, 55, 57][(i / 2) % 8]!, i % 8 ? 0.13 : 0.2);
+  }
+  [38, 38, 43, 45].forEach((m, i) => K.pad(i * 8 * beat, (i * 8 + 8.6) * beat, [m, m + 7, m + 12], 0.018));
+  (turn % 2
+    ? [
+        [0, 3, 74],
+        [4, 3, 75],
+        [8, 6, 79],
+        [16, 3, 81],
+        [20, 3, 79],
+        [24, 7, 74],
+      ]
+    : [
+        [4, 2, 69],
+        [6, 2, 70],
+        [8, 7, 74],
+        [20, 2, 70],
+        [22, 2, 69],
+        [24, 7, 67],
+      ]
+  ).forEach(([a, d, m]) => K.flute(a! * beat, d! * beat, m!, 0.03));
+}
+/* ---------- a espada do vento: a mesma melodia, correndo ---------- */
+function galeTurn(K: Instruments, turn: number): void {
+  const beat = 0.24,
+    drums = [3, 1, 1, 2, 1, 1, 3, 1, 1, 2, 1, 1, 3, 1, 2, 2],
+    up = turn % 4 > 1 ? 2 : 0;
+  for (let i = 0; i < 32; i++) {
+    const v = drums[i % 16]!,
+      a = i * beat;
+    K.thud(a, 0.09 * v, v === 3 ? 42 : 66);
+    if (v > 1) K.pat(a, 0.09 * v, 1500);
+    K.koto(a, [62, 69, 74, 75, 74, 69, 67, 69][i % 8]! + up, i % 4 ? 0.09 : 0.17);
+    if (i % 4 === 0) K.koto(a, [38, 38, 43, 45][(i >> 3) % 4]! + up, 0.2);
+  }
+  [38, 43, 39, 45].forEach((m, i) =>
+    K.pad(
+      i * 8 * beat,
+      (i * 8 + 8.6) * beat,
+      [m, m + 7, m + 12].map((n) => n + up),
+      0.018,
+      'sawtooth',
+    ),
+  );
+  (turn % 2
+    ? [
+        [0, 5, 86],
+        [6, 2, 87],
+        [8, 7, 91],
+        [16, 5, 93],
+        [22, 2, 91],
+        [24, 7, 86],
+      ]
+    : [
+        [0, 3, 81],
+        [4, 3, 82],
+        [8, 7, 86],
+        [16, 3, 82],
+        [20, 3, 81],
+        [24, 7, 79],
+      ]
+  ).forEach(([a, d, m]) => K.flute(a! * beat, d! * beat, m! - 12 + up, 0.036));
+  K.bell(0, 62 + up, 0.03);
+}
+/* ---------- a meditação: quase silêncio, com sinos longe ---------- */
+function calmTurn(K: Instruments, turn: number): void {
+  [
+    [38, 45, 50],
+    [43, 50, 55],
+  ].forEach((c, i) => K.pad(i * 8 - 0.5, i * 8 + 9.5, c, 0.03, 'sine'));
+  K.pad(-0.5, 17, [62, 69], 0.006);
+  [74, 81, 79, 86].forEach((m, i) => K.bell(1.5 + i * 4, m - (turn % 2 ? 5 : 0), 0.012));
+  for (let i = 0; i < 5; i++) K.harp(2.8 + i * 2.9, [86, 81, 88, 79, 93][(i + turn) % 5]!, 0.018);
+  if (turn % 2) K.flute(6, 5, 69, 0.016);
+}
+
 interface Loop {
   /** duração de cada volta, em segundos */
   length: number;
@@ -830,7 +915,10 @@ export type LoopName =
   | 'overlord'
   | 'castle'
   | 'field'
-  | 'springs';
+  | 'springs'
+  | 'duel'
+  | 'gale'
+  | 'calm';
 export const LOOPS: Record<LoopName, Loop> = {
   title: { length: TITLE_LOOP, wait: 1.4, intro: titleIntro, turn: titleTurn },
   dream: { length: 16, wait: 0.4, intro: () => {}, turn: dreamTurn },
@@ -847,6 +935,9 @@ export const LOOPS: Record<LoopName, Loop> = {
   portal: { length: 4, wait: 3.2, intro: portalIntro, turn: portalTurn },
   overlord: { length: 8, wait: 0.2, intro: () => {}, turn: overlordTurn },
   springs: { length: 16, wait: 1, intro: (K) => K.wind([[3, 460]], [[4, 0.012]]), turn: springsTurn },
+  duel: { length: 9.6, wait: 0.3, intro: () => {}, turn: duelTurn },
+  gale: { length: 7.68, wait: 0.2, intro: (K) => K.wind([[1, 700]], [[2, 0.03]]), turn: galeTurn },
+  calm: { length: 16, wait: 0.6, intro: () => {}, turn: calmTurn },
   castle: { length: 16, wait: 0.6, intro: () => {}, turn: castleTurn },
   field: { length: 16, wait: 1, intro: (K) => K.wind([[3, 340]], [[4, 0.03]]), turn: fieldTurn },
 };

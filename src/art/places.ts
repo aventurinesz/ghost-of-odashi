@@ -117,5 +117,7 @@ export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
     [660, 1350, 'fire', 'Gêiser'],
     [212, 760, 'shrine', 'Santuário'],
     [200, 1250, 'blades', 'Cabana do caçador'],
+    [360, 1720, 'blades', 'Clareira de bambu'],
+    [1066, 366, 'shrine', 'Pedra de meditação'],
   ],
 };

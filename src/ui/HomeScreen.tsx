@@ -3,15 +3,19 @@ import { WEAPONS } from '../art/arsenal';
 import { audio } from '../audio/AudioDirector';
 import type { Director } from '../game/Director';
 import { walk, type Act, type Way } from '../game/walk';
-import { armed, game, trained, travels } from '../state/game';
+import { armed, game, mastered, meditates, trained, travels } from '../state/game';
+import { ARTS } from '../state/light';
 import { arsenal, swap } from '../state/purse';
 import { saveNow } from '../state/save';
 import { cheapest, stats } from '../state/stats';
+import { Arts, choose, nextArt } from './Arts';
 import { BagPanel } from './BagPanel';
+import { Breath } from './Breath';
 import { Controls } from './Controls';
 import { Glyph } from './Glyph';
 import { Goal } from './Goal';
 import { ItemIcon } from './ItemIcon';
+import { LightPanel } from './LightPanel';
 import { MapPanel } from './MapPanel';
 import { MiniMap } from './MiniMap';
 import { PauseMenu } from './PauseMenu';
@@ -41,9 +45,10 @@ const ACT_KEYS: Record<string, Act | undefined> = {
   k: 'strong',
   e: 'talk',
   t: 'portal',
+  f: 'light',
   enter: 'talk',
 };
-type Sheet = 'stats' | 'bag' | 'shop' | 'travel' | 'map';
+type Sheet = 'stats' | 'light' | 'bag' | 'shop' | 'travel' | 'map';
 const ACTS: [Act, string][] = [
   ['strong', 'Forte'],
   ['jump', 'Salto'],
@@ -62,6 +67,7 @@ export function HomeScreen({ director }: { director: Director }) {
   const state = game.use(),
     { talk, free, near, paused, quest, captionOn, shop, travel, weapon } = state,
     many = arsenal(state).length > 1,
+    skilled = mastered(quest),
     /* durante uma conversa, os comandos descansam */
     playing = free && !talk && !paused;
   const [walked, setWalked] = useState(false);
@@ -100,19 +106,26 @@ export function HomeScreen({ director }: { director: Director }) {
       if (letter === 'i') openSheet('bag');
       if (letter === 'm') openSheet('map');
       if (letter === 'q') change();
+      if (letter === 'h' && meditates(quest)) openSheet('light');
+      if (!skilled) return;
+      const art = ARTS[Number(letter) - 1];
+      if (letter === 'r') nextArt();
+      else if (art) choose(art);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [playing, learning, openSheet]);
+  }, [playing, learning, quest, skilled, openSheet]);
 
   useEffect(() => {
     if (!playing) return;
+    /* as habilidades miram no ponteiro só se ele estiver em uso */
+    let mouse: { x: number; y: number; at: number } | undefined;
     const down = (e: KeyboardEvent) => {
       const act = ACT_KEYS[e.key.toLowerCase()];
       if (act && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         if (e.repeat) return;
-        walk.ask(act);
+        walk.ask(act, act === 'light' && mouse && e.timeStamp - mouse.at < 3000 ? mouse : undefined);
         if (act === 'punch') walk.grasp();
         return;
       }
@@ -139,7 +152,10 @@ export function HomeScreen({ director }: { director: Director }) {
       }
       if (e.button === 2) walk.ask('strong', spot);
     };
-    const move = (e: MouseEvent) => walk.point({ x: e.clientX, y: e.clientY }),
+    const move = (e: MouseEvent) => {
+        if (!touch) mouse = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+        walk.point({ x: e.clientX, y: e.clientY });
+      },
       release = (e: MouseEvent) => {
         if (!touch && e.button === 0) walk.loose();
       };
@@ -181,6 +197,7 @@ export function HomeScreen({ director }: { director: Director }) {
       <Goal shown={playing} />
       <MiniMap shown={playing} onOpen={() => openSheet('map')} />
       {talk && !paused && <Talk key={talk.text} {...talk} onNext={() => director.advance()} />}
+      {state.breathing && !paused && <Breath />}
       {playing && near && (
         <button className="prompt pixel-box" onPointerDown={() => walk.ask('talk')}>
           <b>E</b> {near}
@@ -192,6 +209,7 @@ export function HomeScreen({ director }: { director: Director }) {
             <Controls />
           </div>
           <WalkPad onWalk={() => setWalked(true)} />
+          {skilled && walked && <Arts />}
           <div className="acts">
             {ACTS.map(([act, label]) => (
               <button
@@ -212,7 +230,9 @@ export function HomeScreen({ director }: { director: Director }) {
         </>
       )}
       {paused && sheet === 'stats' ? (
-        <StatsPanel onClose={closeSheet} />
+        <StatsPanel onClose={closeSheet} onLight={() => setSheet('light')} />
+      ) : paused && sheet === 'light' ? (
+        <LightPanel onClose={closeSheet} />
       ) : paused && sheet === 'bag' ? (
         <BagPanel onClose={closeSheet} />
       ) : paused && sheet === 'shop' ? (

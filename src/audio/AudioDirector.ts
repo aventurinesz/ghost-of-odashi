@@ -280,6 +280,139 @@ class AudioDirector {
       F.crackle(0.11, 0.42, 0.22, 14);
     });
   }
+  /** Véu da Lua: a cúpula se fecha, com um som de sino de vidro */
+  veil(): void {
+    this.act((F) => {
+      F.inhale(0, 0.16, 0.24, 1500);
+      F.surge(0.05, 0.6, 0.2, 90, 190, true);
+      F.steel(0.14, 1.6, 0.12, 620);
+      F.gong(0.14, 2.6, 0.18, 146.8);
+      F.chant(0.14, 1.8, 0.1, [146.8, 220]);
+    });
+  }
+  /** um golpe bate no véu */
+  guard(): void {
+    this.act((F) => {
+      F.blow(0, 0.7, 150, 46, 0.3);
+      F.steel(0, 0.9, 0.24, 540);
+      F.crackle(0, 0.4, 0.16, 12);
+      F.gong(0.01, 1.4, 0.14, 196);
+    });
+  }
+  /** o véu se desfaz em lascas */
+  shatter(): void {
+    this.act((F) => {
+      F.debris(0, 0.5, 0.2, 4200, 16);
+      F.steel(0, 0.5, 0.1, 880);
+      F.air(0, 0.4, 0.2, 700, 2200, 1.2);
+    });
+  }
+  /** Lança Celeste: um instante de silêncio, e o céu se abre em linha reta */
+  ray(): void {
+    this.act((F) => {
+      F.inhale(0, 0.2, 0.4, 2200);
+      F.surge(0, 0.2, 0.2, 80, 320, true);
+      F.blow(0.2, 1.1, 260, 28, 0.7);
+      F.surge(0.2, 0.7, 0.4, 340, 46);
+      F.air(0.2, 0.7, 0.8, 2600, 400, 0.9);
+      F.crackle(0.2, 0.7, 0.3, 26);
+      F.quake(0.21, 0.9, 0.5, 1400);
+      F.steel(0.22, 1.2, 0.14, 700);
+    });
+  }
+  /** Maré Serena: a onda se abre e leva tudo, com vozes por baixo */
+  tide(): void {
+    this.act((F) => {
+      F.blow(0, 0.9, 170, 34, 0.6);
+      F.air(0, 1.1, 0.6, 260, 1500, 0.8);
+      F.surge(0, 0.8, 0.26, 70, 160, true);
+      F.quake(0.02, 0.8, 0.34, 900);
+      F.chant(0.1, 2, 0.14, [110, 164.8, 220]);
+      F.gong(0.04, 2.4, 0.16, 110);
+    });
+  }
+  /* ---------- a espada do vento, do caçador experiente ---------- */
+  /** a lâmina dele para um golpe */
+  parry(): void {
+    this.act((F) => {
+      F.steel(0, 0.7, 0.26, 690);
+      F.steel(0.01, 0.4, 0.12, 1040);
+      F.snap(0, 0.4, 2400, 0.03);
+      F.blow(0, 0.3, 160, 70, 0.12);
+    });
+  }
+  /** vira folhas, ou volta delas */
+  leaves(): void {
+    this.act((F) => {
+      F.air(0, 0.5, 0.5, 500, 2600, 1);
+      F.debris(0, 0.45, 0.1, 3600, 18);
+      F.inhale(0, 0.12, 0.2, 1800);
+    });
+  }
+  /** o risco: a espada sai e volta antes de o som chegar */
+  iai(): void {
+    this.act((F) => {
+      F.steel(0, 0.3, 0.2, 900, true);
+      F.air(0, 0.42, 0.9, 700, 4600, 1.4);
+      F.blow(0.04, 0.6, 170, 40, 0.3);
+      F.steel(0.1, 1.1, 0.16, 640);
+    });
+  }
+  /** a espada sai da bainha, bem devagar */
+  unsheathe(): void {
+    this.act((F) => {
+      F.steel(0, 1.3, 0.16, 420, true);
+      F.air(0, 1.1, 0.16, 1600, 4200, 2);
+      F.steel(1.1, 1.8, 0.24, 780);
+      F.drum(1.1, 0.8, 46, 1.2);
+    });
+  }
+  /** a espada volta para a bainha: um estalo seco */
+  sheathe(): void {
+    this.act((F) => {
+      F.snap(0, 0.4, 1900, 0.03, 1.6);
+      F.steel(0, 0.24, 0.12, 1180);
+      F.blow(0.005, 0.24, 240, 120, 0.06);
+    });
+  }
+  /** o redemoinho */
+  gust(): void {
+    this.act((F) => {
+      F.blow(0, 0.9, 140, 32, 0.6);
+      F.air(0, 1, 0.9, 180, 1900, 0.8);
+      F.air(0.2, 0.9, 0.5, 300, 2600, 1);
+      F.quake(0, 0.9, 0.44, 900);
+      F.debris(0.05, 0.8, 0.12, 3400, 20);
+    });
+  }
+  /** Mil Folhas: todos os cortes se abrem juntos */
+  storm(): void {
+    this.act((F) => {
+      F.blow(0, 1.1, 230, 24, 1);
+      F.drum(0, 1, 38, 1.8);
+      for (let i = 0; i < 7; i++) {
+        F.steel(i * 0.03, 1.2, 0.12, 520 + i * 96);
+        F.air(i * 0.035, 0.5, 0.4, 600, 4200 - i * 260, 1.3);
+      }
+      F.quake(0, 1.8, 0.8, 1200);
+      F.debris(0.1, 1.2, 0.16, 3200, 26);
+      F.gong(0.05, 4.4, 0.36, 65.4);
+    });
+  }
+  /* ---------- a meditação ---------- */
+  /** o ar entra, ou sai */
+  breath(out: boolean): void {
+    this.act((F) => F.air(0, 2.2, 0.13, out ? 900 : 260, out ? 260 : 900, 1.6));
+  }
+  /** a respiração encontrou o círculo: um sino, cada vez mais agudo; n: quantos acertos já foram */
+  chime(n: number, perfect: boolean): void {
+    this.act((F) => {
+      const f = [146.8, 174.6, 196, 220, 261.6, 293.7][Math.max(0, Math.min(5, n - 1))]!;
+      F.gong(0, perfect ? 3.4 : 2, perfect ? 0.24 : 0.14, f);
+      if (perfect) F.gong(0.03, 2.6, 0.1, f * 2);
+      F.blow(0, 0.2, 90, 50, 0.2);
+    });
+  }
   /** a energia azul corre e fecha a ferida: sopro, vozes baixas e bronze */
   mend(): void {
     this.act((F) => {

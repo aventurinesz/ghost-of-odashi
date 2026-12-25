@@ -12,6 +12,7 @@ export const COST = {
   naginata: 6,
   kanabo: 9,
   charged: 24,
+  light: 22,
 };
 /** segundos sem gastar até ela começar a voltar, e quanto volta por segundo */
 const REST = 0.5;
@@ -66,6 +67,11 @@ export function hurt(n: number): boolean {
   const life = Math.max(0, vitals.get().life - n);
   vitals.set({ life });
   return life === 0;
+}
+
+/** recupera vida, sem passar do máximo */
+export function mend(n: number): void {
+  vitals.set({ life: Math.min(worth('life'), vitals.get().life + Math.round(n)) });
 }
 
 /** recupera o fôlego com o tempo */
