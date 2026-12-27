@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { portrait } from '../pixel/portrait';
-import { armed, calm, game } from '../state/game';
+import { armed, calm, game, travels } from '../state/game';
 import { cheapest, stats, worth } from '../state/stats';
 import { vitals } from '../state/vitals';
+import { Bloom } from './Bloom';
 import { Coins } from './Coins';
 
 /** o pedaço do retrato que cabe no medalhão: cabelo, rosto e gola */
@@ -90,7 +91,10 @@ export function Vitals({ shown }: { shown: boolean }) {
           value={cost === undefined ? 1 : s.xp}
           full={cost ?? 1}
         />
-        {(coins > 0 || armed(quest)) && <Coins n={coins} />}
+        <div className="extras">
+          {(coins > 0 || armed(quest)) && <Coins n={coins} />}
+          {travels(quest) && <Bloom />}
+        </div>
       </div>
     </div>
   );

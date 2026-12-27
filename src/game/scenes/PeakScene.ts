@@ -188,7 +188,11 @@ export class PeakScene extends HighScene {
     yield* wait(0.5);
     audio.mend();
     yield* wait(1.4, (u) => (this.energy.k = cl(u * 2)));
-    yield* wait(1.8, (u) => (this.energy.bind = ss(0, 1, u)));
+    yield* wait(1.8, (u) => {
+      this.energy.bind = ss(0, 1, u);
+      /* o que ela ensina, ela perde */
+      g.weak = 0.4 * u;
+    });
     audio.awaken();
     player.jolt(6, 0.8);
     this.flash(h.x, h.y - 22, 1.5);
@@ -253,7 +257,7 @@ export class PeakScene extends HighScene {
     if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1;
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
-    if (hurt(n)) this.act(this.fainted());
+    if (hurt(n)) this.act(this.collapse(this.fainted()));
   }
   /** desmaia e acorda na entrada da trilha, com tudo calmo outra vez */
   private *fainted(): Script {

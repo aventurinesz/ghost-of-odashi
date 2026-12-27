@@ -1,3 +1,4 @@
+import { WHISPERED } from '../../art/cityScript';
 import { CASTLE_TALK, DRIFTING, FIELD_NAME, NOKORI_POWER } from '../../art/castleScript';
 import { fade } from '../../art/frame';
 import { cl, lerp, sin, ss } from '../../art/util';
@@ -33,7 +34,8 @@ import {
 } from '../../pixel/sakuraField';
 import { HEART, swoon } from '../../pixel/swoon';
 import { HALL_DOOR } from '../../pixel/castle';
-import { game, since } from '../../state/game';
+import { doubting, game, since } from '../../state/game';
+import { wilt } from '../../state/light';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
 import { Player } from '../Player';
@@ -264,6 +266,25 @@ export class FieldScene extends StageScene {
     yield* wait(0.3);
     yield* voices.say(T.absorve);
 
+    /* a mentira de Kurogane segura o braço, até quem joga decidir em quem acreditar */
+    if (doubting()) {
+      audio.gather();
+      yield* wait(0.8, (u) => (player.casting = 0.6 * u));
+      audio.growl(true);
+      player.jolt(5, 0.8);
+      this.flash(h.x - 8, h.y - 30, 0.6);
+      game.set({ caption: WHISPERED.field, captionOn: true });
+      yield* wait(0.5, (u) => (player.casting = 0.6 * (1 - u)));
+      player.casting = undefined;
+      player.low = true;
+      yield* wait(2.4);
+      yield* voices.say(T.recusa.slice(0, 1));
+      game.set({ captionOn: false });
+      yield* wait(0.5);
+      player.low = false;
+      yield* voices.say(T.recusa.slice(1));
+    }
+
     /* o braço de luz se ergue, e os males mudam de caminho */
     audio.gather();
     yield* wait(1, (u) => (player.casting = ss(0, 1, u)));
@@ -373,7 +394,11 @@ export class FieldScene extends StageScene {
       this.gift.k = u;
       player.casting = ss(0.2, 1, u);
     });
-    yield* wait(2.6, (u) => (this.gift.u = ss(0, 1, u)));
+    yield* wait(2.6, (u) => {
+      this.gift.u = ss(0, 1, u);
+      spirit.weak = 0.62 * u;
+    });
+    wilt(2);
     audio.awaken();
     player.jolt(6, 0.9);
     this.flash(h.x - 8, h.y - 40, 1.4);

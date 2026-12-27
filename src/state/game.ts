@@ -77,6 +77,11 @@ export const delivered = (q: Quest): boolean => since(q, 'elder');
 export const EMBER = 'overlord';
 /** o braço de luz já ficou mais forte? */
 export const empowered = (): boolean => game.get().met.includes(EMBER);
+/** a mentira de Kurogane ainda está entre quem joga e Matsumai? Acaba quando se vê o que ela carrega */
+export const doubting = (q = game.get().quest, met = game.get().met): boolean =>
+  met.includes(EMBER) && !since(q, 'woken');
+/** os guardas ainda têm medo do braço, por causa do que ele gritou? */
+export const feared = (): boolean => empowered() && !since(game.get().quest, 'nokori');
 /** de onde dá para abrir um portal: os destinos e a montanha dos caçadores */
 export type Origin = Port | 'peak' | 'castle' | 'field' | 'springs' | 'nokori';
 /** no vale das termas, onde se abre a passagem para Nokori */

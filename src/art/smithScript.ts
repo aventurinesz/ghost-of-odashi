@@ -41,13 +41,7 @@ export const SMITH_TALK = {
   ],
   /** já de pé */
   braco: [
-    { quem: 'heroi', fala: 'O senhor viu o braço e nem piscou. Por quê?' },
-    {
-      quem: 'smith',
-      fala: 'Porque se eu parar para ter medo, eu não levanto mais do chão. Então eu faço piada.',
-    },
-    { quem: 'smith', fala: 'Olha, e o seu nem queima! Eu ponho fogo na minha própria manga toda semana.' },
-    { quem: 'heroi', fala: 'Todo mundo quer alguma coisa de mim. O que o senhor quer?' },
+    { quem: 'heroi', fala: 'O senhor viu o braço e nem piscou. O que o senhor quer de mim?' },
     { quem: 'smith', fala: 'Que você não conte para o Mestre que eu caí de novo.' },
     { quem: 'heroi', fala: '...Me disseram para vir até esta vila. Eu não conheço ninguém aqui.' },
     {
@@ -57,62 +51,40 @@ export const SMITH_TALK = {
   ],
   /** dentro de casa, à noite, junto do fogo */
   abrigo: [
-    { quem: 'smith', fala: 'Fique à vontade. Só não encoste naquela parede. Nem naquela outra.' },
     { quem: 'heroi', fala: 'Tem tranca na porta?' },
     { quem: 'smith', fala: 'Tem. Eu que fiz. ...Então, na verdade, não tem.' },
-    { quem: 'heroi', fala: 'O senhor fez todas essas espadas?' },
-    { quem: 'smith', fala: 'Fiz! As retas saíram tortas e as tortas saíram retas. Eu chamo de estilo.' },
   ],
   historia: [
-    { quem: 'heroi', fala: 'E deixaram o senhor virar ferreiro mesmo assim?' },
-    { quem: 'smith', fala: 'Tropeçando! Eu era só o carregador de carvão da Grande Forja.' },
-    { quem: 'smith', fala: 'Um dia, tropecei no gato e derrubei o cesto inteiro de carvão dentro do fogo.' },
-    { quem: 'smith', fala: 'A chama subiu até o telhado! O Mestre ficou da cor de um tomate.' },
+    { quem: 'heroi', fala: 'Como o senhor virou ferreiro?' },
     {
       quem: 'smith',
-      fala: 'Só que o ferro nunca tinha ficado tão quente. Saiu dali a melhor lâmina daquele ano.',
+      fala: 'Tropeçando! Eu carregava carvão. Um dia, tropecei no gato e virei o cesto inteiro dentro do fogo.',
     },
-    { quem: 'smith', fala: 'Aí o Mestre me disse: "Ou eu expulso você, ou eu ensino você."' },
+    { quem: 'smith', fala: 'A chama subiu até o telhado! E saiu dali a melhor lâmina daquele ano.' },
     {
       quem: 'smith',
-      fala: 'Ele fez os dois. Me expulsou umas quatro vezes. Eu sempre tropeço de volta para dentro.',
+      fala: 'Aí o Mestre me disse: "Ou eu expulso você, ou eu ensino você." Ele fez os dois. Quatro vezes.',
     },
-    { quem: 'smith', fala: 'A minha primeira espada virou uma foice. Na segunda, martelei o meu dedo.' },
-    { quem: 'smith', fala: 'Na terceira eu já tinha mais prática... e martelei o dedo do Mestre.' },
   ],
   /** depois da risada */
   ataque: [
-    {
-      quem: 'heroi',
-      fala: 'Ha ha! ...Desculpa. Eu não devia estar rindo. Tem gente que não vai rir nunca mais.',
-    },
-    { quem: 'smith', fala: '...' },
+    { quem: 'heroi', fala: 'Ha ha! ...Desculpa. Tem gente que não vai rir nunca mais.' },
     {
       quem: 'smith',
-      fala: 'Posso contar uma coisa sem graça? Quando falam dessas criaturas, a minha mão treme.',
-    },
-    {
-      quem: 'smith',
-      fala: 'É por isso que eu derrubo tudo. Não é azar. É medo. O Mestre sabe. Agora você sabe.',
+      fala: 'Quando falam dessas criaturas, a minha mão treme. É por isso que eu derrubo tudo. Não é azar. É medo.',
     },
     { quem: 'heroi', fala: 'Eu também tremo. Só que o braço de luz não deixa ninguém ver.' },
-    { quem: 'smith', fala: 'Então somos dois. Cair, todo mundo cai, {nome}. O segredo é ter onde levantar.' },
-    { quem: 'smith', fala: 'Fique o tempo que quiser. A casa é sua. O furo no teto também.' },
-    { quem: 'heroi', fala: '...{Obrigado}. De verdade.' },
+    {
+      quem: 'smith',
+      fala: 'Então somos dois. Cair, todo mundo cai, {nome}. O segredo é ter onde levantar. A casa é sua.',
+    },
   ],
   /** de manhã */
   katana: [
     { quem: 'smith', fala: 'Bom dia! Eu fiz uma coisa para você. E só queimei uma sobrancelha!' },
     { quem: 'heroi', fala: 'Uma katana? Por que o senhor faria isso por alguém que chegou ontem?' },
     { quem: 'smith', fala: 'Porque eu ouvi você gritar dormindo. E eu não sei fazer chá.' },
-    { quem: 'smith', fala: 'Era para ser comprida. Eu medi errado. Depois, cortei errado. Ficou perfeita!' },
-    { quem: 'smith', fala: 'Dei a ela o nome de Acaso. Combina com nós dois.' },
-    { quem: 'heroi', fala: '...Acaso. Eu vou cuidar dela.' },
-    {
-      quem: 'smith',
-      fala: 'A chefe dos caçadores está sem gente. É um bom trabalho para quem quer ficar forte.',
-    },
-    { quem: 'smith', fala: 'Mas antes, quero ver você bater nos meus bonecos. Vamos lá fora!' },
+    { quem: 'smith', fala: 'O nome dela é Acaso. Combina com nós dois. Venha testar nos meus bonecos!' },
   ],
   treino: [
     { quem: 'smith', fala: 'Corte, corte e soco com a luz! Ataque três vezes seguidas, sem parar.' },
@@ -123,14 +95,13 @@ export const SMITH_TALK = {
   ],
   lembrete: [{ quem: 'smith', fala: 'Corte, corte e soco com a luz, sem parar. Três vezes nos troncos!' }],
   aprovado: [
-    { quem: 'smith', fala: 'Que beleza! A lâmina abre o caminho e a luz termina o serviço!' },
     {
       quem: 'smith',
-      fala: 'E tem mais: segure o ataque até a lâmina brilhar e depois solte. Mas não aponte para mim!',
+      fala: 'Que beleza! E tem mais: segure o ataque até a lâmina brilhar e depois solte. Mas não em mim!',
     },
     {
       quem: 'smith',
-      fala: 'Agora fale com a chefe dos caçadores. Ela fica perto do portão da montanha, ao norte.',
+      fala: 'A chefe dos caçadores está sem gente. Ela fica perto do portão da montanha, ao norte.',
     },
     { quem: 'smith', fala: 'Diga que fui eu que mandei. Ou melhor... não diga.' },
   ],
@@ -140,7 +111,6 @@ export const SMITH_TALK = {
       fala: 'Eu acordei e a sua cama estava vazia! Procurei no poço, no telhado e dentro da forja.',
     },
     { quem: 'heroi', fala: 'Eu fui até a minha vila. Não sobrou ninguém.' },
-    { quem: 'smith', fala: '...' },
     { quem: 'smith', fala: 'Eu sempre tenho uma piada. Desta vez eu não tenho.' },
     { quem: 'smith', fala: 'Mas a sua tigela continua na mesa, {nome}. Vá aonde tiver que ir. E volte.' },
   ],
@@ -199,25 +169,16 @@ export const SMITH_TALK = {
     },
   ],
   chefe: [
-    {
-      quem: 'hunter',
-      fala: 'Você é o hóspede do ferreiro desastrado? Aposto que ele já caiu em cima de você.',
-    },
     { quem: 'heroi', fala: 'Eu quero trabalhar como caçador{a}.' },
     { quem: 'hunter', fala: 'Com esse braço aceso? Dez moedas que você não dura até o almoço.' },
     { quem: 'heroi', fala: 'Eu já durei uma noite inteira. A minha vila, não.' },
-    { quem: 'hunter', fala: '...Hm. Retiro a aposta.' },
     {
       quem: 'hunter',
-      fala: 'Mandei onze caçadores para defender a cidade do shogunato. Eu escolhi os nomes. Eu.',
+      fala: '...Hm. Retiro a aposta. Mandei onze caçadores para a cidade. Ainda não voltou nenhum.',
     },
     {
       quem: 'hunter',
-      fala: 'Ainda não voltou nenhum. E os javalis bravos tomaram a trilha, porque não há quem cace.',
-    },
-    {
-      quem: 'hunter',
-      fala: 'Cace três e o trabalho é seu. Quando ele raspar o chão, saia da frente. E volte. É ordem.',
+      fala: 'Cace três javalis e o trabalho é seu. Quando ele raspar o chão, saia da frente. E volte. É ordem.',
     },
   ],
   chefeEspera: [
@@ -228,17 +189,9 @@ export const SMITH_TALK = {
   ],
   contratado: [
     { quem: 'hunter', fala: 'Três javalis, e voltou inteir{o}. O Mestre me deve vinte moedas.' },
-    { quem: 'heroi', fala: 'Vocês apostaram em mim?' },
-    {
-      quem: 'hunter',
-      fala: 'Eu apostei que você voltava. Eu sempre aposto que voltam. Bem-vind{o}, caçador{a}.',
-    },
+    { quem: 'hunter', fala: 'Eu sempre aposto que voltam. Bem-vind{o}, caçador{a}.' },
     { quem: 'heroi', fala: 'E os onze?' },
-    { quem: 'hunter', fala: 'Dessa aposta eu não falo.' },
-    {
-      quem: 'hunter',
-      fala: 'Está escurecendo. Caçador cansado vira caça. Para casa, dormir. Isso é uma ordem.',
-    },
+    { quem: 'hunter', fala: 'Dessa aposta eu não falo. Está escurecendo. Para casa, dormir. É uma ordem.' },
   ],
   descanse: [
     { quem: 'hunter', fala: 'Ainda de pé? Duas moedas que você dorme em cima do arroz. Para casa!' },

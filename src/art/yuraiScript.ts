@@ -33,72 +33,47 @@ export const YURAI_TALK = {
   ],
   feliz: [
     { quem: 'heroi', fala: 'Matsumai. Você sumiu no meio da minha pergunta.' },
-    { quem: 'deusa', fala: 'Eu sei. Perdoe também a hora. Eu não durmo, e esqueço que vocês precisam.' },
-    { quem: 'heroi', fala: 'Você não dorme nunca?' },
-    { quem: 'deusa', fala: 'Alguém precisa ficar com os olhos na esfera. É para isso que eu existo.' },
-    { quem: 'heroi', fala: 'Eu perguntei da minha mãe, e você não respondeu.' },
-    { quem: 'deusa', fala: 'Eu não sei onde ela está, {nome}. Eu devia ter dito isso naquela noite.' },
+    { quem: 'deusa', fala: 'Eu não sei onde a sua mãe está, {nome}. Eu devia ter dito isso naquela noite.' },
     { quem: 'heroi', fala: 'Devia. ...E aquelas coisas vermelhas? O que elas são?' },
   ],
   yurais: [
-    { quem: 'deusa', fala: 'Chamam-se Yurais. São espíritos malignos.' },
-    { quem: 'heroi', fala: 'A história diz que você prendeu todos os males. Então a história mente.' },
     {
       quem: 'deusa',
-      fala: 'Prendi os que eu aguentei carregar. Os Yurais são os que ainda faltam. A falha é minha.',
+      fala: 'Yurais. Espíritos malignos. São os que eu não aguentei prender. A falha é minha.',
     },
     { quem: 'heroi', fala: 'Eu não disse isso.' },
     { quem: 'deusa', fala: 'Mas eu digo. Todas as noites.' },
   ],
   poder: [
-    { quem: 'deusa', fala: 'Eu tenho observado você. O seu braço já não brilha sem querer.' },
-    { quem: 'heroi', fala: 'Você anda me vigiando?' },
-    {
-      quem: 'deusa',
-      fala: 'Cuidando. Não sei fazer outra coisa. Hoje quero ensinar algo novo. Me dê a sua mão.',
-    },
+    { quem: 'deusa', fala: 'Hoje quero ensinar algo novo. Me dê a sua mão.' },
     { quem: 'heroi', fala: '...Vai doer?' },
     { quem: 'deusa', fala: 'Em você, não.' },
   ],
   /** depois que a energia corre para o braço */
   portal: [
     { quem: 'heroi', fala: 'O braço está puxando... Eu conheço esse caminho. É a minha casa.' },
-    { quem: 'deusa', fala: 'A luz vai primeiro para onde o coração mais quer voltar.' },
-    { quem: 'deusa', fala: 'Ela também conhece o pé da montanha, esta vila e a cidade do grande shogunato.' },
-    { quem: 'deusa', fala: 'Pense no lugar e estenda o braço. Ele vai abrir um portal. É só atravessar.' },
+    {
+      quem: 'deusa',
+      fala: 'A luz vai primeiro para onde o coração mais quer voltar. Pense no lugar, e ela abre um portal.',
+    },
   ],
   cacador: [
     { quem: 'deusa', fala: 'Agora, um pedido. Me ajude a aprisionar os Yurais que faltam.' },
-    {
-      quem: 'heroi',
-      fala: 'Por que eu? Você é uma deusa. Eu tenho um braço emprestado e medo de fechar os olhos.',
-    },
+    { quem: 'heroi', fala: 'Por que eu? E o que você ganha com isso?' },
     {
       quem: 'deusa',
-      fala: 'Porque eu só apareço em espírito. As minhas mãos não alcançam mais ninguém. As suas, sim.',
+      fala: 'Nada. As minhas mãos não alcançam mais ninguém. As suas, sim. Eu só carrego. É o meu dever.',
     },
-    { quem: 'heroi', fala: 'E o que você ganha com isso?' },
-    { quem: 'deusa', fala: 'Nada. Eu carrego para que ninguém mais precise carregar. É o meu dever.' },
     { quem: 'heroi', fala: 'Isso não parece um dever. Parece um castigo.' },
-    { quem: 'deusa', fala: '...Vamos falar de você.' },
+    { quem: 'deusa', fala: '...Eles aparecem todas as noites na cidade do grande shogunato.' },
     {
       quem: 'heroi',
       fala: 'Eu não vou fazer isso pelo mundo. Vou fazer para achar quem queimou a minha vila.',
     },
-    {
-      quem: 'deusa',
-      fala: 'Já é um motivo. Muitos começaram com menos. A partir de hoje, você é caçador{a} de Yurais.',
-    },
-    { quem: 'deusa', fala: 'Cada um que você derrotar, a sua luz vai trazer até a esfera. Até mim.' },
-    {
-      quem: 'deusa',
-      fala: 'Eles aparecem todas as noites na cidade do grande shogunato. Mas não é lá que você quer ir.',
-    },
-    { quem: 'heroi', fala: 'Não. Primeiro, eu vou para casa.' },
+    { quem: 'deusa', fala: 'Já é um motivo. A partir de hoje, você é caçador{a} de Yurais.' },
   ],
   adeus: [
-    { quem: 'deusa', fala: 'Eu não posso ir com você até lá. E não sei o que você vai encontrar.' },
-    { quem: 'heroi', fala: 'Eu prometi à minha mãe que voltava. Eu nunca disse quando.' },
+    { quem: 'heroi', fala: 'Mas primeiro, eu vou para casa. Eu prometi que voltava.' },
     { quem: 'deusa', fala: 'Então vá, {nome}. Sempre que esta luz brilhar, eu vou estar por perto.' },
   ],
   /** se quem joga falar com ela antes de abrir o portal */
@@ -115,29 +90,19 @@ export const YURAI_TALK = {
   /** de volta à casinha da velha senhora */
   senhora: [
     { quem: 'senhora', fala: 'Pelo buraco azul?! Porta existe para quê, {meu jovem}?' },
-    { quem: 'heroi', fala: 'Desculpa. Eu prometi que voltava para contar.' },
+    { quem: 'heroi', fala: 'Eu prometi que voltava para contar.' },
     { quem: 'senhora', fala: '...Prometeu e voltou. Sente. Eu já tinha posto a sua tigela.' },
-    {
-      quem: 'heroi',
-      fala: 'Fui até a minha vila. Achei todos, menos a minha mãe. Não ficou nem um fio de cabelo dela.',
-    },
-    { quem: 'senhora', fala: 'Hm. Então ninguém pode dizer que ela morreu. Nem você.' },
-    { quem: 'heroi', fala: 'A senhora acha que ela está viva?' },
-    {
-      quem: 'senhora',
-      fala: 'Acho que quem carrega um filho pelo meio do fogo não some assim. Coma. Depois procure.',
-    },
+    { quem: 'heroi', fala: 'Achei todos, menos a minha mãe. Não ficou nem um fio de cabelo dela.' },
+    { quem: 'senhora', fala: 'Então ninguém pode dizer que ela morreu. Nem você. Coma. Depois procure.' },
   ],
   senhoraDepois: [{ quem: 'senhora', fala: 'Duas tigelas na mesa. Uma é sua. A outra não é da sua conta.' }],
   /** ao escolher a vila natal no primeiro portal */
   casa: [
-    { quem: 'heroi', fala: 'Casa... Faz tempo que eu não digo essa palavra.' },
     {
       quem: 'heroi',
       fala: 'Eu vi queimar. Eu sei o que vou encontrar. Mas tem que ter sobrado alguma coisa para salvar.',
     },
     { quem: 'heroi', fala: 'Uma parede. Uma tigela. Qualquer coisa. ...Ela.' },
-    { quem: 'heroi', fala: 'Mãe, se você ainda estiver lá, me espera só mais um pouco.' },
   ],
   /** de volta à frente da mina, na mesma noite */
   volta_mina: [

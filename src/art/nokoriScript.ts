@@ -13,44 +13,23 @@ export const DREAD_TALK = {
   aviso: [
     {
       quem: 'veteran',
-      fala: 'Chegou na hora certa. Antes de entrar lá, você precisa saber com quem vai entrar.',
-    },
-    {
-      quem: 'veteran',
       fala: 'Eu tinha um irmão mais novo. Haru. Caçava melhor do que eu e ria mais alto do que devia.',
     },
     {
       quem: 'veteran',
-      fala: 'Uma noite, uma vila pediu ajuda. No caminho eu vi o rastro de um Yurai enorme. Um troféu.',
+      fala: 'Uma noite, uma vila pediu ajuda. Na estrada, um homem de armadura vermelha falou comigo.',
     },
     {
       quem: 'veteran',
-      fala: 'Eu quis ser o homem que matou aquele. Deixei o Haru na porta, com sete famílias atrás dele.',
+      fala: 'Disse que o maior Yurai da região estava ali perto, e que a vila podia esperar.',
     },
-    { quem: 'heroi', fala: 'E ele...?' },
-    { quem: 'veteran', fala: 'Segurou a porta até o sol nascer. As sete famílias viveram. Ele não.' },
+    { quem: 'heroi', fala: 'Armadura vermelha... Kurogane.' },
     {
       quem: 'veteran',
-      fala: 'Eu voltei com o meu troféu e não tinha mais a quem mostrar. Este colar de presas era dele.',
+      fala: 'Eu quis o troféu. Deixei o Haru na porta, com sete famílias atrás dele. As sete viveram. Ele não.',
     },
-    { quem: 'heroi', fala: '...Como você se levantou depois disso?' },
-    { quem: 'veteran', fala: 'Não me levantei. Fiquei um ano sentado nesta varanda. Com duas xícaras.' },
-    {
-      quem: 'veteran',
-      fala: 'Até passar uma mulher daquela vila, com um bebê no colo. Ela tinha dado a ele o nome de Haru.',
-    },
-    { quem: 'veteran', fala: 'A dor não ficou menor, {nome}. Eu é que fui crescendo em volta dela.' },
-    {
-      quem: 'heroi',
-      fala: 'Eu voltei à minha vila. Todos estavam lá, menos a minha mãe. Eu nem sei se posso chorar.',
-    },
-    { quem: 'veteran', fala: 'Pode. E pode procurar enquanto chora. Uma coisa nunca impediu a outra.' },
-    { quem: 'heroi', fala: '...Então eu vou procurar. Vamos abrir o portal.' },
-    {
-      quem: 'veteran',
-      fala: 'Nokori se parece com o nosso mundo, e é assim que ela engana. Fique perto de mim.',
-    },
-    { quem: 'veteran', fala: 'E desta vez, eu não saio da porta.' },
+    { quem: 'heroi', fala: 'Então foi Kurogane que o matou.' },
+    { quem: 'veteran', fala: 'Não. Ele só falou. Quem foi embora fui eu. É assim que ele trabalha, {nome}.' },
   ],
   /** a noite escurece enquanto o portal tenta se abrir */
   escurece: [
@@ -74,8 +53,8 @@ export const DREAD_TALK = {
   ],
   /** quase no fim */
   caido: [
-    { quem: 'veteran', fala: 'Atrás de mim, {nome}! Eu não vou perder mais ninguém numa porta!' },
-    { quem: 'heroi', fala: 'Arashi... sai daí... Eu não consigo me levantar...' },
+    { quem: 'heroi', fala: 'Arashi... Ele disse que você ia me deixar aqui...' },
+    { quem: 'veteran', fala: 'Kurogane nunca soube o que é ficar. Atrás de mim, {nome}!' },
   ],
   /** a guarda chega */
   guarda: [
@@ -89,13 +68,11 @@ export const DREAD_TALK = {
   ordem: [
     {
       quem: 'captain',
-      fala: 'Primeiro as vilas, depois a cidade, agora isto. A minha lista já não cabe em um livro.',
+      fala: 'Primeiro as vilas, depois a cidade, agora isto. Alguém precisa descobrir de onde vem.',
     },
-    { quem: 'captain', fala: 'Lutar contra o que sai não basta. Alguém precisa descobrir de onde vem.' },
     { quem: 'captain', fala: 'Vá para a Dimensão Nokori, {nome}, e encontre uma explicação. É uma ordem!' },
     { quem: 'heroi', fala: 'E vocês?! Eu não vou deixar mais gente para trás!' },
     { quem: 'captain', fala: 'Você não está deixando. Eu estou ficando. É diferente. Agora vá!' },
-    { quem: 'veteran', fala: 'Ele escolheu a porta dele. Honre isso. Abra o portal, {nome}!' },
   ],
   /** de volta ao vale, com os guardas que ficaram */
   vigia: [
@@ -105,8 +82,26 @@ export const DREAD_TALK = {
     },
     {
       quem: 'guard',
-      fala: 'O comandante contou os homens três vezes. Estavam todos. Juro que ele quase sorriu.',
+      fala: 'Diziam que o fogo de Kurogane morava no seu braço. Eu estava do seu lado. Só vi luz.',
     },
+  ],
+  /** quem joga se senta e, pela primeira vez, confia um segredo a alguém */
+  conta: [
+    {
+      quem: 'heroi',
+      fala: '...Desde que ele caiu, eu escuto a voz dele. No braço. Eu não contei a ninguém.',
+    },
+    { quem: 'veteran', fala: 'Contou agora.' },
+    { quem: 'heroi', fala: 'E como se faz para ela parar?' },
+    {
+      quem: 'veteran',
+      fala: 'Não para. A dor também não fica menor. A gente é que cresce em volta dela. E não escuta sozinho.',
+    },
+  ],
+  /** depois do chá */
+  pronto: [
+    { quem: 'heroi', fala: 'Vamos abrir o portal. Eu e você.' },
+    { quem: 'veteran', fala: 'Fique perto de mim. Desta vez, eu não saio da porta.' },
   ],
 } satisfies Record<string, SceneSpeech[]>;
 

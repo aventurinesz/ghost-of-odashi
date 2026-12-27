@@ -27,43 +27,26 @@ export const SPIRIT_TALK = {
       quem: 'voz',
       fala: 'E o ergueu contra mim. Bom. Quem ainda desconfia ainda quer viver. Eu sou Matsumai.',
     },
-    {
-      quem: 'heroi',
-      fala: 'Matsumai é uma história que a minha mãe conta. Histórias não aparecem no bosque.',
-    },
-    { quem: 'deusa', fala: 'Eu senti os monstros se aproximando. Vim atrás deles e encontrei você.' },
     { quem: 'heroi', fala: 'Dá para ver as árvores através de você... Eu estou morrendo, não estou?' },
-    {
-      quem: 'deusa',
-      fala: 'Está. E eu não vou deixar. Só o meu espírito consegue vir até aqui, mas ele basta.',
-    },
-    { quem: 'deusa', fala: 'Não se mexa agora. O que faltar em você, eu tiro de mim.' },
+    { quem: 'deusa', fala: 'Está. E eu não vou deixar. Não se mexa. O que faltar em você, eu tiro de mim.' },
   ],
   /** a ferida se fecha, mas a energia não vai embora */
   estranho: [
     { quem: 'heroi', fala: 'A dor... está passando... Mas você está ficando mais apagada.' },
-    {
-      quem: 'deusa',
-      fala: 'Não se preocupe comigo. Ninguém precisa. Agora a energia vai voltar para mim e...',
-    },
-    { quem: 'deusa', fala: '...Espere. Ela não está voltando.' },
+    { quem: 'deusa', fala: 'Ninguém precisa se preocupar comigo. ...Espere. A energia não está voltando.' },
   ],
   /** o braço de luz */
   braco: [
-    { quem: 'heroi', fala: 'O meu braço...! O que você fez comigo?!' },
-    { quem: 'deusa', fala: 'Isso... não devia ser possível.' },
-    { quem: 'heroi', fala: 'Tira isso de mim! Eu não pedi isso!' },
+    { quem: 'heroi', fala: 'O meu braço...! O que você fez comigo?! Tira isso de mim!' },
     {
       quem: 'deusa',
-      fala: 'Eu não consigo. Eu só queria fechar a sua ferida. A minha energia ficou dentro de você.',
+      fala: 'Eu não consigo. Eu só queria fechar a sua ferida. Eu nunca vi isso acontecer com ninguém.',
     },
-    { quem: 'deusa', fala: 'Eu nunca vi isso acontecer com ninguém.' },
-    { quem: 'heroi', fala: 'Então nem você sabe o que é. Que ótimo.' },
-    { quem: 'heroi', fala: '...É quente. Eu consigo sentir os dedos.' },
     {
-      quem: 'deusa',
-      fala: 'Escute. Vá até a vila dos ferreiros, nas montanhas. Lá você vai estar em segurança.',
+      quem: 'heroi',
+      fala: 'Então nem você sabe o que é. Que ótimo. ...É quente. Eu consigo sentir os dedos.',
     },
+    { quem: 'deusa', fala: 'Vá até a vila dos ferreiros, nas montanhas. Lá você vai estar em segurança.' },
     { quem: 'heroi', fala: 'Por que eu devia confiar em você?' },
     { quem: 'deusa', fala: 'Não precisa. Só precisa continuar andando. A confiança pode vir depois.' },
   ],
@@ -74,12 +57,19 @@ export const SPIRIT_TALK = {
   ],
   sozinho: [
     { quem: 'heroi', fala: 'Ela não respondeu.' },
-    {
-      quem: 'heroi',
-      fala: 'Eu não tenho casa, não tenho braço, e estou seguindo o conselho de um fantasma.',
-    },
     { quem: 'heroi', fala: '...A vila dos ferreiros. Se for mentira, pelo menos é longe daqui.' },
   ],
   /** se quem joga tentar voltar, já com o braço de luz */
   volta: [{ quem: 'heroi', fala: 'As montanhas ficam para o outro lado. Eu preciso seguir a trilha.' }],
 } satisfies Record<string, SceneSpeech[]>;
+
+/** NA LUTA: quando a vida acaba, ela dá uma pétala dela em troca de mais um fôlego */
+export const PETALS = {
+  name: 'Pétalas de Matsumai',
+  first: [
+    { quem: 'deusa', fala: 'Fique comigo. Essa dor, eu levo.' },
+    { quem: 'heroi', fala: 'Para! Você está sumindo!' },
+  ],
+  empty: 'A flor de Matsumai está sem pétalas. Ela não tem mais o que dar.',
+  back: 'Você respirou por vocês dois. Uma pétala voltou para Matsumai.',
+} satisfies { first: SceneSpeech[]; [key: string]: SceneSpeech[] | string };

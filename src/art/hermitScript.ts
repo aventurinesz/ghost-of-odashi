@@ -36,59 +36,40 @@ export const HERMIT_TALK = {
     { quem: 'heroi', fala: 'Tem duas tigelas na mesa. A senhora estava esperando alguém?' },
     { quem: 'senhora', fala: 'Eu sempre ponho duas. Coma. É de nabo com cogumelos da montanha.' },
     { quem: 'heroi', fala: '...A senhora prova primeiro?' },
-    {
-      quem: 'senhora',
-      fala: 'Ha! Desconfiad{o}. Gostei. Olhe: hmm. Viu? Viva. Agora coma, antes que esfrie.',
-    },
+    { quem: 'senhora', fala: 'Ha! Desconfiad{o}. Gostei. Olhe: hmm. Viu? Viva. Agora coma.' },
   ],
   elogio: [
-    { quem: 'heroi', fala: 'Está tão quente... Desculpa. Está muito boa.' },
+    { quem: 'heroi', fala: 'Está muito boa.' },
     {
       quem: 'senhora',
       fala: 'Eu sei que está. O meu filho foi embora por causa dela. Queria pôr macarrão. Macarrão!',
     },
-    { quem: 'heroi', fala: 'E a outra tigela é dele.' },
-    { quem: 'senhora', fala: 'A outra tigela é da casa. Coma e não se meta.' },
   ],
   /** o pano escorrega e a luz aparece */
   susto: [
-    { quem: 'senhora', fala: '...!' },
     { quem: 'senhora', fala: 'Que diabo é isso no seu braço?' },
     { quem: 'heroi', fala: 'Não grita! Eu vou embora, eu não vou machucar a senhora!' },
-    { quem: 'senhora', fala: 'Quem está gritando é você. Sente-se. A sopa custou uma manhã inteira.' },
     {
       quem: 'senhora',
-      fala: 'Já enterrei marido, três cachorros e um telhado. Não vai ser uma luz que vai me assustar.',
+      fala: 'Quem está gritando é você. Já enterrei marido, três cachorros e um telhado. Sente-se.',
     },
-    { quem: 'heroi', fala: '...Todo mundo que me olhou hoje queria me matar. Desculpa.' },
   ],
   /** ela segura a mão de luz */
   toque: [
-    { quem: 'senhora', fala: 'É quente. É como segurar a mão de alguém. Fazia tempo.' },
-    { quem: 'senhora', fala: 'Dói?' },
+    { quem: 'senhora', fala: 'É quente. É como segurar a mão de alguém. Fazia tempo. ...Dói?' },
     { quem: 'heroi', fala: 'O braço, não.' },
     { quem: 'senhora', fala: 'Hm. E o que é que dói?' },
     {
       quem: 'heroi',
-      fala: 'Umas coisas vermelhas queimaram a minha vila. A minha mãe me carregou até o bosque...',
+      fala: 'Queimaram a minha vila. A minha mãe me carregou até o bosque e voltou para lá. E eu deixei.',
     },
-    { quem: 'heroi', fala: '...e voltou para lá. Ela voltou, e eu deixei.' },
     { quem: 'senhora', fala: 'Deixou nada. Mãe não pede licença. Eu sei, eu sou uma.' },
-    {
-      quem: 'heroi',
-      fala: 'Depois apareceu a Matsumai. A da história. Ela me curou, e sobrou isto. Nem ela sabe por quê.',
-    },
-    {
-      quem: 'senhora',
-      fala: 'Uma deusa que não sabe? Hmpf. Pelo menos é honesta. Desconfie das que sabem tudo.',
-    },
-    { quem: 'heroi', fala: 'A senhora acredita em mim?' },
+    { quem: 'heroi', fala: 'Depois a Matsumai me curou, e sobrou isto. A senhora acredita em mim?' },
     { quem: 'senhora', fala: 'Acredito em quem come com fome. Mentiroso come devagar.' },
   ],
   /** ela apanha o pano do chão */
   pano: [
-    { quem: 'senhora', fala: 'Tome, o seu pano caiu.' },
-    { quem: 'heroi', fala: 'É um pedaço do quimono da minha mãe. É só o que eu tenho dela.' },
+    { quem: 'heroi', fala: 'Esse pano é do quimono da minha mãe. É só o que eu tenho dela.' },
     {
       quem: 'senhora',
       fala: 'Então não use para esconder nada. Guarde junto do peito, que é lugar de coisa importante.',
@@ -98,9 +79,8 @@ export const HERMIT_TALK = {
     { quem: 'heroi', fala: 'Me mandaram ir até a vila dos ferreiros. A senhora acha que eu devo?' },
     {
       quem: 'senhora',
-      fala: 'Acho que você não tem lugar melhor para ir. Os degraus começam ao lado da minha casa.',
+      fala: 'Os degraus começam ao lado da minha casa. Mas termine a sopa. Ninguém decide bem com fome.',
     },
-    { quem: 'senhora', fala: 'Mas termine a sopa. Ninguém toma decisão boa com fome.' },
   ],
   /** do lado de fora, já de dia */
   despedida: [
@@ -109,8 +89,6 @@ export const HERMIT_TALK = {
       quem: 'senhora',
       fala: 'Tem. Volte e me conte o fim dessa história. O último que prometeu voltar não voltou.',
     },
-    { quem: 'heroi', fala: 'O seu filho?' },
-    { quem: 'senhora', fala: 'O último cachorro. Agora suba, antes que eu fique sentimental.' },
     { quem: 'heroi', fala: 'Eu volto. ...Vou tentar.' },
   ],
   /** se quem joga falar com ela outra vez */

@@ -21,22 +21,11 @@ export const SPRINGS_TALK = {
       quem: 'veteran',
       fala: 'Pode chegar mais perto. Você pisa leve do lado direito e pesado do esquerdo. Perdeu o braço.',
     },
-    {
-      quem: 'heroi',
-      fala: 'Você é o caçador de Yurais que vive nas termas? Tem duas xícaras aí. Espera alguém?',
-    },
-    { quem: 'veteran', fala: 'Não. É costume. ...Essa luz. Só conheço uma pessoa que brilha assim.' },
-    {
-      quem: 'heroi',
-      fala: 'Foi a Matsumai que me mandou. Eu sou {nome}. Disseram que você ajuda. Eu não sei se acredito.',
-    },
-    { quem: 'veteran', fala: 'Faz bem. Eu também demorei a acreditar em mim. O que você quer?' },
-    {
-      quem: 'heroi',
-      fala: 'Entrar na Dimensão Nokori. A resposta dos ataques está lá. Talvez a minha mãe também.',
-    },
+    { quem: 'heroi', fala: 'Você é o caçador das termas? Tem duas xícaras aí. Espera alguém?' },
+    { quem: 'veteran', fala: 'Não. É costume. O que você quer?' },
+    { quem: 'heroi', fala: 'Entrar em Nokori. Disseram que você ajuda. Eu não sei se acredito.' },
     { quem: 'veteran', fala: 'Nokori...' },
-    { quem: 'veteran', fala: 'Sente-se, {nome}. Use a outra xícara. Faz muito tempo que ninguém usa.' },
+    { quem: 'veteran', fala: 'Sente-se. Use a outra xícara. Ou fique de pé, se preferir vigiar a porta.' },
   ],
   /** depois de horas de conversa ao lado do fogo */
   convite: [
@@ -63,22 +52,10 @@ export const SPRINGS_TALK = {
   /** depois da derrota */
   derrota: [
     { quem: 'veteran', fala: 'Chega. Acabou.' },
-    { quem: 'heroi', fala: 'Eu... nem consegui encostar em você. Então é isso. Eu não sirvo para nada.' },
+    { quem: 'heroi', fala: 'Eu... nem consegui encostar em você. Eu não sirvo para nada.' },
     { quem: 'veteran', fala: 'Conheço essa frase. Morei dentro dela por um ano. Não monte casa aí, {nome}.' },
-    {
-      quem: 'veteran',
-      fala: 'O seu corpo sabe lutar. O problema é a luz: quando você se assusta, ela se espalha.',
-    },
-    {
-      quem: 'veteran',
-      fala: 'Eu conheço um treino antigo. Foi ele que me pôs de pé, quando eu não queria levantar.',
-    },
-    { quem: 'heroi', fala: 'E se não funcionar comigo?' },
-    { quem: 'veteran', fala: 'Então a gente tenta outra coisa. Parad{o} é que não se chega a lugar nenhum.' },
-    {
-      quem: 'veteran',
-      fala: 'Chama-se meditação. Sente-se naquela pedra e preste atenção na sua respiração.',
-    },
+    { quem: 'veteran', fala: 'O seu corpo sabe lutar. É a luz que se espalha quando você se assusta.' },
+    { quem: 'veteran', fala: 'Sente-se naquela pedra e preste atenção na sua respiração.' },
   ],
   /** se falar com ele antes de meditar */
   espera: [{ quem: 'veteran', fala: 'A pedra está logo ali. Sente-se e respire. Só isso.' }],
@@ -116,15 +93,15 @@ export const SPRINGS_TALK = {
   ],
   /** a vida dele chegou a 10% */
   basta: [
-    { quem: 'veteran', fala: 'Chega! Pode baixar a arma.' },
-    { quem: 'veteran', fala: 'Só uma pessoa me fez recuar assim. Ele também ria na hora errada.' },
-    { quem: 'heroi', fala: 'Quem?' },
-    { quem: 'veteran', fala: 'Outro dia eu conto. A luz não treme mais, {nome}. Ela luta junto com você.' },
-    { quem: 'heroi', fala: 'Então você vai comigo para Nokori?' },
+    {
+      quem: 'veteran',
+      fala: 'Chega! Pode baixar a arma. A luz não treme mais, {nome}. Ela luta junto com você.',
+    },
+    { quem: 'heroi', fala: 'Vem comigo para Nokori. ...Eu não peço isso a ninguém. Estou pedindo a você.' },
   ],
   nome: [
     { quem: 'veteran', fala: 'Vou. E pode me chamar de Arashi.' },
-    { quem: 'heroi', fala: 'Arashi... {Obrigado}. Eu achei que ia ter que entrar lá sem ninguém.' },
+    { quem: 'heroi', fala: 'Arashi... {Obrigado}.' },
   ],
   /** Yurais aparecem: a primeira luta em grupo */
   cercados: [
@@ -132,13 +109,10 @@ export const SPRINGS_TALK = {
     { quem: 'veteran', fala: 'Me chame quando precisar: eu entro, corto e devolvo o lugar para você.' },
   ],
   dupla: [
-    { quem: 'heroi', fala: 'Você ficou o tempo todo do meu lado esquerdo.' },
-    { quem: 'veteran', fala: 'Era o lado do meu irmão. O corpo lembra antes da cabeça.' },
+    { quem: 'heroi', fala: 'Você ficou o tempo todo do meu lado esquerdo. Eu nem olhei para trás.' },
+    { quem: 'veteran', fala: 'Eu vi. Era o lado do meu irmão.' },
     { quem: 'heroi', fala: '"Era"?' },
-    {
-      quem: 'veteran',
-      fala: 'Me encontre na frente da minha casa. Antes de Nokori, você precisa ouvir uma história.',
-    },
+    { quem: 'veteran', fala: 'Me encontre na frente da minha casa. Ainda tem chá para dois.' },
   ],
   /** lutar outra vez, sem mudar a história */
   revanche: [

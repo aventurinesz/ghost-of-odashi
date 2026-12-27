@@ -5,7 +5,7 @@ import type { Light } from '../pixel/night';
 import { person, type Pose } from '../pixel/people';
 import { leafBurst, windAura, windCut, windMoon } from '../pixel/windblade';
 import { allied, game } from '../state/game';
-import { AIDS, AID_REST, mate, type Aid } from '../state/mate';
+import { AIDS, aidRest, mate, type Aid } from '../state/mate';
 import { STORM_HIT, WIND_HIT, type Spot } from './blows';
 import type { Player } from './Player';
 import { walk } from './walk';
@@ -100,7 +100,7 @@ export class Mate {
       if (rest[a] <= 0) continue;
       rest[a] = Math.max(0, rest[a] - dt);
       /* o botão só se redesenha quando muda um pedacinho do círculo */
-      const shown = Math.ceil((rest[a] / AID_REST[a]) * 60) / 60;
+      const shown = Math.ceil((rest[a] / aidRest(a)) * 60) / 60;
       if (mate.get()[a] !== shown) mate.set({ [a]: shown });
     }
     this.flying(dt, control);
@@ -121,7 +121,7 @@ export class Mate {
     walk.done(aid);
     if (rest[aid] > 0) return audio.tired();
     this.turn = this.aimed(spot);
-    rest[aid] = AID_REST[aid];
+    rest[aid] = aidRest(aid);
     const { x, y, facing } = p.body;
     this.body = walker(x, y, facing);
     this.aid = aid;

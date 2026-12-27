@@ -113,16 +113,10 @@ export const CITY_TALK = {
   /** o comandante, no quartel */
   comandante: [
     { quem: 'captain', fala: 'Pare aí. Mãos onde eu possa ver. As... as duas.' },
-    { quem: 'heroi', fala: 'É a luz da Matsumai. Eu sou {nome}, caçador{a} de Yurais.' },
-    { quem: 'captain', fala: 'Título não consta em nenhum registro meu. Quem mandou você?' },
-    { quem: 'heroi', fala: 'Ninguém manda em mim. Eu procuro o que queimou a minha vila.' },
+    { quem: 'heroi', fala: 'Eu sou {nome}. Procuro o que queimou a minha vila.' },
     {
       quem: 'captain',
-      fala: 'Yurais, você disse. Saem do chão à noite e já queimaram um bairro. Cento e doze mortos.',
-    },
-    {
-      quem: 'captain',
-      fala: 'Aiko, a padeira. Daisuke, o barqueiro. Sei os cento e doze de cor. Alguém tem que saber.',
+      fala: 'Yurais. Já queimaram um bairro daqui. Cento e doze mortos. Sei os nomes de cor. Alguém tem que saber.',
     },
     { quem: 'heroi', fala: 'As suas lâminas cortam, e eles voltam, não é? O meu braço prende. Para sempre.' },
     { quem: 'captain', fala: 'Palavras não entram em relatório. Provas, sim.' },
@@ -135,21 +129,20 @@ export const CITY_TALK = {
     },
   ],
   gravesFim: [
-    { quem: 'captain', fala: 'Mandei três homens conferirem. Depois fui eu mesmo. Nenhuma voltou.' },
-    { quem: 'heroi', fala: 'O senhor não confia em ninguém?' },
     {
       quem: 'captain',
-      fala: 'Confiei uma vez. Está na lista, é o número quarenta e um. Mas o seu relatório está aceito.',
+      fala: 'Mandei três homens conferirem. Depois fui eu mesmo. Nenhuma voltou. Relatório aceito.',
     },
   ],
   docks: [
-    { quem: 'captain', fala: 'O cais, do outro lado do canal. São mais, e há algumas grandes entre elas.' },
     {
       quem: 'captain',
-      fala: 'Uma chefe das montanhas me mandou onze caçadores. Seguraram o cais por três noites.',
+      fala: 'O cais, do outro lado do canal. Uma chefe das montanhas me mandou onze caçadores para lá.',
     },
-    { quem: 'heroi', fala: '...Eu conheço a chefe. Ela ainda aposta que eles voltam.' },
-    { quem: 'captain', fala: 'Eu escrevi a ela. Onze cartas. Nenhuma teve resposta. Faça valer, {nome}.' },
+    {
+      quem: 'captain',
+      fala: 'Seguraram por três noites. Escrevi onze cartas a ela. Nenhuma teve resposta. Faça valer, {nome}.',
+    },
   ],
   docksEspera: [{ quem: 'captain', fala: 'O cais fica a leste. Atravesse qualquer ponte do canal.' }],
   docksFim: [
@@ -157,17 +150,16 @@ export const CITY_TALK = {
     { quem: 'captain', fala: 'Descanse um pouco. O que eu tenho para pedir agora é bem pior.' },
   ],
   giant: [
-    { quem: 'captain', fala: 'No bairro queimado, a sudeste, mora o que começou o incêndio.' },
     {
       quem: 'captain',
-      fala: 'Kurogane, o General das Cinzas. Ele faz os homens duvidarem uns dos outros antes de matar.',
+      fala: 'No bairro queimado, a sudeste, mora o que começou o incêndio. Kurogane, o General das Cinzas.',
     },
-    { quem: 'heroi', fala: 'Armadura vermelha e chifres de ouro?' },
-    { quem: 'captain', fala: 'Você já o viu.' },
-    { quem: 'heroi', fala: 'Foi ele que levou o meu braço. E a minha casa.' },
-    { quem: 'captain', fala: 'Então a regra manda tirar você do caso. Raiva não é estratégia.' },
-    { quem: 'heroi', fala: 'Eu não estou com raiva. Estou com medo. E vou mesmo assim.' },
-    { quem: 'captain', fala: '...Isso a regra não proíbe.' },
+    { quem: 'heroi', fala: 'Armadura vermelha e chifres de ouro. Foi ele que levou o meu braço.' },
+    {
+      quem: 'captain',
+      fala: 'Então escute: ele faz os homens duvidarem uns dos outros antes de matar. A arma dele é a boca.',
+    },
+    { quem: 'heroi', fala: 'Eu estou com medo. E vou mesmo assim.' },
   ],
   giantEspera: [
     {
@@ -176,17 +168,19 @@ export const CITY_TALK = {
     },
   ],
   giantFim: [
-    { quem: 'captain', fala: 'A cidade inteira ouviu ele cair. Relatório.' },
-    { quem: 'heroi', fala: 'Ele disse que não queimou a minha mãe. E mandou eu perguntar dela à Matsumai.' },
     {
       quem: 'captain',
-      fala: 'Ele disse a um soldado meu que a esposa o traía. O homem largou o posto. Era mentira.',
+      fala: 'A cidade inteira ouviu ele cair. E ouviu o que ele gritou: que o fogo dele agora mora no seu braço.',
     },
-    { quem: 'heroi', fala: 'E se desta vez não for?' },
-    { quem: 'captain', fala: 'Então pergunte. Mas pergunte a ela com os seus olhos, não com os dele.' },
+    { quem: 'heroi', fala: 'O senhor acredita nisso?' },
     {
       quem: 'captain',
-      fala: 'Cento e doze nomes, e esta noite nenhum novo. O quartel é seu também, {nome}.',
+      fala: 'Me dê a mão. Essa. ...Quente. Só isso. Mas os meus homens não vão esquecer tão cedo.',
+    },
+    { quem: 'heroi', fala: 'Ele também mandou eu perguntar da minha mãe à Matsumai.' },
+    {
+      quem: 'captain',
+      fala: 'Ele disse a um soldado meu que a esposa o traía. Era mentira. Pergunte. Mas com os seus olhos.',
     },
   ],
   patrol: [
@@ -373,14 +367,8 @@ export const CITY_TALK = {
     { quem: 'chefe', fala: 'Ajoelhe-se. Ah... é você. A criança que eu deixei pela metade.' },
     { quem: 'heroi', fala: 'Você destruiu a minha vila.' },
     { quem: 'chefe', fala: 'Eu a escolhi. Devia me agradecer: antes de mim, ninguém sabia que ela existia.' },
-    { quem: 'heroi', fala: 'Cala a boca!' },
     { quem: 'chefe', fala: 'Que luz bonita. Ela contou por que só aparece depois que todos já morreram?' },
-    { quem: 'heroi', fala: '...Você está mentindo.' },
-    {
-      quem: 'chefe',
-      fala: 'Eu sou Kurogane. Não preciso mentir para insetos. Eu só escolho a ordem das verdades.',
-    },
-    { quem: 'heroi', fala: 'Então escolhe a última. Porque você vai cair hoje.' },
+    { quem: 'heroi', fala: 'Cala a boca!' },
   ],
   chefeVolta: [
     {
@@ -401,32 +389,54 @@ export const CITY_TALK = {
   /** derrotado */
   chefeCai: [
     { quem: 'chefeFerido', fala: 'Não sorria. Eu não caí. Eu me sentei para ver você melhor.' },
-    { quem: 'heroi', fala: 'Por que a minha vila?' },
-    { quem: 'chefeFerido', fala: 'Porque de longe ela parecia feliz. E eu não tinha dado permissão.' },
     {
       quem: 'heroi',
       fala: 'Uma mulher voltou para o fogo naquela noite. A minha mãe. O que você fez com ela?',
     },
-    { quem: 'chefeFerido', fala: 'Ah... Então é isso que você veio buscar. E eu achando que era justiça.' },
-    { quem: 'heroi', fala: 'RESPONDE!' },
     { quem: 'chefeFerido', fala: 'Eu me lembro de cada rosto que queimei. O dela, eu não queimei.' },
     { quem: 'heroi', fala: 'Então onde ela está?!' },
     { quem: 'chefeFerido', fala: 'Pergunte à sua deusa. E conte quanto tempo ela demora para responder.' },
-    {
-      quem: 'chefeFerido',
-      fala: 'Agora leve o meu poder. Cada vitória sua vai ser minha também. Isso me diverte.',
-    },
+    { quem: 'chefeFerido', fala: 'Agora leve o meu poder. Onde ele for, a minha voz vai junto.' },
   ],
   /** enquanto ele se desfaz */
   chefeAdeus: [{ quem: 'chefeFerido', fala: 'Um dia você vai me agradecer, criança. Todos agradecem.' }],
   acabou: [{ quem: 'heroi', fala: 'Todos aprisionados. O comandante precisa saber.' }],
   giganteFim: [
-    { quem: 'heroi', fala: 'O braço... O poder dele está aqui dentro. Eu não queria nada que fosse dele.' },
-    { quem: 'heroi', fala: 'Eu ganhei. Por que não parece que eu ganhei?' },
-    {
-      quem: 'heroi',
-      fala: '"Pergunte à sua deusa." ...Não. É isso que ele quer. Eu preciso falar com o comandante.',
-    },
+    { quem: 'heroi', fala: 'O poder dele está aqui dentro. Eu ganhei. Por que não parece que eu ganhei?' },
   ],
   saida: [{ quem: 'heroi', fala: 'A estrada para fora da cidade... Ainda tenho trabalho por aqui.' }],
+  /** depois que Kurogane cai: a mentira dele corre entre os guardas */
+  guardaMedo: [
+    {
+      quem: 'guard',
+      fala: 'N-não chegue perto! O fogo dele mora nesse braço. Ele gritou, todo mundo ouviu!',
+    },
+    { quem: 'heroi', fala: 'Ele queria que vocês tivessem medo de mim.' },
+    { quem: 'guard', fala: 'E está funcionando!' },
+  ],
+  /** depois da noite sem lua */
+  guardaDepois: [
+    {
+      quem: 'guard',
+      fala: 'Eu tinha medo do seu braço. Naquela noite, ele era a única luz do vale. ...Desculpe.',
+    },
+  ],
 } satisfies Record<string, SceneSpeech[]>;
+
+/** A VOZ DE KUROGANE, que ficou no braço junto com o poder dele. Aparece embaixo da tela, sem parar o jogo */
+export const WHISPERED = {
+  /** quem joga cai em uma luta, Matsumai tenta ajudar, e a dúvida não deixa */
+  refused: [
+    'Kurogane: "Olhe só. Agora ela aparece."',
+    'Kurogane: "Pergunte a ela da sua mãe. Vamos, pergunte."',
+    'Kurogane: "Ela chega sempre depois. Já reparou?"',
+  ],
+  why: 'A dúvida fechou o braço. A luz de Matsumai não alcança você.',
+  /** no campo das sakuras, quando o braço devia salvá-la */
+  field: 'Kurogane: "Deixe-a aí. Foi ela que deixou a sua mãe."',
+  /** contra a criatura da noite sem lua: [segundos de luta, frase] */
+  dread: [
+    [8, 'Kurogane: "Ele deixou o irmão em uma porta. Você é só a próxima."'],
+    [21, 'Kurogane: "Procure por ele. Viu? Já foi embora."'],
+  ] as [number, string][],
+};

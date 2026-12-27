@@ -2,18 +2,24 @@ import { fade } from '../../art/frame';
 import { TASK_DONE, TASKS } from '../../art/smithScript';
 import { cl, type Ctx } from '../../art/util';
 import type { Port } from '../../art/yuraiScript';
+import { PETALS } from '../../art/spiritScript';
+import { WHISPERED } from '../../art/cityScript';
 import { audio } from '../../audio/AudioDirector';
 import type { LoopName } from '../../audio/scores';
 import { mood, openView, pixelPetals, showView, type View } from '../../pixel/draw';
 import { haze, shafts, skyShade } from '../../pixel/land';
+import { petalsGiven } from '../../pixel/flower';
 import { fog, kitten, lostHammer, snowfall } from '../../pixel/highland';
 import type { Box, Prop } from '../../pixel/house';
+import { burst, matsumai, type Spirit } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
 import type { VillageProp } from '../../pixel/village';
-import { game, travels, type Origin } from '../../state/game';
+import { doubting, game, travels, type Origin } from '../../state/game';
 import { autosave, saveAt, type Save } from '../../state/save';
+import { PETALS_MAX, light, wilt } from '../../state/light';
+import { worth } from '../../state/stats';
 import { tasks, type TaskId } from '../../state/tasks';
-import { refill } from '../../state/vitals';
+import { mend, refill } from '../../state/vitals';
 import { Player } from '../Player';
 import { Voices, wait, type Script } from '../stage';
 import { footing, passes, type Land } from '../terrain';
@@ -88,6 +94,10 @@ export abstract class HighScene extends StageScene {
   /** último lugar firme, para onde se volta depois de cair */
   private safe = { x: 0, y: 0, level: 0 };
   protected warp = new Warp();
+  /** Matsumai, que vem quando a vida acaba; o que ela dá, e o clarão */
+  private angel: Spirit | undefined;
+  private given = { u: 0, k: 0 };
+  private flashed = 9;
   /** a música do lugar */
   private song: LoopName = 'forge';
 
@@ -117,7 +127,8 @@ export abstract class HighScene extends StageScene {
     this.t = this.left = this.level = 0;
     this.dark = 1;
     this.led = false;
-    this.aim = this.script = undefined;
+    this.aim = this.script = this.angel = undefined;
+    this.flashed = 9;
     this.warp = new Warp();
     walk.clear();
     this.player = new Player(x, y, facing, (a, b) => this.free(a, b));
@@ -134,6 +145,7 @@ export abstract class HighScene extends StageScene {
 
   protected paint(dt: number): void {
     this.t += dt;
+    this.flashed += dt;
     audio.feed();
     if (this.left > 0 && (this.left -= dt) <= 0) game.set({ captionOn: false });
     if (this.script) {
@@ -217,6 +229,83 @@ export abstract class HighScene extends StageScene {
   }
   protected *veil(to: 0 | 1, seconds = 0.8): Script {
     yield* wait(seconds, (u) => (this.dark = to ? u : 1 - u));
+  }
+
+  /* ---------- quando a vida acaba ---------- */
+  /** ela troca uma pétala por mais um fôlego. Sem pétalas, ou com a dúvida no caminho, quem joga desmaia */
+  protected *collapse(faint: Script): Script {
+    const { quest } = game.get();
+    if (!travels(quest)) return yield* faint;
+    if (doubting()) yield* this.refused();
+    else if (light.get().bloom > 0) return yield* this.spared();
+    else this.tell(PETALS.empty, 5);
+    yield* faint;
+  }
+  /** ao lado de quem joga, cada vez mais apagada */
+  private *beside(): Script {
+    const h = this.player.body,
+      reach = doubting() ? 72 : 46,
+      side = this.free(h.x + reach, h.y) ? reach : -reach,
+      weak = 0.92 - 0.17 * light.get().bloom,
+      g: Spirit = (this.angel = { x: h.x + side, y: h.y - 2, here: 0, cast: false, weak });
+    h.vx = h.vy = 0;
+    this.player.low = true;
+    this.player.pain = 0;
+    this.player.arts.settle();
+    this.face(g.x, g.y);
+    this.aim = { x: h.x + side / 2, y: h.y - 26 };
+    audio.arrive();
+    yield* wait(0.8, (u) => (g.here = u));
+  }
+  private *parting(): Script {
+    const g = this.angel!;
+    yield* wait(0.7, (u) => (g.here = 1 - u));
+    this.angel = undefined;
+    this.player.low = false;
+  }
+  private *spared(): Script {
+    const { player } = this,
+      first = !this.met('spared');
+    yield* this.beside();
+    if (first) yield* this.voices.say(PETALS.first.slice(0, 1));
+    const g = this.angel!,
+      weak = g.weak!;
+    g.cast = true;
+    audio.mend();
+    yield* wait(1.3, (u) => {
+      this.given = { u, k: Math.min(1, u * 3) };
+      g.weak = weak + 0.17 * u;
+    });
+    this.given.k = 0;
+    this.flashed = 0;
+    audio.awaken();
+    player.jolt(6, 0.7);
+    wilt(1);
+    mend(worth('life') * 0.6);
+    g.cast = false;
+    this.tell(`${PETALS.name}: ${light.get().bloom} de ${PETALS_MAX}`, 3.4);
+    if (first) yield* this.voices.say(PETALS.first.slice(1));
+    else yield* wait(0.3);
+    this.meet('spared');
+    this.store();
+    yield* this.parting();
+    /* um instante para sair do meio dos inimigos */
+    player.pain = 1.6;
+  }
+  /** a voz de Kurogane chega primeiro, e o braço se fecha para ela */
+  private *refused(): Script {
+    const { player } = this,
+      first = !this.met('refused');
+    yield* this.beside();
+    audio.growl(true);
+    player.jolt(4, 0.8);
+    this.tell(WHISPERED.refused[Math.floor(this.t) % WHISPERED.refused.length]!, first ? 3.4 : 2.2);
+    yield* wait(first ? 2.6 : 1.5, (u) => (player.casting = 0.5 * (1 - u)));
+    player.casting = undefined;
+    audio.dissolve();
+    yield* this.parting();
+    if (first) this.meet('refused');
+    this.tell(WHISPERED.why, 5);
   }
 
   /* ---------- a viagem pelo portal ---------- */
@@ -440,6 +529,13 @@ export abstract class HighScene extends StageScene {
     look.air(x);
     this.warp.air(x, h, t);
     player.shine(x);
+    if (this.angel) {
+      const g = this.angel,
+        { u, k } = this.given;
+      matsumai(x, g, t, Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'matsumai');
+      if (k > 0) petalsGiven(x, { x: g.x, y: g.y - 42 }, { x: h.x - 6, y: h.y - 22 }, u);
+    }
+    if (this.flashed < 1.2) burst(x, h.x, h.y - 22, this.flashed / 1.2, 1.5);
     x.restore();
     haze(v, t, ox, oy, (look.snow ? 0.17 : 0.03) + look.gloom * 0.07);
     if (!look.snow) shafts(v, t, ox, 0.15 * cl(1 - look.gloom * 2));

@@ -304,12 +304,16 @@ export interface Spirit {
   evil?: number;
   /** de olhos fechados */
   shut?: boolean;
+  /** quanto ela já deu de si, de 0 a 1: cada vez mais transparente */
+  weak?: number;
 }
 
 /** a deusa, por cima da noite: ela não é iluminada por nada, é ela que ilumina */
 export function matsumai(x: Ctx, s: Spirit, t: number, talking: boolean): void {
-  const { here, evil = 0 } = s;
-  if (here <= 0) return;
+  const { here: near, evil = 0, weak = 0 } = s;
+  if (near <= 0) return;
+  /* quem deu muito de si brilha menos, e tremula */
+  const here = near * (1 - weak * (0.72 + 0.12 * sin(t * 9) * sin(t * 2.3)));
   const X = s.x,
     Y = s.y - 5 + sin(t * 1.3) * 2.4,
     midY = Y - 46;
@@ -335,7 +339,7 @@ export function matsumai(x: Ctx, s: Spirit, t: number, talking: boolean): void {
     ill = evil > 0 ? frame(floor(t * 7) % BEATS, 'blink', false, true) : c;
   /* aparece de baixo para cima, em faixas que se juntam */
   for (let j = 0; j < H; j += 2) {
-    const k = cl(here * 1.8 - (1 - j / H) * 0.8),
+    const k = cl(near * 1.8 - (1 - j / H) * 0.8),
       /* a barra da saia some no ar */
       low = cl((H - 8 - j) / 22);
     if (k <= 0) continue;
@@ -344,7 +348,7 @@ export function matsumai(x: Ctx, s: Spirit, t: number, talking: boolean): void {
       [ill, evil],
     ] as const) {
       if (!part) continue;
-      x.globalAlpha = 0.9 * k * (0.2 + 0.8 * low) * part;
+      x.globalAlpha = 0.9 * k * (here / near) * (0.2 + 0.8 * low) * part;
       x.drawImage(
         image,
         0,

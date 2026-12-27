@@ -116,7 +116,7 @@ let since = 0;
 /** guarda a história até aqui, no último lugar seguro por onde se passou */
 export function saveNow(): void {
   const { hero, quest, reaped, lesson, count, tasks, coins, weapons, weapon, met } = game.get(),
-    { level, harmony, art } = light.get();
+    { level, harmony, art, bloom } = light.get();
   if (!last || quest === 'none') return;
   try {
     localStorage.setItem(
@@ -133,7 +133,7 @@ export function saveNow(): void {
         weapon,
         met,
         stats: stats.get(),
-        light: { level, harmony, art },
+        light: { level, harmony, art, bloom },
         ...last,
         maps: MAPS,
       } satisfies Save),

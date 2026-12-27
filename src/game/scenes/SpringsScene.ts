@@ -1,6 +1,9 @@
 import { CITY_FOLK } from '../../art/cityScript';
 import { ART_TEXT, LIGHT_TEXT } from '../../art/lightScript';
+import { WHISPERED } from '../../art/cityScript';
 import { AID_TEXT, MATE_NAME } from '../../art/mateScript';
+import { PETALS } from '../../art/spiritScript';
+import { bowl } from '../../pixel/hut';
 import { DREAD_TALK } from '../../art/nokoriScript';
 import { SPRINGS_NAME, SPRINGS_TALK } from '../../art/springsScript';
 import { hash, type Ctx } from '../../art/util';
@@ -31,7 +34,7 @@ import {
 import { bather, leaves } from '../../pixel/springsArt';
 import { curtain, leafBurst } from '../../pixel/windblade';
 import { NOKORI_CAMP, allied, game, mastered, since, type Origin } from '../../state/game';
-import { ARTS, attune, light } from '../../state/light';
+import { ARTS, PETALS_MAX, attune, light, revive } from '../../state/light';
 import { AIDS } from '../../state/mate';
 import { saveAt } from '../../state/save';
 import { TOP, worth } from '../../state/stats';
@@ -165,6 +168,10 @@ export class SpringsScene extends HighScene {
   /** o ataque na frente da casa: os Yurais, e depois a criatura */
   private siege: 'swarm' | 'titan' | undefined;
   private wave = 0;
+  /** as duas xícaras, na varanda dele */
+  private tea: Spot | undefined;
+  /** quantas vezes a voz de Kurogane já falou nesta luta */
+  private heard = 0;
   private abyss: Abyss | undefined;
   /** quanto a noite está mais escura do que devia, de 0 a 1 */
   private dread = 0;
@@ -193,7 +200,8 @@ export class SpringsScene extends HighScene {
     this.fight = this.pack = this.stood = false;
     this.shade = this.flare = this.dread = this.wave = 0;
     this.present = quest === 'bond';
-    this.siege = this.abyss = undefined;
+    this.siege = this.abyss = this.tea = undefined;
+    this.heard = 0;
     this.bursts = [];
     this.arrows = [];
     this.guards = since(quest, 'nokori')
@@ -271,18 +279,21 @@ export class SpringsScene extends HighScene {
     /* só então ele tira os olhos do fogo */
     hunter.body.facing = 'down';
     yield* wait(0.5);
-    yield* this.voices.say(T.encontro.slice(2, 6));
+    yield* this.voices.say(T.encontro.slice(2, -2));
     hunter.body.facing = hunter.rest;
     yield* wait(1.4);
-    yield* this.voices.say(T.encontro.slice(6, 7));
+    yield* this.voices.say(T.encontro.slice(-2, -1));
     yield* wait(0.8);
     hunter.body.facing = 'down';
-    yield* this.voices.say(T.encontro.slice(7));
+    yield* this.voices.say(T.encontro.slice(-1));
     game.set({ quest: 'ally' });
     this.store();
     audio.success();
-    player.low = true;
-    yield* wait(1.2);
+    /* ainda não confia: continua de pé, de olho na saída */
+    yield* wait(0.7);
+    player.body.facing = 'down';
+    this.tell('Você continua de pé. O chá da segunda xícara esfria.', 3.4);
+    yield* wait(3.2);
     yield* this.evening();
   }
 
@@ -587,12 +598,30 @@ export class SpringsScene extends HighScene {
     const { hunter, player } = this,
       T = DREAD_TALK,
       { x, y } = hunter.body;
-    yield* this.lead(x + 4, y + 34, 70);
-    this.face(x, y);
+    yield* this.lead(x - 20, y + 30, 70);
+    yield* this.lead(x - 44, y + 4, 60);
+    player.body.facing = 'right';
+    player.body.turn = 0;
     hunter.body.facing = 'down';
-    this.aim = { x: x + 6, y: y - 6 };
+    this.aim = { x: x - 20, y: y - 6 };
     yield* wait(0.4);
+    /* os dois se sentam, com as duas xícaras entre eles */
+    hunter.low = true;
+    this.tea = { x: x - 22, y: y + 12 };
+    yield* wait(0.5);
     yield* this.voices.say(T.aviso);
+    yield* wait(0.7);
+    player.low = true;
+    yield* wait(0.9);
+    yield* this.voices.say(T.conta);
+    audio.sip();
+    this.tell('Desta vez, você bebe o chá.', 2.6);
+    yield* wait(2.6);
+    player.low = hunter.low = false;
+    yield* this.voices.say(T.pronto);
+    this.tell(`Confiança: as técnicas de ${MATE_NAME} descansam mais rápido`, 4.6);
+    audio.success();
+    this.tea = undefined;
     this.aim = { x: NOKORI_CAMP.x - 10, y: NOKORI_CAMP.y - 44 };
     const steps = this.lead(NOKORI_CAMP.x, NOKORI_CAMP.y, 78),
       walk = stroll(hunter.body, NOKORI_CAMP.x - 46, NOKORI_CAMP.y - 6, 78);
@@ -802,10 +831,10 @@ export class SpringsScene extends HighScene {
       yield* this.voices.say(T.derrota.slice(0, 2));
       player.low = false;
       this.face(master.x, master.y);
-      yield* this.voices.say(T.derrota.slice(2, 7));
+      yield* this.voices.say(T.derrota.slice(2, -1));
       this.aim = { x: SEATS[0].x - 20, y: SEATS[0].y - 14 };
       yield* wait(0.8);
-      yield* this.voices.say(T.derrota.slice(7));
+      yield* this.voices.say(T.derrota.slice(-1));
       game.set({ quest: 'calm' });
     } else {
       yield* this.voices.say(T.revanche_fim);
@@ -848,6 +877,12 @@ export class SpringsScene extends HighScene {
       if (!this.staged) {
         /* a câmera sobe para mostrar a criatura */
         this.aim = { x: h.x * 0.65 + LAIR.x * 0.35, y: Math.max(LAIR.y + 4, h.y - 80) };
+        const whisper = WHISPERED.dread[this.heard];
+        if (whisper && this.abyss.spent > whisper[0]) {
+          this.heard++;
+          audio.growl(true);
+          this.tell(whisper[1], 4.4);
+        }
         if (this.abyss.spent > ENDURE) this.act(this.rescued());
       }
     }
@@ -890,6 +925,13 @@ export class SpringsScene extends HighScene {
         this.tell(`+${got} de harmonia`, 3);
       }
       yield* wait(up ? 2.2 : 1.4);
+      if (calm.whole && light.get().bloom < PETALS_MAX) {
+        /* o único jeito de devolver a ela um pouco do que ela dá */
+        revive(1);
+        audio.mend();
+        this.tell(PETALS.back, 4);
+        yield* wait(2.6);
+      }
     }
     yield* calm.wake();
     player.low = false;
@@ -1110,6 +1152,15 @@ export class SpringsScene extends HighScene {
       more: Prop[] = [];
     if (fight) more.push(...master.props(Math.floor(t * 7) % 2 === 0 && this.voices.speaker === 'veteran'));
     more.push(...this.horde.props());
+    const { tea } = this;
+    if (tea)
+      more.push({
+        base: tea.y,
+        draw: (x) => {
+          bowl(x, tea.x - 9, tea.y, t, true);
+          bowl(x, tea.x + 9, tea.y + 3, t + 1, true);
+        },
+      });
     if (abyss) more.push(...abyss.props());
     for (const n of [...this.folk, ...this.guards, ...(this.around ? [this.hunter] : [])])
       if (seen(n.body.x, n.body.y, 40)) more.push(this.drawn(n));

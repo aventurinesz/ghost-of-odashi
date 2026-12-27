@@ -9,12 +9,8 @@ export const ATTACK_TALK = {
   /** em casa, logo depois do primeiro estrondo */
   estrondo: [
     { quem: 'heroi', fala: 'O que foi isso?!' },
-    { quem: 'morador', fala: 'Veio lá de fora...' },
     { quem: 'morador', fala: 'São gritos. {nome}, fica atrás de mim!', estrondo: true },
-    { quem: 'heroi', fala: 'Mãe, a vila está pegando fogo!' },
-    { quem: 'morador', fala: 'Não abre essa porta! É perigoso demais!' },
-    { quem: 'heroi', fala: 'Eu estou com medo, mãe. Mas são os nossos vizinhos. Eu conheço essas vozes.' },
-    { quem: 'heroi', fala: 'O Ancião correu uma vez, e nunca mais dormiu direito. Eu não vou correr.' },
+    { quem: 'heroi', fala: 'Mãe, a vila está pegando fogo! São os nossos vizinhos. Eu conheço essas vozes.' },
     { quem: 'morador', fala: '{nome}... Então me promete que você volta.' },
     { quem: 'heroi', fala: 'Eu prometo.' },
   ],

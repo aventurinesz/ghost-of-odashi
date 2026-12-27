@@ -38,7 +38,7 @@ import { bequest } from '../../pixel/overlord';
 import type { Prop } from '../../pixel/house';
 import type { Light } from '../../pixel/night';
 import { person, type Facing, type Who } from '../../pixel/people';
-import { EMBER, game, since, type Origin } from '../../state/game';
+import { EMBER, feared, game, since, type Origin } from '../../state/game';
 import { saveAt } from '../../state/save';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
@@ -168,6 +168,8 @@ export class CityScene extends HighScene {
   private flare: (Spot & { t: number }) | undefined;
   private coins = new Coins();
   private gloom = DAY;
+  /** de onde cada guarda assustado saiu */
+  private posts = new Map<Citizen, Spot>();
   /** onde os Yurais estão atacando, quantos já surgiram ali e quanto falta para o próximo */
   private haunt: Haunt | undefined;
   private risen = 0;
@@ -182,6 +184,7 @@ export class CityScene extends HighScene {
 
   init({ at, warp }: { at?: Spot; warp?: Origin } = {}): void {
     this.folk = crowd();
+    this.posts.clear();
     this.partner = undefined;
     this.horde = new Horde(open, (f) => this.fell(f));
     this.coins = new Coins();
@@ -276,7 +279,11 @@ export class CityScene extends HighScene {
           ? this.gateLine()
           : n.body.y > 1600 && since(game.get().quest, 'south')
             ? CASTLE_TALK.portaoSul
-            : T.guarda,
+            : feared()
+              ? T.guardaMedo
+              : since(game.get().quest, 'nokori')
+                ? T.guardaDepois
+                : T.guarda,
       );
     /* a tigela que o cozinheiro mandou */
     this.meet(`meal-${n.post}`);
@@ -582,7 +589,7 @@ export class CityScene extends HighScene {
     if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1;
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
-    if (hurt(n)) this.act(this.fainted());
+    if (hurt(n)) this.act(this.collapse(this.fainted()));
   }
   /** desmaia e acorda na praça; o que já foi derrotado continua contado */
   private *fainted(): Script {
@@ -698,6 +705,41 @@ export class CityScene extends HighScene {
     if (h.y > CITY_BACK) this.act(this.turnBack());
   }
 
+  /** com medo do braço, o guarda recua de quem chega perto, tremendo, e depois volta para o posto */
+  private shies(n: Citizen, dt: number): boolean {
+    const { body: b } = n,
+      h = this.player.body,
+      dx = b.x - h.x,
+      dy = b.y - h.y,
+      far = Math.hypot(dx, dy) || 1,
+      home = this.posts.get(n),
+      scared = feared() && !this.haunt && n !== this.partner && far < 62;
+    if (!scared) {
+      if (!home) return false;
+      /* volta devagar */
+      const back = Math.hypot(home.x - b.x, home.y - b.y);
+      if (far < 84) return true;
+      if (back < 2) {
+        this.posts.delete(n);
+        return false;
+      }
+      steer(b, ((home.x - b.x) / back) * 30, ((home.y - b.y) / back) * 30, dt, 40, 1.35);
+      return true;
+    }
+    const from = home ?? { x: b.x, y: b.y };
+    if (!home) this.posts.set(n, from);
+    const X = b.x + (dx / far) * 34 * dt,
+      Y = b.y + (dy / far) * 34 * dt;
+    if (Math.hypot(X - from.x, Y - from.y) < 20 && !bumps(CITY_SOLID, X, Y)) {
+      b.x = X;
+      b.y = Y;
+    }
+    b.x += Math.sin(this.t * 46) * 0.35;
+    b.vx = b.vy = 0;
+    b.moving = false;
+    b.facing = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : dy > 0 ? 'up' : 'down';
+    return true;
+  }
   protected stir(dt: number): void {
     const goal = this.hunt ? NIGHT : DAY,
       late = this.gloom > 0.4,
@@ -715,6 +757,7 @@ export class CityScene extends HighScene {
       /* vão para casa, e voltam dela, longe dos olhos de quem joga */
       if (!isNamed(n.who) && !!n.gone !== late && Math.hypot(b.x - h.x, b.y - h.y) > 330) n.gone = late;
       if (n.gone) continue;
+      if (n.who === 'guard' && this.shies(n, dt)) continue;
       if (!route) {
         steer(b, 0, 0, dt, 50, 1.35);
         if (n !== this.partner) b.facing = n.rest;

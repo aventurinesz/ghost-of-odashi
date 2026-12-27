@@ -18,8 +18,11 @@ export interface Light {
   harmony: number;
   /** a habilidade escolhida */
   art: Art;
+  /** AS PÉTALAS DE MATSUMAI: cada uma é uma queda que ela ainda consegue evitar, tirando de si mesma */
+  bloom: number;
 }
-export const DIM: Light = { level: 1, harmony: 0, art: 'lance' };
+export const PETALS_MAX = 5;
+export const DIM: Light = { level: 1, harmony: 0, art: 'lance', bloom: PETALS_MAX };
 /** rest: quanto falta do descanso, de 1 (acabou de usar) a 0 (pronta) */
 export const light = createStore<Light & { rest: number }>({ ...DIM, rest: 0 });
 
@@ -47,6 +50,10 @@ export function attune(n: number): number {
   return level - before;
 }
 
+/** ela dá, ou recebe de volta, algumas pétalas */
+export const wilt = (n: number): void => light.set({ bloom: Math.max(0, light.get().bloom - n) });
+export const revive = (n: number): void => light.set({ bloom: Math.min(PETALS_MAX, light.get().bloom + n) });
+
 /** lê o poder de luz de um jogo salvo; jogos antigos começam do nível 1 */
 export function readLight(raw: unknown): Light {
   const s = (raw && typeof raw === 'object' ? raw : {}) as Partial<Light>,
@@ -57,5 +64,6 @@ export function readLight(raw: unknown): Light {
     level,
     harmony: level >= TOP ? 0 : whole(s.harmony, 0, harmonyFor(level) - 1),
     art: ARTS.includes(s.art as Art) ? s.art! : DIM.art,
+    bloom: s.bloom === undefined ? PETALS_MAX : whole(s.bloom, 0, PETALS_MAX),
   };
 }
