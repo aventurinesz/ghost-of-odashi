@@ -27,7 +27,7 @@ export class CutsceneScene extends StageScene {
       this.game.events.emit(FILM_OVER);
       return;
     }
-    paintFilm(this.t, settings.get().captions !== 'off');
+    paintFilm(this.t, settings.get().subtitles);
 
     const c = captionAt(this.t);
     game.set(c ? { caption: c.text, captionOn: this.t < c.to - 0.8 } : { captionOn: false });

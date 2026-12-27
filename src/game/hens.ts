@@ -3,6 +3,7 @@ import { audio } from '../audio/AudioDirector';
 import { R } from '../pixel/draw';
 import type { Prop } from '../pixel/house';
 import { hen } from '../pixel/village';
+import { toll } from '../state/settings';
 import { hurt } from '../state/vitals';
 import { caught, type Swing } from './blows';
 import type { IsFree } from './walker';
@@ -200,7 +201,7 @@ export class Flock {
         h.vz = 95;
         this.puff(h, i, 3);
         audio.peck();
-        down = hurt(PECK);
+        down = hurt(toll(PECK));
         return;
       }
       if (h.fear > 0) {

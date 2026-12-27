@@ -33,7 +33,7 @@ export function PauseMenu({ director }: { director: Director }) {
 
   return (
     <div className="pause" role="dialog" aria-modal="true" aria-label="Pausa">
-      <div className="pause-box pixel-box">
+      <div className={`pause-box pixel-box ${options ? 'wide' : ''}`}>
         <h2>{options ? 'Opções' : 'Pausa'}</h2>
         {options ? (
           <OptionsPanel onClose={() => setOptions(false)} />

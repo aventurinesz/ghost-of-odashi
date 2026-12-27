@@ -30,7 +30,37 @@ const ARTS: [string, string][] = [
 /** só com ele no grupo */
 const MATE: [string, string] = ['Z e X', `chamar ${MATE_NAME}`];
 
-/** Lista das teclas, na dica do começo. */
+/** no celular não há teclas: os botões da tela */
+const touching = matchMedia('(pointer: coarse)');
+const TOUCH: [string, string][] = [
+  ['Setas na tela', 'andar'],
+  ['Salto', 'pular'],
+  ['Soco ou o nome da arma', 'atacar'],
+  ['Forte', 'ataque forte'],
+  ['Esquiva', 'rolar para longe'],
+  ['Aviso no centro', 'conversar e abrir portas'],
+  ['Mapa redondo', 'abrir o mapa'],
+  ['Saco de moedas', 'inventário'],
+  ['Setas douradas', 'atributos'],
+  ['Engrenagem', 'pausa'],
+];
+
+/** os botões do celular, nas opções */
+export function Touches() {
+  return (
+    <ul className="keys">
+      {TOUCH.map(([key, what]) => (
+        <li key={key}>
+          <b>{key}</b> {what}
+        </li>
+      ))}
+    </ul>
+  );
+}
+/** a ajuda certa para o aparelho */
+export const Help = () => (touching.matches ? <Touches /> : <Controls />);
+
+/** Lista das teclas, na dica do começo e nas opções. */
 export function Controls() {
   const state = game.use(),
     { quest } = state,

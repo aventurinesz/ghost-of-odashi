@@ -12,7 +12,7 @@ export function App() {
   const { stage, director } = useDirector();
   const { mode, free } = game.use();
   const cinema = mode === 'film' || (mode === 'home' && !free);
-  const { captions } = settings.use();
+  const { big } = settings.use();
 
   /* qualquer tecla abre o portão */
   useEffect(() => {
@@ -28,7 +28,7 @@ export function App() {
 
   return (
     <main
-      className={`game ${cinema ? 'is-film' : ''} ${mode === 'choose' || mode === 'home' ? 'is-pixel' : ''} ${captions === 'big' ? 'big-captions' : ''}`}
+      className={`game ${cinema ? 'is-film' : ''} ${mode === 'choose' || mode === 'home' ? 'is-pixel' : ''} ${big ? 'big-captions' : ''}`}
     >
       <div ref={stage} className="stage" aria-hidden="true" />
       <div className="bar top" />

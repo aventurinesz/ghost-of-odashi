@@ -9,6 +9,7 @@ import { MOON, PALM, SLAM, SWEEP, VOLCANO, WAVE, WHIRL, wielded } from '../pixel
 import { HEAVY, person, type Facing, type Pose } from '../pixel/people';
 import { armed, game, maimed, radiant } from '../state/game';
 import { radar } from '../state/radar';
+import { SHAKE, settings } from '../state/settings';
 import { breathe, spend, type COST } from '../state/vitals';
 import {
   BLOWS,
@@ -399,9 +400,10 @@ export class Player {
       /* arredonda junto com a pessoa, para ela não tremer na tela */
       snap = (c: number, a: number) => q(a) - q(a - c),
       /* tremor curto no impacto do ataque forte */
-      quake = since > 0 && since < 0.22 ? BLOWS[this.blow.n]!.shake * (1 - since / 0.22) : 0,
+      calm = SHAKE[settings.get().shake],
+      quake = since > 0 && since < 0.22 ? calm * BLOWS[this.blow.n]!.shake * (1 - since / 0.22) : 0,
       { power, time, t } = this.tremor,
-      shake = t < time ? power * (1 - t / time) ** 1.5 : 0;
+      shake = t < time ? calm * power * (1 - t / time) ** 1.5 : 0;
     /* o tremor vem depois do limite do mapa, para se sentir também nos cantos */
     const ox =
         axis(snap(this.cam.x, h.x) + quake * Math.sin(since * 95), v.w, map.w) + q(shake * Math.sin(t * 71)),

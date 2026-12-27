@@ -37,6 +37,7 @@ import { NOKORI_CAMP, allied, game, mastered, since, type Origin } from '../../s
 import { ARTS, PETALS_MAX, attune, light, revive } from '../../state/light';
 import { AIDS } from '../../state/mate';
 import { saveAt } from '../../state/save';
+import { toll } from '../../state/settings';
 import { TOP, worth } from '../../state/stats';
 import { hurt, refill, vitals } from '../../state/vitals';
 import { Abyss } from '../abyss';
@@ -565,8 +566,9 @@ export class SpringsScene extends HighScene {
     this.store();
   }
   /** no aperto da primeira luta em grupo, Arashi não deixa ninguém cair */
-  private bite(n: number, from: Spot): void {
+  private bite(damage: number, from: Spot): void {
     const { player } = this,
+      n = toll(damage),
       h = player.body;
     if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1,
@@ -850,7 +852,7 @@ export class SpringsScene extends HighScene {
       h = player.body;
     if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1,
-      n = Math.round(worth('life') * share),
+      n = toll(worth('life') * share),
       { life } = vitals.get();
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
     hurt(Math.min(n, life - 1));

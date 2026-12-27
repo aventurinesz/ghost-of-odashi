@@ -4,10 +4,12 @@ interface Props<T extends string> {
   options: [T, string][];
   value: T;
   onChange: (value: T) => void;
+  /** recebe o foco do teclado ao aparecer */
+  focus?: boolean;
 }
 
 /** Abas de escolha única; por baixo são botões de rádio, então as setas do teclado funcionam. */
-export function Tabs<T extends string>({ name, legend, options, value, onChange }: Props<T>) {
+export function Tabs<T extends string>({ name, legend, options, value, onChange, focus = false }: Props<T>) {
   return (
     <fieldset>
       <legend>{legend}</legend>
@@ -20,6 +22,7 @@ export function Tabs<T extends string>({ name, legend, options, value, onChange 
               name={name}
               value={id}
               checked={id === value}
+              autoFocus={focus && id === value}
               onChange={() => onChange(id)}
               onClick={() => onChange(id)}
             />

@@ -21,6 +21,7 @@ import {
 } from '../../pixel/peak';
 import { burst, healing, matsumai, type Spirit } from '../../pixel/matsumai';
 import { game, type Origin } from '../../state/game';
+import { toll } from '../../state/settings';
 import { learn } from '../../state/stats';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
@@ -257,7 +258,7 @@ export class PeakScene extends HighScene {
     if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1;
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
-    if (hurt(n)) this.act(this.collapse(this.fainted()));
+    if (hurt(toll(n))) this.act(this.collapse(this.fainted()));
   }
   /** desmaia e acorda na entrada da trilha, com tudo calmo outra vez */
   private *fainted(): Script {

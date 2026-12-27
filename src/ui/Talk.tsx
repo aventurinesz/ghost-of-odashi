@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { audio } from '../audio/AudioDirector';
 import type { Face } from '../pixel/portrait';
-import { calm } from '../state/game';
+import { PACE, settings } from '../state/settings';
 import { Portrait } from './Portrait';
 
-/** milésimos de segundo por letra */
-const PER_LETTER = 30;
+/** a voz soa a cada tanto tempo, seja qual for a velocidade, em milésimos de segundo */
+const SYLLABLE = 90;
 
 interface Props {
   who: string;
@@ -19,17 +19,24 @@ interface Props {
 
 /** Uma fala, que aparece letra por letra. Apertar uma vez mostra tudo; apertar de novo passa adiante. */
 export function Talk({ who, face, text, warped = false, onNext }: Props) {
-  const [shown, setShown] = useState(calm ? text.length : 0);
+  const pace = PACE[settings.use().pace];
+  const [shown, setShown] = useState(pace ? 0 : text.length);
   const whole = shown >= text.length;
+
+  /* a fala inteira de uma vez ainda tem um som, para se saber quem fala */
+  useEffect(() => {
+    if (!PACE[settings.get().pace]) audio.voice(who, warped);
+  }, [who, warped]);
 
   useEffect(() => {
     if (whole) return;
     const timer = window.setTimeout(() => {
       setShown(shown + 1);
-      if (shown % 3 === 0 && text[shown] !== ' ') audio.voice(who, warped);
-    }, PER_LETTER);
+      if (shown % Math.round(SYLLABLE / (pace || SYLLABLE)) === 0 && text[shown] !== ' ')
+        audio.voice(who, warped);
+    }, pace);
     return () => window.clearTimeout(timer);
-  }, [shown, whole, text, who, warped]);
+  }, [shown, whole, text, who, warped, pace]);
 
   const press = useCallback(() => {
     if (whole) onNext();

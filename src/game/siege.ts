@@ -12,6 +12,7 @@ import { blaze, cinders, scorch, smoke } from '../pixel/ruin';
 import { VILLAGE, VILLAGE_PROPS, type VillageProp } from '../pixel/village';
 import { BURNT, EMBERS, GONE, HOME, NEIGHBOR, WRECKS, burning, remains, type Wreck } from '../pixel/wrecks';
 import { game } from '../state/game';
+import { toll } from '../state/settings';
 import { hurt, vitals } from '../state/vitals';
 import type { Player } from './Player';
 import { npc, type Npc } from './crowd';
@@ -185,8 +186,9 @@ export class Siege {
     if (far < 520) this.quake(far < 260 ? 5 : 3, 0.6);
   }
 
-  private wound(n: number, from: Foe): void {
+  private wound(damage: number, from: Foe): void {
     const { player } = this,
+      n = toll(damage),
       h = player.body,
       far = Math.hypot(h.x - from.x, h.y - from.y) || 1;
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);

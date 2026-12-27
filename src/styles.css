@@ -246,13 +246,17 @@ h1 b + b {
 }
 
 /* ---- opções ---- */
+/* elas tomam o lugar do título do jogo */
+.title:has(.options) h1 {
+  display: none;
+}
 .options {
   color-scheme: light;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  width: min(460px, 100%);
+  width: min(560px, 100%);
   padding: 20px 24px;
   border-radius: 14px;
   background: #fff4f1;
@@ -282,10 +286,64 @@ h1 b + b {
   width: 100%;
   min-height: 46px;
 }
+.volume span {
+  flex: 0 0 min(8em, 40%);
+}
 .volume input {
-  width: min(230px, 55%);
+  flex: 1 1 0;
+  min-width: 0;
   height: 30px;
   accent-color: #b3123a;
+}
+.volume output {
+  flex: 0 0 2em;
+  text-align: right;
+}
+/* as páginas: o título delas é só para leitores de tela */
+.pages {
+  width: 100%;
+}
+.pages legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* todas têm a mesma altura, para a caixa não pular ao trocar */
+.page {
+  width: 100%;
+  height: min(400px, 100vh - 240px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.page .about {
+  margin: 0 0 6px;
+  font-size: 0.85em;
+  opacity: 0.8;
+  text-align: left;
+}
+.page .keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 7px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.page .keys b {
+  color: #b3123a;
+}
+.pause .page .keys b {
+  color: #d9a84e;
+}
+.ends {
+  display: flex;
+  gap: 10px 26px;
+  width: 100%;
+}
+.options .ends button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 fieldset {
   width: 100%;
@@ -814,6 +872,10 @@ kbd {
   font-size: 44px;
   font-weight: 400;
   line-height: 1;
+}
+.pause-box.wide {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(620px, 100%);
 }
 /* um fio dourado de cada lado do título */
 .pause h2::before,
@@ -2209,6 +2271,30 @@ button:hover > .glyph.level {
 }
 /* celular deitado: sobra pouca altura */
 @media (max-height: 480px) {
+  .pause:has(.options) {
+    padding: 6px;
+  }
+  .pause-box.wide {
+    width: min(720px, 100%);
+    padding: 12px 18px;
+  }
+  .pause-box.wide h2 {
+    display: none;
+  }
+  .options {
+    gap: 2px;
+    padding: 10px 16px;
+  }
+  .options .page {
+    height: calc(100vh - 160px);
+  }
+  .options .tabs label {
+    min-height: 34px;
+  }
+  .pause .options .ends button {
+    min-height: 40px;
+    font-size: 22px;
+  }
   .caption.above {
     top: 6px;
     right: 226px;
@@ -2322,10 +2408,6 @@ button:hover > .glyph.level {
   }
   h1 {
     font-size: clamp(60px, 21vw, 150px);
-  }
-  /* na tela em pé, as opções tomam o lugar do título */
-  .title:has(.options) h1 {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

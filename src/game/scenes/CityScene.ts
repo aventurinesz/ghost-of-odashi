@@ -41,6 +41,7 @@ import { person, type Facing, type Who } from '../../pixel/people';
 import { EMBER, feared, game, since, type Origin } from '../../state/game';
 import { saveAt } from '../../state/save';
 import { tasks } from '../../state/tasks';
+import { toll } from '../../state/settings';
 import { hurt, refill } from '../../state/vitals';
 import { caught, damageOf, type Spot, type Swing } from '../blows';
 import { Coins } from '../coins';
@@ -589,7 +590,7 @@ export class CityScene extends HighScene {
     if (player.pain > 0 || this.staged || player.arts.guard(from)) return;
     const far = Math.hypot(h.x - from.x, h.y - from.y) || 1;
     player.hit((h.x - from.x) / far, (h.y - from.y) / far);
-    if (hurt(n)) this.act(this.collapse(this.fainted()));
+    if (hurt(toll(n))) this.act(this.collapse(this.fainted()));
   }
   /** desmaia e acorda na praça; o que já foi derrotado continua contado */
   private *fainted(): Script {

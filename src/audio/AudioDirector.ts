@@ -10,6 +10,9 @@ class AudioDirector {
   private track: Instruments | undefined;
   /** os sons de ação têm o seu próprio caminho: a troca de música não os corta */
   private fx: Foley | undefined;
+  /** as vozes e o koto das ações também: cada um obedece ao seu volume */
+  private speech: Foley | undefined;
+  private strings: Instruments | undefined;
   private startedAt = 0;
   private nextTurn = 0;
   private turn = 0;
@@ -69,8 +72,13 @@ class AudioDirector {
   /** toca um som de ação, por cima da música */
   private act(make: (F: Foley) => void): void {
     if (!this.ctx) return;
-    this.fx ??= new Foley(this.ctx, this.level());
+    this.fx ??= new Foley(this.ctx, this.level('effects'));
     make(this.fx.now());
+  }
+  private say(make: (F: Foley) => void): void {
+    if (!this.ctx) return;
+    this.speech ??= new Foley(this.ctx, this.level('voices'));
+    make(this.speech.now());
   }
 
   /* ---------- o corpo ---------- */
@@ -640,14 +648,15 @@ class AudioDirector {
     ]);
   }
   private koto(notes: readonly (readonly [number, number, number])[]): void {
-    const { ctx, track } = this;
-    if (!ctx || !track) return;
-    track.base = ctx.currentTime;
-    for (const [a, m, v] of notes) track.koto(a, m, v);
+    const { ctx } = this;
+    if (!ctx) return;
+    this.strings ??= new Instruments(ctx, this.level('effects'));
+    this.strings.base = ctx.currentTime;
+    for (const [a, m, v] of notes) this.strings.koto(a, m, v);
   }
   /** voz de quem fala: um sopro grave, e cada nome tem a sua altura; warped: arrastada, dobrada e com eco */
   voice(who: string, warped = false): void {
-    this.act((F) => {
+    this.say((F) => {
       if (who === OVERLORD_NAME) {
         F.throat(0, 0.13, 0.26, 40 + Math.random() * 5, 380, 1.3);
         return;
@@ -720,12 +729,15 @@ class AudioDirector {
     this.applyVolume();
   }
 
-  private level(): number {
-    return this.silenced ? 0 : settings.get().volume / 100;
+  private level(of: 'music' | 'effects' | 'voices'): number {
+    const s = settings.get();
+    return this.silenced ? 0 : (s.volume * s[of]) / 10000;
   }
   private applyVolume(): void {
-    if (this.track) this.track.volume = this.level();
-    if (this.fx) this.fx.volume = this.level();
+    if (this.track) this.track.volume = this.level('music');
+    if (this.fx) this.fx.volume = this.level('effects');
+    if (this.strings) this.strings.volume = this.level('effects');
+    if (this.speech) this.speech.volume = this.level('voices');
   }
   private swap(name: LoopName | 'film', fade: number): Instruments | undefined {
     this.track?.release(fade);
@@ -733,7 +745,7 @@ class AudioDirector {
     this.playing = name;
     if (!this.ctx) return undefined;
     void this.ctx.resume();
-    return (this.track = new Instruments(this.ctx, this.level()));
+    return (this.track = new Instruments(this.ctx, this.level('music')));
   }
 }
 
