@@ -27,9 +27,7 @@ export function App() {
   }, [mode, director]);
 
   return (
-    <main
-      className={`game ${cinema ? 'is-film' : ''} ${mode === 'choose' || mode === 'home' ? 'is-pixel' : ''} ${big ? 'big-captions' : ''}`}
-    >
+    <main className={`game ${cinema ? 'is-film' : ''} is-pixel ${big ? 'big-captions' : ''}`}>
       <div ref={stage} className="stage" aria-hidden="true" />
       <div className="bar top" />
       <div className="bar bottom" />

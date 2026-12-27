@@ -1,17 +1,15 @@
-import { fade } from '../../art/frame';
-import { ss } from '../../art/util';
-import { REVEAL, paintReveal, paintTitle } from '../../art/title';
+import { fade, resetFrame } from '../../art/frame';
 import { light } from '../../state/light';
 import { audio } from '../../audio/AudioDirector';
-import { calm, game, trained } from '../../state/game';
+import { paintOverture, stepOverture } from '../../pixel/overture';
+import { calm, game, trained, type Hero } from '../../state/game';
 import { readSave } from '../../state/save';
 import { stats } from '../../state/stats';
 import { refill } from '../../state/vitals';
 import { pointer } from '../pointer';
 import { warm, warmFirst } from '../warm';
-import { DEPTH, StageScene, paintable } from './StageScene';
+import { StageScene } from './StageScene';
 
-const VEIL = 'reveal';
 /** segundos entre escolher "Novo jogo" e a cutscene começar */
 const LEAVE = 1.55;
 
@@ -20,33 +18,30 @@ export class TitleScene extends StageScene {
   private leaving = -1;
   private px = 0;
   private py = 0;
-  private veil: Phaser.GameObjects.Image | undefined;
+  /** quem aparece no caminho: o do jogo salvo, ou Odashi */
+  private hero: Hero = 'odashi';
 
   constructor() {
     super('title');
   }
 
   init(): void {
-    this.t = calm ? REVEAL : -0.35;
+    const saved = readSave();
+    this.t = calm ? 2 : 0;
     this.leaving = -1;
-    warmFirst(readSave()?.place ?? 'home');
-  }
-
-  override create(): void {
-    paintable(this.textures, VEIL);
-    this.veil = this.add.image(0, 0, VEIL).setOrigin(0).setDepth(DEPTH.reveal);
-    super.create();
-  }
-
-  protected override onResize(w: number, h: number): void {
-    this.canvas().setSize(w, h);
-    this.veil?.setFrame('__BASE').setDisplaySize(w, h);
+    this.hero = saved?.hero ?? 'odashi';
+    warmFirst(saved?.place ?? 'home');
   }
 
   protected paint(dt: number): void {
-    this.t += dt;
-    const t = Math.max(0, this.t);
     audio.feed();
+    /* a paisagem fica pronta quase sempre antes do primeiro toque; se não, espera no escuro */
+    if (!stepOverture(14)) {
+      resetFrame();
+      return fade(0x050103, 1);
+    }
+    this.t += dt;
+    const { t } = this;
     /* o mouse move o olhar dela e a câmera, com atraso macio */
     this.px += (pointer.x - this.px) * 0.05;
     this.py += (pointer.y - this.py) * 0.05;
@@ -76,20 +71,7 @@ export class TitleScene extends StageScene {
         return;
       }
     }
-    paintTitle(t, this.px, this.py, this.leaving);
-    if (resume) fade(0x050103, ss(0.2, 1.4, this.leaving));
-
-    const opening = t < REVEAL;
-    this.veil?.setVisible(opening);
-    if (opening) {
-      const c = this.canvas();
-      paintReveal(c.context, c.width, c.height, t);
-      c.refresh();
-    }
+    paintOverture(t, this.px, this.py, this.hero, this.leaving);
     if (t > 1.15 && !game.get().titleReady) game.set({ titleReady: true });
-  }
-
-  private canvas(): Phaser.Textures.CanvasTexture {
-    return paintable(this.textures, VEIL);
   }
 }

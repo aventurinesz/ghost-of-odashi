@@ -8,8 +8,9 @@ import { H, W, g } from './surface';
 import { abs, cl, cos, lerp, max, min, pow, sin, ss } from './util';
 import { world } from './world';
 
-const MIST = '#fff1ee';
-const WHITE = 0xfffaf4;
+const MIST = '#1c0e22';
+/** a noite entre um quadro e outro */
+const VEIL = 0x140a1c;
 const INK = 0x100206;
 const BLOOD = 0xff2a35;
 const BLACK = 0x050103;
@@ -44,12 +45,11 @@ function dream(t: number) {
       fit: false,
     });
   }
-  const clear = ss(2.2, 8, t);
+  const clear = ss(0.8, 6, t);
   fill(MIST, 1 - clear);
   petals(t, 170, 0, 1, lerp(0.75, 1, clear));
-  fade(WHITE, ss(26, 27, t));
+  fade(VEIL, ss(26, 27, t));
   out.bloom = 0.32 * clear;
-  out.motes = 0.8 * clear;
 }
 
 /** 2. rosto e cabelos */
@@ -65,10 +65,9 @@ function face(t: number) {
     glow: 0.22,
   });
   petals(t, 60);
-  fade(WHITE, 1 - ss(27, 28.4, t));
-  fade(WHITE, ss(33.1, 33.6, t));
+  fade(VEIL, 1 - ss(27, 28.4, t));
+  fade(VEIL, ss(33.1, 33.6, t));
   out.bloom = 0.26;
-  out.motes = 1;
 }
 
 /** 3. vestes: a câmera sobe da barra até o colo, e a esfera surge */
@@ -90,10 +89,9 @@ function attire(t: number) {
     glow: 0.2,
   });
   petals(t, 70, dk * 0.4);
-  fade(WHITE, 1 - ss(33.6, 34.5, t));
+  fade(VEIL, 1 - ss(33.6, 34.5, t));
   fade(INK, ss(40, 40.6, t));
   out.bloom = 0.26;
-  out.motes = 1 - dk;
 }
 
 /** 4. a esfera gira em torno dela até ocupar a tela */
@@ -189,6 +187,9 @@ function silence(t: number) {
   g.restore();
   out.bloom = 0.3;
 }
+
+/** até aqui o céu é claro na pintura, e o jogo o mostra ao luar */
+export const MOONLIT = 40.6;
 
 /** Pinta o instante t da cutscene. É determinístico: o mesmo t dá sempre a mesma imagem. */
 export function paintFilm(t: number, captions: boolean): void {

@@ -50,7 +50,14 @@ export function TitleScreen({ director }: { director: Director }) {
       <h1>
         <b className="small">Ghost Of</b> <b>Odashi</b>
       </h1>
-      {page === 'options' && <OptionsPanel onClose={close} />}
+      {page === 'options' && (
+        <div className="pause">
+          <div className="pause-box pixel-box wide">
+            <h2>Opções</h2>
+            <OptionsPanel onClose={close} />
+          </div>
+        </div>
+      )}
       {page === 'again' && (
         <nav className="menu" ref={menu}>
           <p>Começar de novo? O jogo salvo com {saved && HEROES[saved.hero].name} será substituído.</p>

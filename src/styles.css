@@ -113,7 +113,9 @@ button:focus-visible {
   display: flex;
   align-items: center;
   height: 9%;
-  font-size: 15px;
+  color: #f0e4c8;
+  font-family: 'Jersey 15', 'Shippori Mincho', sans-serif;
+  font-size: 21px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s;
@@ -132,10 +134,13 @@ button:focus-visible {
   justify-content: center;
   width: 100%;
   padding: 0 24px 16vh;
-  font-size: clamp(17px, 2.2vw, 22px);
+  color: #f0e4c8;
+  font-family: 'Jersey 15', 'Shippori Mincho', sans-serif;
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: 0.02em;
 }
 .gate span {
-  animation: breathe 3.2s ease-in-out infinite;
+  animation: breathe 3.2s steps(6) infinite;
 }
 @keyframes breathe {
   50% {
@@ -143,7 +148,7 @@ button:focus-visible {
   }
 }
 
-/* ---- entrada ---- */
+/* ---- entrada: as letras e as cores do jogo ---- */
 .title {
   position: absolute;
   inset: 0;
@@ -152,10 +157,12 @@ button:focus-visible {
   justify-content: center;
   gap: 5vh;
   padding: 0 5vw 0 7vw;
-  color: var(--ink);
+  color: #f0e4c8;
+  font-family: 'Jersey 15', 'Shippori Mincho', sans-serif;
+  letter-spacing: 0.02em;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 1s;
+  transition: opacity 0.9s steps(8);
 }
 .title.in {
   opacity: 1;
@@ -164,36 +171,32 @@ button:focus-visible {
 .title.out {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.7s;
+  transition: opacity 0.6s steps(6);
 }
+/* faixas de cor sem mistura, como nos letreiros dos jogos antigos */
 h1 {
   margin: 0;
-  font-size: clamp(64px, min(12vw, 23vh), 200px);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  filter: drop-shadow(0 0 18px var(--mist));
+  font-size: clamp(76px, min(15vw, 29vh), 250px);
+  line-height: 0.78;
+  letter-spacing: 0.01em;
+  filter: drop-shadow(3px 0 #1a0a14) drop-shadow(-3px 0 #1a0a14) drop-shadow(0 3px #1a0a14)
+    drop-shadow(0 -3px #1a0a14) drop-shadow(0 6px #5e141c);
 }
 h1 b {
   display: block;
-  font-weight: 700;
+  width: max-content;
+  font-weight: 400;
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 1.4s;
+  background: linear-gradient(#fff6dc 47%, #eec27c 47% 60%, #d0803e 60% 72%, #9c3428 72%);
+  background-clip: text;
+  color: transparent;
 }
 h1 .small {
-  margin-left: 0.06em;
-  font-size: 0.56em;
-  line-height: 1.1;
-}
-h1 b + b {
-  transition-delay: 0.35s;
-}
-.in h1 b {
-  opacity: 1;
-  transform: none;
+  margin: 0 0 0.1em 0.06em;
+  font-size: 0.42em;
+  letter-spacing: 0.08em;
+  background: none;
+  color: #e0b468;
 }
 .menu {
   display: flex;
@@ -204,45 +207,47 @@ h1 b + b {
 .menu p {
   max-width: 24em;
   margin: 0 0 6px;
-  font-size: clamp(18px, 2vw, 23px);
-  font-weight: 700;
+  font-size: clamp(22px, 2.3vw, 28px);
+  line-height: 1.2;
+}
+.menu p,
+.menu button {
   text-shadow:
-    0 0 12px var(--mist),
-    0 0 4px var(--mist);
+    2px 0 #160a14,
+    -2px 0 #160a14,
+    0 2px #160a14,
+    0 -2px #160a14,
+    0 4px #160a14;
 }
 .menu button {
   position: relative;
-  margin-left: -38px;
-  padding: 6px 18px 6px 38px;
-  font-size: clamp(20px, 2.5vw, 29px);
-  font-weight: 700;
+  margin-left: -34px;
+  padding: 4px 18px 4px 34px;
+  font-size: clamp(27px, 3.1vw, 40px);
+  line-height: 1.1;
   text-align: left;
-  text-shadow:
-    0 0 12px var(--mist),
-    0 0 4px var(--mist);
-  transition: transform 0.25s;
 }
+/* o mesmo losango dos objetivos */
 .menu button::before {
   content: '';
   position: absolute;
   top: 50%;
   left: 8px;
-  width: 18px;
-  height: 18px;
-  margin-top: -9px;
-  border-radius: 90% 0;
-  background: linear-gradient(135deg, #f2587c, var(--crimson));
-  transform: rotate(-20deg) scale(0);
-  transition: transform 0.3s;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border: 2px solid #160a14;
+  background: #6dbbe8;
+  transform: rotate(45deg) scale(0);
 }
 .menu button:hover,
 .menu button:focus-visible {
   outline: 0;
-  transform: translateX(8px);
+  color: #ffd27a;
 }
 .menu button:hover::before,
 .menu button:focus-visible::before {
-  transform: rotate(25deg) scale(1);
+  transform: rotate(45deg) scale(1);
 }
 
 /* ---- opções ---- */
@@ -2407,7 +2412,7 @@ button:hover > .glyph.level {
     padding: 0 28px 6vh;
   }
   h1 {
-    font-size: clamp(60px, 21vw, 150px);
+    font-size: clamp(76px, 31vw, 210px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
