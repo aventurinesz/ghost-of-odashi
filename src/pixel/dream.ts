@@ -174,7 +174,9 @@ export function paintChoose(t: number, hero: Hero, leaving: number): void {
   const v = openView(180, 190),
     { x, w, h } = v,
     gap = 20,
-    base = floor(h * 0.69);
+    /* em pé, os cartões ocupam a metade de baixo da tela */
+    tall = w < h,
+    base = floor(h * (tall ? 0.4 : 0.69));
   x.drawImage(paintGround(w, h), 0, 0);
 
   /* tudo o que fica em pé entra numa fila, de trás para a frente */
@@ -193,7 +195,7 @@ export function paintChoose(t: number, hero: Hero, leaving: number): void {
         },
       ]);
     }
-  const gate = floor(h * 0.61),
+  const gate = base - floor(tall ? 28 : h * 0.08),
     lamps = [-1, 1].map((s) => floor(w / 2 + s * 66));
   things.push([gate, () => torii(x, floor(w / 2), gate)]);
   for (const X of lamps) things.push([gate + 14, () => lantern(x, X, gate + 14, t)]);

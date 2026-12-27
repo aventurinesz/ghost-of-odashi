@@ -1,7 +1,23 @@
 /* ROTEIRO DO DESPERTAR. Edite aqui os nomes, as descrições e as falas. */
 export const HEROES = {
-  odashi: { name: 'Odashi', about: 'Um menino de cabelos escuros e vestimentas tradicionais.' },
-  atsu: { name: 'Atsu', about: 'Uma menina de cabelos castanhos e vestimentas tradicionais.' },
+  odashi: {
+    name: 'Odashi',
+    about: 'Um menino de cabelos escuros, presos no alto por uma fita vermelha.',
+    details: [
+      ['Veste', 'quimono azul e faixa vermelha na cintura'],
+      ['Jeito', 'inquieto, pergunta antes de pensar'],
+      ['Gosta de', 'correr pela vila logo cedo'],
+    ],
+  },
+  atsu: {
+    name: 'Atsu',
+    about: 'Uma menina de cabelos castanhos e longos, com uma trança no alto da cabeça.',
+    details: [
+      ['Veste', 'quimono vermelho florido e faixa dourada'],
+      ['Jeito', 'atenta, repara no que os outros não veem'],
+      ['Gosta de', 'colher flores na beira do rio'],
+    ],
+  },
 } as const;
 
 export const MOTHER_NAME = 'Mãe';

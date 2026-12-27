@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { HEROES } from '../art/homeScript';
 import type { Director } from '../game/Director';
+import { Portrait } from './Portrait';
 import { game, type Hero } from '../state/game';
 
 const ORDER: Hero[] = ['odashi', 'atsu'];
@@ -25,7 +26,9 @@ export function ChooseScreen({ director }: { director: Director }) {
 
   return (
     <section className={`choose ${leaving ? 'out' : ''}`} aria-label="Escolha de personagem">
-      <h2 className="pixel-box">Escolha seu personagem</h2>
+      <h2 className="pixel-box">
+        Escolha seu personagem<small>A história é a mesma com os dois</small>
+      </h2>
       <div className="heroes" ref={box} onKeyDown={onKeyDown}>
         {ORDER.map((h) => (
           <button
@@ -36,8 +39,14 @@ export function ChooseScreen({ director }: { director: Director }) {
             onClick={() => director.choose(h)}
           >
             <div className="card pixel-box">
+              <Portrait who={h} talking={false} />
               <b>{HEROES[h].name}</b>
               <span>{HEROES[h].about}</span>
+              {HEROES[h].details.map(([what, text]) => (
+                <span key={what} className="trait">
+                  <i>{what}</i> {text}
+                </span>
+              ))}
             </div>
           </button>
         ))}

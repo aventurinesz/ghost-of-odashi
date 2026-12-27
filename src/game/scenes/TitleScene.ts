@@ -42,7 +42,7 @@ export class TitleScene extends StageScene {
     }
     this.t += dt;
     const { t } = this;
-    /* o mouse move o olhar dela e a câmera, com atraso macio */
+    /* a câmera acompanha o mouse, com atraso macio */
     this.px += (pointer.x - this.px) * 0.05;
     this.py += (pointer.y - this.py) * 0.05;
 
