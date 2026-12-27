@@ -10,7 +10,7 @@ export type Hero = 'odashi' | 'atsu';
 /** loading -> gate (pétala na água) -> title (entrada) -> film (cutscene) -> choose (escolha) -> home (casa) */
 export type Mode = 'loading' | 'failed' | 'gate' | 'title' | 'film' | 'choose' | 'home';
 
-/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, pronto para abrir portais -> na cidade do grande shogunato -> caçando com a guarda da cidade -> chamado ao castelo pelo carteiro -> depois da audiência, tentando encontrar Matsumai -> no campo de sakuras -> Matsumai despertada, a conversa com ela -> com o poder de entrar em Nokori, de volta ao shogun -> a caminho do caçador das termas -> caçador encontrado, horas de conversa -> desafiado a lutar na clareira de bambu -> vencido, falta meditar pela primeira vez -> a luz do braço sob controle, com as três habilidades -> último desafio -> Arashi no grupo, à espera na frente da casa dele -> a noite sem lua, atacados -> com a ordem do comandante, a caminho de Nokori */
+/** a história até aqui: sem pedido -> ir à plantação -> levar a sacola -> falar com o Ancião -> aula -> treinar até a primeira melhoria -> treino livre -> à noite, voltar para casa -> história de Matsumai contada -> a vila é atacada -> levado ao bosque, sem um braço -> fuga -> salvo por Matsumai, a caminho da vila dos ferreiros -> com fome, ao pé da montanha -> alimentado pela velha senhora, pronto para subir -> atravessar as fendas no alto da montanha -> conhecer o ferreiro desastrado -> aprender o combo da katana -> pedir o trabalho -> a primeira caçada -> caçador da montanha, mandado para casa ao anoitecer -> acordado pela voz, atrás da luz até a mina -> caçador de Yurais, de volta à vila natal destruída, à procura da mãe -> pronto para abrir portais para qualquer lugar -> na cidade do grande shogunato -> caçando com a guarda da cidade -> chamado ao castelo pelo carteiro -> depois da audiência, tentando encontrar Matsumai -> no campo de sakuras -> Matsumai despertada, a conversa com ela -> com o poder de entrar em Nokori, de volta ao shogun -> a caminho do caçador das termas -> caçador encontrado, horas de conversa -> desafiado a lutar na clareira de bambu -> vencido, falta meditar pela primeira vez -> a luz do braço sob controle, com as três habilidades -> último desafio -> Arashi no grupo, à espera na frente da casa dele -> a noite sem lua, atacados -> com a ordem do comandante, a caminho de Nokori */
 export const QUESTS = [
   'none',
   'go',
@@ -34,6 +34,7 @@ export const QUESTS = [
   'hunt',
   'hunter',
   'called',
+  'mourn',
   'travel',
   'city',
   'yurai',
@@ -84,6 +85,12 @@ const RELIC_IDS = ['sino', 'barco', 'pedra'] as const;
 export const relicKey = (id: (typeof RELIC_IDS)[number]): string => `relic-${id}`;
 /** o que ainda não se olhou de perto em Nokori */
 export const relicsLeft = () => RELIC_IDS.filter((id) => !game.get().met.includes(relicKey(id)));
+const TRACE_IDS = ['casa', 'anciao', 'bosque'] as const;
+export const traceKey = (id: (typeof TRACE_IDS)[number]): string => `trace-${id}`;
+/** onde ainda não se procurou na vila natal */
+export const tracesLeft = () => TRACE_IDS.filter((id) => !game.get().met.includes(traceKey(id)));
+/** nome guardado no jogo salvo depois de procurar pela mãe na vila natal */
+export const HOME_GONE = 'ruins-end';
 /** já sabe abrir portais com o braço de luz? */
 export const travels = (q: Quest): boolean => since(q, 'travel');
 

@@ -1,7 +1,7 @@
 import { PAY } from '../../art/arsenal';
 import { PEAK_NAME, SMITH_TALK, TASKS } from '../../art/smithScript';
 import { cl, ss } from '../../art/util';
-import { ASLEEP, YURAI_TALK } from '../../art/yuraiScript';
+import { ASLEEP, HOW_TO, YURAI_TALK, type Port } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import { glow } from '../../pixel/draw';
 import { snowFlower } from '../../pixel/highland';
@@ -20,7 +20,7 @@ import {
   peakMap,
 } from '../../pixel/peak';
 import { burst, healing, matsumai, type Spirit } from '../../pixel/matsumai';
-import { game } from '../../state/game';
+import { game, type Origin } from '../../state/game';
 import { learn } from '../../state/stats';
 import { tasks } from '../../state/tasks';
 import { hurt, refill } from '../../state/vitals';
@@ -31,6 +31,7 @@ import { Horde } from '../horde';
 import { wait, type Script } from '../stage';
 import { footing, type Land } from '../terrain';
 import { walk } from '../walk';
+import { ask, mineFront } from '../warp';
 import { Wisp } from '../wisp';
 import { HighScene, bumps, hammersAt, type Item, type Offer } from './HighScene';
 
@@ -74,6 +75,8 @@ export class PeakScene extends HighScene {
   private gap = 0;
   /** a noite do chamado: a luz que guia, a deusa, a energia que ela dá, os clarões, e se já se pode abrir o primeiro portal */
   private called = false;
+  /** a mesma noite, também depois de voltar da vila natal */
+  private night = false;
   private wisp: Wisp | undefined;
   private spirit: Spirit | undefined;
   private energy = { k: 0, bind: 0 };
@@ -84,7 +87,7 @@ export class PeakScene extends HighScene {
     super('peak');
   }
 
-  init({ at }: { at?: { x: number; y: number } } = {}): void {
+  init({ at, warp }: { at?: { x: number; y: number }; warp?: Origin } = {}): void {
     const open = (x: number, y: number) => footing(PEAK_LAND, x, y).kind === 'land' && !this.blocked(x, y);
     this.boars = new Boars(
       BOAR_SPOTS,
@@ -97,20 +100,30 @@ export class PeakScene extends HighScene {
     this.horde = new Horde(open, (f) => this.coins.drop(f, PAY[f.kind]));
     this.coins = new Coins();
     this.calmDown();
-    this.called = this.boars.asleep = game.get().quest === 'called';
+    this.called = game.get().quest === 'called';
+    this.night = this.boars.asleep = this.called || game.get().quest === 'travel';
     this.taught = false;
     this.spirit = undefined;
     this.energy = { k: 0, bind: 0 };
     this.blasts = [];
-    const { x, y } = at ?? PEAK_START;
-    this.enter(x, y, 'up');
+    const { x, y } = warp ? mineFront() : (at ?? PEAK_START);
+    this.enter(x, y, warp ? 'down' : 'up');
     this.wisp = this.called ? new Wisp(TO_MINE, { x, y }) : undefined;
     this.player.swat = (s) => [...this.boars.struck(s), ...this.horde.struck(s)];
     this.player.targets = this.player.foes = () => [...this.boars.standing, ...this.horde.standing];
     this.player.marks = () => [...this.boars.marks, ...this.horde.marks];
-    this.tune(this.called ? 'dream' : 'hunt');
-    if (!at) this.tell(this.called ? ASLEEP : PEAK_NAME, this.called ? 5 : 3);
-    this.act(this.veil(0, 1));
+    this.tune(this.night ? 'dream' : 'hunt', warp);
+    if (!at && !warp) this.tell(this.night ? ASLEEP : PEAK_NAME, this.night ? 5 : 3);
+    this.act(warp ? this.appear(warp) : this.veil(0, 1));
+  }
+  /** de volta da vila natal, na mesma noite */
+  private *appear(from: Origin): Script {
+    yield* this.emerge(from);
+    if (game.get().quest === 'travel') {
+      yield* this.voices.say(YURAI_TALK.volta_mina);
+      this.tell(HOW_TO, 6);
+    }
+    this.store();
   }
 
   protected land(): Land {
@@ -131,7 +144,7 @@ export class PeakScene extends HighScene {
     if (!this.taught || !spirit) return [];
     return [
       /* em qualquer lugar; de perto dela, a conversa vem primeiro */
-      { x, y: y + 32, reach: 60, label: 'Abrir o portal', act: () => this.first() },
+      { x, y: y + 32, reach: 60, label: 'Abrir o portal', act: () => this.choose() },
       {
         x: spirit.x,
         y: spirit.y,
@@ -192,16 +205,22 @@ export class PeakScene extends HighScene {
     yield* voices.say(T.adeus);
     this.taught = true;
   }
-  /** o primeiro portal: ela se despede, e amanhece na vila */
-  private *first(): Script {
+  /** abre a escolha do destino */
+  private *choose(): Script {
+    ask('peak');
+  }
+  /** o primeiro portal: de todos os lugares, casa */
+  protected override *depart(to: Port): Script {
+    if (!this.called) return yield* super.depart(to);
     const { spirit } = this;
+    yield* this.voices.say(YURAI_TALK.casa);
     if (spirit) this.face(spirit.x, spirit.y);
     yield* wait(0.8, (u) => {
       if (spirit) spirit.here = 1 - u;
     });
     this.spirit = undefined;
-    game.set({ quest: 'travel' });
-    yield* this.depart('smiths');
+    game.set({ quest: 'mourn' });
+    yield* super.depart('ruins');
   }
   private *stay(): Script {
     yield* this.voices.say(YURAI_TALK.chamado);
@@ -308,7 +327,7 @@ export class PeakScene extends HighScene {
     if (this.called) {
       if (player.busy) return;
       if (h.y > PEAK_BACK) return this.act(this.stay());
-      if (this.taught && walk.wants('portal')) return this.act(this.first());
+      if (this.taught && walk.wants('portal')) return this.act(this.choose());
       if (!this.spirit && Math.hypot(h.x - MINE.x, h.y - MINE.y) < 58) this.act(this.meeting());
       return;
     }
@@ -337,19 +356,19 @@ export class PeakScene extends HighScene {
   }
 
   protected draw(): void {
-    const { t, boars, horde, coins, called, wisp, spirit, energy } = this,
+    const { t, boars, horde, coins, night, wisp, spirit, energy } = this,
       h = this.player.body,
       lights = [...PEAK_LIGHTS, ...horde.lights()];
     if (wisp) lights.push(wisp.light());
     if (spirit) lights.push([spirit.x + 10, spirit.y - 24, 130, 0.9 * spirit.here]);
-    if (called) for (const b of boars.all) lights.push([b.x, b.y - 10, 44, 0.42]);
+    if (night) for (const b of boars.all) lights.push([b.x, b.y - 10, 44, 0.42]);
     this.scenery(
       {
         map: peakMap(),
         props: PEAK_PROPS,
         lights,
-        gloom: called ? NIGHT : DAY,
-        snow: called ? 50 : 110,
+        gloom: night ? NIGHT : DAY,
+        snow: night ? 50 : 110,
         ground: (x) => horde.ground(x),
         air: (x) => {
           peakAir(x, t);

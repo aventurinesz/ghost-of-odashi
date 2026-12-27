@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { BACK_TO_MINE, NOT_NOW, ONLY_HOME } from '../art/ruinsScript';
 import { PORTS, type Port } from '../art/yuraiScript';
 import { VIEW, paintPort } from '../pixel/portIcon';
 import { game } from '../state/game';
@@ -15,7 +16,19 @@ function Scenery({ id }: { id: Port }) {
 
 /** O braço de luz vai abrir um portal: escolher para onde. */
 export function TravelPanel({ onClose }: { onClose: () => void }) {
-  const { travel } = game.use(),
+  const { travel, quest } = game.use(),
+    /* na mina, o primeiro portal só leva para casa; de lá, de volta à mina ou para a cidade */
+    first = quest === 'called',
+    second = quest === 'travel' && travel === 'ruins',
+    shut = (id: Port): string | undefined =>
+      id === travel
+        ? 'Você está aqui.'
+        : first && id !== 'ruins'
+          ? ONLY_HOME
+          : second && id === 'foot'
+            ? NOT_NOW
+            : undefined,
+    sign = (id: Port) => (second && id === 'smiths' ? BACK_TO_MINE : PORTS[id]),
     close = useSheet('t', onClose),
     go = (id: Port) => {
       game.set({ going: id });
@@ -28,10 +41,10 @@ export function TravelPanel({ onClose }: { onClose: () => void }) {
         <ul className="ports">
           {(Object.keys(PORTS) as Port[]).map((id) => (
             <li key={id}>
-              <button disabled={id === travel} onClick={() => go(id)}>
+              <button disabled={!!shut(id)} onClick={() => go(id)}>
                 <Scenery id={id} />
-                <b>{PORTS[id].name}</b>
-                <span>{id === travel ? 'Você está aqui.' : PORTS[id].about}</span>
+                <b>{sign(id).name}</b>
+                <span>{shut(id) ?? sign(id).about}</span>
               </button>
             </li>
           ))}

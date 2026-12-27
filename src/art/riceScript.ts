@@ -8,40 +8,70 @@ export const MOTHER_TALK = {
   /** no caminho da cozinha */
   pedido: [
     { quem: 'morador', fala: 'Ah, {nome}! O nosso arroz acabou.' },
-    { quem: 'morador', fala: 'Vá até a plantação da vila e ajude o agricultor com a colheita, sim?' },
-    { quem: 'heroi', fala: 'Pode deixar, mãe!' },
+    { quem: 'heroi', fala: 'De novo? A gente não come tanto assim.' },
+    { quem: 'morador', fala: 'Eu dei metade para a vizinha. Ela tem três bocas em casa.' },
+    { quem: 'heroi', fala: 'Mãe... Um dia vai faltar para nós.' },
+    {
+      quem: 'morador',
+      fala: 'Nesse dia, alguém vai nos dar metade. Agora vá ajudar o agricultor com a colheita, sim?',
+    },
   ],
   lembrete: [
     { quem: 'morador', fala: 'A plantação fica descendo o caminho da nossa casa. Traga o arroz para mim.' },
   ],
   entrega: [
-    { quem: 'heroi', fala: 'Mãe, cheguei! Aqui está o arroz.' },
+    { quem: 'heroi', fala: 'Pronto. As minhas costas nunca mais vão ser as mesmas.' },
     { quem: 'morador', fala: 'Que sacola cheia! Obrigada, {nome}.' },
     { quem: 'morador', fala: 'Agora vá conversar com o Ancião. Ele está perto do poço, no meio da vila.' },
+    { quem: 'heroi', fala: 'O que ele quer comigo? Ele nunca quer coisa boa.' },
+    { quem: 'morador', fala: 'Vá e descubra. E não faça essa cara para ele.' },
   ],
   /** depois da entrega */
   depois: [{ quem: 'morador', fala: 'Vá conversar com o Ancião, {nome}. Ele está perto do poço.' }],
-  treino: [{ quem: 'morador', fala: 'Bom treino, {nome}!' }],
+  treino: [{ quem: 'morador', fala: 'Bom treino, {nome}! E se ele gritar, é porque gosta de você.' }],
 } satisfies Record<string, Speech[]>;
 
 export const FARMER_TALK = {
   pedido: [
-    { quem: 'heroi', fala: 'Bom dia! Minha mãe pediu para eu ajudar na colheita.' },
-    { quem: 'morador', fala: 'Chegou em boa hora, {nome}! O arroz está no ponto.' },
-    { quem: 'morador', fala: 'Mas cuidado: onde você já colheu, a lama afunda e não dá para voltar.' },
-    { quem: 'morador', fala: 'Colha tudo passando uma vez só em cada lugar, e desvie das pedras.' },
+    { quem: 'heroi', fala: 'Minha mãe me mandou ajudar na colheita.' },
+    {
+      quem: 'morador',
+      fala: 'Hmpf. Os sapos não cantaram esta noite, {nome}. Sapo calado é desgraça chegando.',
+    },
+    { quem: 'heroi', fala: 'O senhor disse isso na semana passada.' },
+    { quem: 'morador', fala: 'E na semana passada eu perdi uma bota! Agora escute, antes que chova.' },
+    {
+      quem: 'morador',
+      fala: 'Onde você já colheu, a lama afunda e não dá para voltar. Ela engole gente. Quase.',
+    },
+    {
+      quem: 'morador',
+      fala: 'Passe uma vez só em cada lugar e desvie das pedras. Vai dar errado, mas tente.',
+    },
   ],
   metade: [
-    { quem: 'morador', fala: 'Muito bem! Não sobrou um pé de arroz.' },
-    { quem: 'morador', fala: 'Agora a outra plantação. Essa é mais difícil!' },
+    { quem: 'morador', fala: 'Não sobrou um pé... Estranho. Quando dá tudo certo, eu fico com medo.' },
+    { quem: 'morador', fala: 'A outra plantação é pior. Tudo sempre pode ser pior.' },
   ],
   fim: [
-    { quem: 'morador', fala: 'Que colheita! Obrigado pela ajuda, {nome}.' },
-    { quem: 'morador', fala: 'Leve esta sacola de arroz para a sua mãe. Ponha nas costas, que é pesada!' },
+    {
+      quem: 'morador',
+      fala: 'Quarenta anos plantando, e é a primeira colheita sem praga. Isso não é bom sinal, {nome}.',
+    },
+    { quem: 'heroi', fala: 'O senhor não consegue ficar feliz nem um pouquinho?' },
+    { quem: 'morador', fala: 'Estou feliz. Esta é a minha cara de feliz.' },
+    {
+      quem: 'morador',
+      fala: 'Leve esta sacola para a sua mãe. Ponha nas costas. E não passe embaixo do varal, que dá azar!',
+    },
   ],
-  lembrete: [{ quem: 'morador', fala: 'Leve o arroz para a sua mãe, {nome}. Ela está esperando.' }],
+  lembrete: [
+    { quem: 'morador', fala: 'Leve o arroz logo, {nome}. Arroz parado chama rato, e rato chama coisa pior.' },
+  ],
   /** depois da entrega */
-  depois: [{ quem: 'morador', fala: 'Obrigado pela ajuda na colheita, {nome}!' }],
+  depois: [
+    { quem: 'morador', fala: 'Os sapos continuam calados, {nome}. Ria, pode rir. Um dia vocês me escutam.' },
+  ],
 } satisfies Record<string, Speech[]>;
 
 /**

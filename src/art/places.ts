@@ -15,6 +15,7 @@ export type AreaId =
   | 'smiths'
   | 'den'
   | 'peak'
+  | 'ruins'
   | 'city'
   | 'castle'
   | 'field'
@@ -29,6 +30,7 @@ export const AREA_NAMES: Record<AreaId, string> = {
   smiths: PORTS.smiths.name,
   den: 'Casa do ferreiro',
   peak: PEAK_NAME,
+  ruins: PORTS.ruins.name,
   city: CITY_NAME,
   castle: CASTLE_NAME,
   field: FIELD_NAME,
@@ -93,6 +95,11 @@ export const LANDMARKS: Record<AreaId, readonly Landmark[]> = {
     [400, 790, 'tree', 'Trilha dos javalis'],
     [792, 740, 'pick', 'Mina de carvão'],
     [450, 1080, 'gate', 'Entrada'],
+  ],
+  ruins: [
+    [218, 226, 'house', 'O que sobrou de casa'],
+    [636, 500, 'well', 'Poço'],
+    [636, 946, 'tree', 'Caminho do bosque'],
   ],
   city: [
     [880, 230, 'castle', 'Castelo'],

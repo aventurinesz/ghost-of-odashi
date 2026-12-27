@@ -65,9 +65,10 @@ export function blaze(x: Ctx, X: number, Y: number, size: 0 | 1 | 2, t: number):
 
 /**
  * Uma construção depois do fogo: o telhado cede, abrem-se buracos e tudo vira carvão com brasas nas bordas.
- * sag: quantos pontos o alto afunda; thin: quanto do desenho some, de 0 a 1.
+ * sag: quantos pontos o alto afunda; thin: quanto do desenho some, de 0 a 1;
+ * cold: o fogo já se apagou.
  */
-export function ruined(prop: VillageProp, sag: number, thin = 0.36): HTMLCanvasElement {
+export function ruined(prop: VillageProp, sag: number, thin = 0.36, cold = false): HTMLCanvasElement {
   const [X, Y, w, h] = prop.area,
     c = sheet(w, h),
     x = ctxOf(c);
@@ -103,7 +104,8 @@ export function ruined(prop: VillageProp, sag: number, thin = 0.36): HTMLCanvasE
       if (n < hole - 0.05) {
         /* buraco: na parte de cima se vê a noite; embaixo, o escuro de dentro */
         if (deep > 0.5 || !sag) continue;
-      } else if (n < hole) [red, green, blue] = hash(i, src) > 0.45 ? [240, 110, 44] : [128, 30, 22];
+      } else if (n < hole)
+        [red, green, blue] = cold ? [58, 26, 30] : hash(i, src) > 0.45 ? [240, 110, 44] : [128, 30, 22];
       else {
         const lum = ((p & 255) * 0.4 + ((p >> 8) & 255) * 0.45 + ((p >> 16) & 255) * 0.15) * 0.42,
           soot = lum * (0.55 + cloud(i + X, src + Y, 18, 2) * 0.75);

@@ -15,6 +15,7 @@ import { GroveScene } from './scenes/GroveScene';
 import { HomeScene } from './scenes/HomeScene';
 import { NokoriScene } from './scenes/NokoriScene';
 import { PeakScene } from './scenes/PeakScene';
+import { RuinsScene } from './scenes/RuinsScene';
 import { SpringsScene } from './scenes/SpringsScene';
 import { TitleScene } from './scenes/TitleScene';
 import { TownScene } from './scenes/TownScene';
@@ -28,6 +29,7 @@ const PLACES = [
   'foot',
   'smiths',
   'peak',
+  'ruins',
   'city',
   'castle',
   'field',
@@ -66,6 +68,7 @@ export class Director {
         FootScene,
         TownScene,
         PeakScene,
+        RuinsScene,
         CityScene,
         CastleScene,
         FieldScene,

@@ -20,6 +20,7 @@ export const GOALS: Partial<Record<Quest, string>> = {
   hunt: 'Cace javalis na montanha',
   hunter: 'Volte para casa e durma',
   called: 'Siga a luz azul',
+  mourn: 'Procure a sua mãe na vila natal',
   travel: 'Abra um portal até a cidade do grande shogunato',
   city: 'Fale com o comandante da guarda, no quartel',
   summoned: 'Vá à audiência com o shogun, no grande castelo',

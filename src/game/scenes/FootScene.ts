@@ -26,6 +26,7 @@ import { burst } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
 import { person } from '../../pixel/people';
 import { swoon } from '../../pixel/swoon';
+import { tasks } from '../../state/tasks';
 import { game, since, travels, type Origin } from '../../state/game';
 import { autosave, saveAt } from '../../state/save';
 import { refill } from '../../state/vitals';
@@ -45,6 +46,7 @@ const REACH = 40;
 const DARK = 0.84;
 const DAWN = 0.5;
 const DAY = 0.14;
+const LATE = 0.74;
 
 /** O pé da montanha: a chegada com fome, a casinha da velha senhora e a conversa sobre o braço de luz. */
 export class FootScene extends StageScene {
@@ -95,7 +97,8 @@ export class FootScene extends StageScene {
     if (warp) at = landing('foot');
     this.control = this.led = this.inside = this.hostLow = false;
     this.dark = 1;
-    this.gloom = fed ? DAY : DARK;
+    /* na noite em que se volta da vila natal, ainda não amanheceu */
+    this.gloom = quest === 'travel' ? LATE : fed ? DAY : DARK;
     this.door = fed ? 1 : 0;
     this.ebb = fed ? 0 : WEAK_EBB;
     this.aim = this.cup = this.cloth = this.blast = undefined;
@@ -379,7 +382,8 @@ export class FootScene extends StageScene {
       h.facing = Math.abs(h.x - DOOR.x) > 22 ? (h.x > DOOR.x ? 'left' : 'right') : 'up';
       h.turn = 0;
       if (!this.skilled) yield* voices.say(HERMIT_TALK.depois);
-      else if (game.get().met.includes('high-crone')) yield* voices.say(YURAI_TALK.senhoraDepois);
+      else if (game.get().met.includes('high-crone'))
+        yield* voices.say(tasks.over('meals') ? YURAI_TALK.senhoraFilho : YURAI_TALK.senhoraDepois);
       else {
         yield* voices.say(YURAI_TALK.senhora);
         game.set({ met: [...game.get().met, 'high-crone'] });

@@ -93,7 +93,7 @@ export abstract class HighScene extends StageScene {
 
   protected abstract readonly place: Extract<
     Save['place'],
-    'smiths' | 'peak' | 'city' | 'springs' | 'nokori'
+    'smiths' | 'peak' | 'ruins' | 'city' | 'springs' | 'nokori'
   >;
   protected abstract land(): Land;
   /** construções, árvores e pessoas paradas */

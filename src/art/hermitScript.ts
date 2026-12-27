@@ -20,76 +20,103 @@ export const WEARY: [number, string][] = [
 export const HERMIT_TALK = {
   /** batendo na porta */
   bater: [{ quem: 'heroi', fala: 'Por favor... Tem alguém aí?' }],
-  dentro: [{ quem: 'senhora', fala: 'Já vai, já vai! Quem bate tão cedo?' }],
+  dentro: [{ quem: 'senhora', fala: 'Se for para vender, não quero! Se for para rezar, já rezei!' }],
   /** a porta se abre */
   porta: [
-    { quem: 'senhora', fala: 'Minha nossa! Você mal para em pé, {meu jovem}!' },
-    { quem: 'heroi', fala: 'Me ajuda... Eu andei a noite toda. Não comi nem bebi nada...' },
+    { quem: 'senhora', fala: 'Hm. Você está horrível, {meu jovem}.' },
+    { quem: 'heroi', fala: 'Por favor... Eu andei a noite toda. Não comi nem bebi nada...' },
   ],
   /** as pernas falham */
   queda: [
-    { quem: 'senhora', fala: 'Calma, calma! Se apoie em mim.' },
-    { quem: 'senhora', fala: 'Ninguém passa fome na minha porta. Venha para perto do fogo.' },
+    { quem: 'senhora', fala: 'Não caia na minha soleira, que eu acabei de varrer! Se apoie em mim.' },
+    { quem: 'senhora', fala: 'Pronto, pronto. Eu reclamo, mas eu seguro. Venha para perto do fogo.' },
   ],
-  agua: [{ quem: 'senhora', fala: 'Primeiro, a água. Devagar, em goles pequenos.' }],
+  agua: [{ quem: 'senhora', fala: 'Água. Goles pequenos. Se vomitar no meu chão, você limpa.' }],
   sopa: [
-    { quem: 'heroi', fala: '{Obrigado}... {Obrigado} mesmo.' },
-    { quem: 'senhora', fala: 'Não me agradeça ainda. Prove a sopa. É de nabo com cogumelos da montanha.' },
+    { quem: 'heroi', fala: 'Tem duas tigelas na mesa. A senhora estava esperando alguém?' },
+    { quem: 'senhora', fala: 'Eu sempre ponho duas. Coma. É de nabo com cogumelos da montanha.' },
+    { quem: 'heroi', fala: '...A senhora prova primeiro?' },
+    {
+      quem: 'senhora',
+      fala: 'Ha! Desconfiad{o}. Gostei. Olhe: hmm. Viu? Viva. Agora coma, antes que esfrie.',
+    },
   ],
   elogio: [
-    { quem: 'heroi', fala: 'Está tão quente... É a melhor sopa que eu já tomei.' },
-    { quem: 'senhora', fala: 'Ha! Isso é a fome falando. Me dê a tigela, eu coloco mais.' },
+    { quem: 'heroi', fala: 'Está tão quente... Desculpa. Está muito boa.' },
+    {
+      quem: 'senhora',
+      fala: 'Eu sei que está. O meu filho foi embora por causa dela. Queria pôr macarrão. Macarrão!',
+    },
+    { quem: 'heroi', fala: 'E a outra tigela é dele.' },
+    { quem: 'senhora', fala: 'A outra tigela é da casa. Coma e não se meta.' },
   ],
   /** o pano escorrega e a luz aparece */
   susto: [
     { quem: 'senhora', fala: '...!' },
-    { quem: 'senhora', fala: 'Essa luz... O seu braço... Ele é feito de luz!' },
-    { quem: 'heroi', fala: 'Não tenha medo, por favor! Eu não vou machucar a senhora!' },
-    { quem: 'senhora', fala: 'Medo? Na minha idade? Não, {meu jovem}.' },
-    { quem: 'senhora', fala: 'Eu só nunca vi nada igual em toda a minha vida. Posso olhar de perto?' },
-    { quem: 'heroi', fala: 'Pode.' },
+    { quem: 'senhora', fala: 'Que diabo é isso no seu braço?' },
+    { quem: 'heroi', fala: 'Não grita! Eu vou embora, eu não vou machucar a senhora!' },
+    { quem: 'senhora', fala: 'Quem está gritando é você. Sente-se. A sopa custou uma manhã inteira.' },
+    {
+      quem: 'senhora',
+      fala: 'Já enterrei marido, três cachorros e um telhado. Não vai ser uma luz que vai me assustar.',
+    },
+    { quem: 'heroi', fala: '...Todo mundo que me olhou hoje queria me matar. Desculpa.' },
   ],
   /** ela segura a mão de luz */
   toque: [
-    { quem: 'senhora', fala: 'É quente... É como segurar a mão de alguém.' },
+    { quem: 'senhora', fala: 'É quente. É como segurar a mão de alguém. Fazia tempo.' },
     { quem: 'senhora', fala: 'Dói?' },
-    { quem: 'heroi', fala: 'Não. Eu sinto tudo com ele. Às vezes até esqueço que perdi o outro.' },
-    { quem: 'senhora', fala: 'E como foi que você perdeu?' },
-    { quem: 'heroi', fala: 'Criaturas vermelhas atacaram a minha vila. Eu tentei lutar...' },
+    { quem: 'heroi', fala: 'O braço, não.' },
+    { quem: 'senhora', fala: 'Hm. E o que é que dói?' },
     {
       quem: 'heroi',
-      fala: 'A minha mãe me salvou. Depois ela voltou para ajudar os outros. Eu não sei onde ela está.',
+      fala: 'Umas coisas vermelhas queimaram a minha vila. A minha mãe me carregou até o bosque...',
     },
-    { quem: 'senhora', fala: 'Eu sinto muito, {meu jovem}...' },
-    { quem: 'heroi', fala: 'Eu ia desmaiar no bosque. Foi aí que a Matsumai apareceu e me curou.' },
-    { quem: 'senhora', fala: 'Matsumai? A deusa?! Eu ouvia essa história quando era criança!' },
-    { quem: 'heroi', fala: 'A energia dela ficou dentro de mim e virou este braço. Nem ela sabe por quê.' },
-    { quem: 'senhora', fala: 'Se nem uma deusa sabe, não vai ser esta velha que vai saber.' },
-    { quem: 'senhora', fala: 'Mas de uma coisa eu sei: uma luz tão quente assim não pode ser coisa ruim.' },
+    { quem: 'heroi', fala: '...e voltou para lá. Ela voltou, e eu deixei.' },
+    { quem: 'senhora', fala: 'Deixou nada. Mãe não pede licença. Eu sei, eu sou uma.' },
+    {
+      quem: 'heroi',
+      fala: 'Depois apareceu a Matsumai. A da história. Ela me curou, e sobrou isto. Nem ela sabe por quê.',
+    },
+    {
+      quem: 'senhora',
+      fala: 'Uma deusa que não sabe? Hmpf. Pelo menos é honesta. Desconfie das que sabem tudo.',
+    },
+    { quem: 'heroi', fala: 'A senhora acredita em mim?' },
+    { quem: 'senhora', fala: 'Acredito em quem come com fome. Mentiroso come devagar.' },
   ],
   /** ela apanha o pano do chão */
   pano: [
     { quem: 'senhora', fala: 'Tome, o seu pano caiu.' },
-    { quem: 'heroi', fala: 'É um pedaço do quimono da minha mãe.' },
+    { quem: 'heroi', fala: 'É um pedaço do quimono da minha mãe. É só o que eu tenho dela.' },
     {
       quem: 'senhora',
-      fala: 'Então guarde junto do peito. E não esconda mais esse braço. Não há vergonha nenhuma nele.',
+      fala: 'Então não use para esconder nada. Guarde junto do peito, que é lugar de coisa importante.',
     },
   ],
   caminho: [
-    { quem: 'heroi', fala: 'A Matsumai me pediu para ir até a vila dos ferreiros. A senhora conhece?' },
-    { quem: 'senhora', fala: 'Conheço. Fica lá em cima. Os degraus de pedra começam ao lado da minha casa.' },
-    { quem: 'senhora', fala: 'Mas antes, termine a sopa. A montanha não vai sair do lugar.' },
+    { quem: 'heroi', fala: 'Me mandaram ir até a vila dos ferreiros. A senhora acha que eu devo?' },
+    {
+      quem: 'senhora',
+      fala: 'Acho que você não tem lugar melhor para ir. Os degraus começam ao lado da minha casa.',
+    },
+    { quem: 'senhora', fala: 'Mas termine a sopa. Ninguém toma decisão boa com fome.' },
   ],
   /** do lado de fora, já de dia */
   despedida: [
-    { quem: 'heroi', fala: '{Obrigado} por tudo. A senhora salvou a minha vida.' },
-    { quem: 'senhora', fala: 'Foi só uma tigela de sopa. Agora vá, e tome cuidado na subida.' },
-    { quem: 'senhora', fala: 'E um dia volte aqui para me contar o resto dessa história.' },
-    { quem: 'heroi', fala: 'Eu volto. Eu prometo.' },
+    { quem: 'heroi', fala: '{Obrigado}. Eu não tenho como pagar.' },
+    {
+      quem: 'senhora',
+      fala: 'Tem. Volte e me conte o fim dessa história. O último que prometeu voltar não voltou.',
+    },
+    { quem: 'heroi', fala: 'O seu filho?' },
+    { quem: 'senhora', fala: 'O último cachorro. Agora suba, antes que eu fique sentimental.' },
+    { quem: 'heroi', fala: 'Eu volto. ...Vou tentar.' },
   ],
   /** se quem joga falar com ela outra vez */
-  depois: [{ quem: 'senhora', fala: 'Os degraus ficam ali, à direita da casa. Vá com calma, {meu jovem}.' }],
+  depois: [
+    { quem: 'senhora', fala: 'Os degraus são ali, à direita. Vai criar raiz na minha porta, {meu jovem}?' },
+  ],
   /** se tentar voltar para o bosque: com fome e já alimentado */
   fraco: [{ quem: 'heroi', fala: 'Não... Eu não aguento andar tudo de volta. Preciso achar ajuda.' }],
   volta: [{ quem: 'heroi', fala: 'A vila dos ferreiros fica lá em cima. Não posso voltar agora.' }],

@@ -1,5 +1,5 @@
 import type { WeaponId } from '../art/arsenal';
-import { EMBER, QUESTS, game, type Hero, type Quest } from './game';
+import { EMBER, HOME_GONE, QUESTS, game, type Hero, type Quest } from './game';
 import { light, readLight, type Light } from './light';
 import { readPurse } from './purse';
 import { improved, readStats, stats, type Stats } from './stats';
@@ -12,6 +12,7 @@ const PLACES = [
   'foot',
   'smiths',
   'peak',
+  'ruins',
   'city',
   'castle',
   'field',
@@ -81,6 +82,9 @@ export function readSave(): Save | undefined {
     }
     /* quem já tinha melhorado um atributo já cumpriu a missão do treino */
     if (s.quest === 'train' && improved(saved)) s.quest = 'free';
+    /* antes, o primeiro portal dava na vila dos ferreiros: a conversa na mina recomeça, e leva à vila natal */
+    if (s.quest === 'travel' && !met.includes(HOME_GONE))
+      Object.assign(s, { quest: 'called', place: 'peak', x: 450, y: 1160 });
     /* o capítulo terminava com ela acordada: agora a conversa continua no campo */
     if (s.quest === 'woken') s.place = 'field';
     /* a história já tinha sido contada e se saiu de casa: o ataque começa na vila */

@@ -10,6 +10,7 @@ const SKY: Record<Vista, Tones> = {
   nokori: ['#17163c', '#46306e', '#9c5688', '#c87c8c'],
   field: ['#4a2a5c', '#8a4a7c', '#d0809c', '#f8c8c8'],
   springs: ['#33305c', '#6e4a74', '#c0706c', '#f4b87c'],
+  ruins: ['#120a14', '#2c121e', '#5a1c26', '#98362c'],
   foot: ['#5a6f96', '#7f97b8', '#b3c3d4', '#ecdcd0'],
   smiths: ['#1f2a4c', '#3a4470', '#6e5a80', '#c07a70'],
   city: ['#2a2550', '#5a3f78', '#a85c86', '#f0a08a'],
@@ -78,6 +79,28 @@ export function paintPort(x: Ctx, id: Vista): void {
       R(x, '#140e1e', 64 + sin(i * 0.26) * 6 * (i / 26), 42 - i, i < 14 ? 3 : 2, 1);
     for (let i = 0; i < 14; i++)
       R(x, i % 2 ? '#3c8c88' : '#a83c80', 60 + hash(i, 7) * 16, 14 + hash(i, 8) * 9, 2, 2);
+  } else if (id === 'ruins') {
+    /* vigas queimadas contra o céu vermelho, uma cerejeira seca e as veias na terra */
+    ridge(x, (i) => 34 + sin(i * 0.07 + 1) * 4, ['#1c0e18', '#2a1420', '#3a1a26'], -6);
+    ridge(x, (i) => 46 + sin(i * 0.12) * 2, ['#0e080e', '#1c0f18', '#2e1822'], -6);
+    for (const [X, w0, top] of [
+      [16, 34, 24],
+      [58, 30, 29],
+    ] as const) {
+      for (let i = 0; i < w0; i++) {
+        const high = top + abs(i - w0 / 2) * 0.55 + hash(i >> 1, X) * 7;
+        if (hash(i >> 2, X + 1) > 0.2) R(x, i % 5 ? '#0d080d' : '#241218', X + i, high, 1, 50 - high);
+      }
+      for (let i = 0; i < 9; i++)
+        R(x, i % 2 ? '#c03a2c' : '#6e1c22', X + 4 + hash(i, X) * (w0 - 8), 40 + hash(i, 9) * 9, 2, 1);
+    }
+    for (let i = 0; i < 24; i++) R(x, '#0a060a', 50 + sin(i * 0.3) * 2, 48 - i, i < 12 ? 3 : 2, 1);
+    for (let i = 0; i < 12; i++) {
+      R(x, '#0a060a', 50 - i, 30 - i * 0.7, 2, 1);
+      R(x, '#0a060a', 52 + i, 28 - i * 0.5, 2, 1);
+    }
+    for (let i = 0; i < 46; i++) R(x, i % 6 ? '#7c1826' : '#d84c40', 26 + i, 53 + sin(i * 0.4) * 2.4, 1, 1);
+    for (let i = 0; i < 30; i++) R(x, i % 4 ? '#6a5c64' : '#d8644c', hash(i, 5) * w, hash(i, 6) * h, 1, 1);
   } else if (id === 'springs') {
     /* bordos vermelhos em volta da água quente, e a hospedaria com as janelas acesas */
     ridge(x, (i) => 16 + abs(i - 30) * 0.4 + sin(i * 0.5) * 2, ROCK, 0);

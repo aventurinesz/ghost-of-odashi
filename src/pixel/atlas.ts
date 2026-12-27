@@ -12,6 +12,7 @@ import { ROOM, ROOM_PROPS, roomFire, roomMap } from './hut';
 import { NOKORI_LAND, NOKORI_PROPS, nokoriMap } from './nokori';
 import { PEAK_LAND, PEAK_PROPS, peakMap } from './peak';
 import { PADDIES, paintCut, standing } from './rice';
+import { RUINS_LAND, RUINS_PROPS, ruinsMap } from './ruins';
 import { FIELD_LAND, FIELD_PROPS, fieldMap } from './sakuraField';
 import { SPRINGS_LAND, SPRINGS_PROPS, springsFloor, springsMap } from './springs';
 import { post } from './training';
@@ -87,6 +88,7 @@ const AREAS: Record<AreaId, Area> = {
     small: true,
   },
   peak: { land: PEAK_LAND, map: peakMap, props: () => [...PEAK_PROPS] },
+  ruins: { land: RUINS_LAND, map: ruinsMap, props: () => [...RUINS_PROPS] },
   city: {
     land: CITY_LAND,
     map: cityMap,

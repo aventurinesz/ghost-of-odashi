@@ -190,7 +190,8 @@ export class CityScene extends HighScene {
     this.roots = THORNS.map(([x, y], i) => ({ x, y, hp: ROOT, flash: 0, key: `thorn-${i}` })).filter(
       (r) => !this.met(r.key),
     );
-    this.gloom = this.hunt ? NIGHT : DAY;
+    /* na primeira vez, chega-se ainda de noite, e amanhece durante a conversa */
+    this.gloom = this.hunt || game.get().quest === 'travel' ? NIGHT : DAY;
     const spot = at && !warp ? at : landing('city');
     /* quem volta das termas entra pelo portão sul */
     this.enter(spot.x, spot.y, spot.y > 1660 ? 'up' : 'down');

@@ -13,7 +13,8 @@ export const ATTACK_TALK = {
     { quem: 'morador', fala: 'São gritos. {nome}, fica atrás de mim!', estrondo: true },
     { quem: 'heroi', fala: 'Mãe, a vila está pegando fogo!' },
     { quem: 'morador', fala: 'Não abre essa porta! É perigoso demais!' },
-    { quem: 'heroi', fala: 'O Ancião me ensinou a lutar. Tem gente precisando de ajuda, eu tenho que ir!' },
+    { quem: 'heroi', fala: 'Eu estou com medo, mãe. Mas são os nossos vizinhos. Eu conheço essas vozes.' },
+    { quem: 'heroi', fala: 'O Ancião correu uma vez, e nunca mais dormiu direito. Eu não vou correr.' },
     { quem: 'morador', fala: '{nome}... Então me promete que você volta.' },
     { quem: 'heroi', fala: 'Eu prometo.' },
   ],
@@ -22,7 +23,7 @@ export const ATTACK_TALK = {
   /** ao ver a vila */
   vila: [
     { quem: 'heroi', fala: 'Não... As casas... Está tudo queimando!' },
-    { quem: 'heroi', fala: 'Que criaturas são essas?!' },
+    { quem: 'heroi', fala: 'O que são essas coisas?! De onde elas estão saindo?!' },
   ],
   /** depois de derrubar algumas */
   cercado: [

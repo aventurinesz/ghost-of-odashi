@@ -15,6 +15,7 @@ import { DEN_PROPS, stepDen } from '../pixel/den';
 import { TOWN_PROPS, stepTown, townGate } from '../pixel/forgetown';
 import { PEAK_PROPS, stepPeak } from '../pixel/peak';
 import { FOOT_PROPS, stepFoot } from '../pixel/foothill';
+import { RUINS_PROPS, stepRuins } from '../pixel/ruins';
 import { ROOM_PROPS, stepRoom } from '../pixel/hut';
 import { GROVE_PROPS, stepGrove } from '../pixel/grove';
 import { summon } from '../pixel/matsumai';
@@ -81,6 +82,11 @@ const PLACES: Record<Place, () => Generator<void>> = {
     yield* breed();
     yield* until(stepPeak);
     yield* each(PEAK_PROPS);
+  },
+  *ruins() {
+    yield* until(stepMap);
+    yield* until(stepRuins);
+    yield* each(RUINS_PROPS);
   },
   *city() {
     yield* until(stepCity);

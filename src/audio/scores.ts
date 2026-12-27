@@ -251,6 +251,23 @@ function homeTurn(K: Instruments, turn: number): void {
   }
 }
 
+/* ---------- a vila natal destruída: a melodia das manhãs de casa, lenta e com notas faltando ---------- */
+function ruinsTurn(K: Instruments, turn: number): void {
+  MORNING[turn % 2]!.forEach(([a, m], i) => {
+    if ((i + turn) % 3 === 2) return;
+    K.koto(a * 1.45, m - 12, 0.13);
+    if (i % 4 === 0) K.harp(a * 1.45 + 0.5, m, 0.03);
+  });
+  [
+    [38, 45, 53],
+    [34, 41, 50],
+    [36, 43, 51],
+    [33, 45, 52],
+  ].forEach((c, i) => K.pad(i * 5.5 - 0.4, i * 5.5 + 6.6, c, 0.024));
+  if (turn % 2) K.flute(9, 3.4, 69, 0.02);
+  K.bell(21, 62, 0.02);
+}
+
 /* ---------- o ataque: tambores e acordes apertados, em ré menor ---------- */
 function siegeTurn(K: Instruments, turn: number): void {
   const beat = 0.29,
@@ -299,7 +316,7 @@ function overlordTurn(K: Instruments, turn: number): void {
       'sawtooth',
     ),
   );
-  /* a melodia: teimosa e triste, porque ele também é uma peça */
+  /* a melodia: teimosa e triste, porque tanto orgulho não o deixa parar */
   (turn % 2
     ? [
         [0, 5, 86],
@@ -981,6 +998,7 @@ export type LoopName =
   | 'hearth'
   | 'forge'
   | 'hunt'
+  | 'ruins'
   | 'city'
   | 'portal'
   | 'overlord'
@@ -1004,6 +1022,7 @@ export const LOOPS: Record<LoopName, Loop> = {
   hearth: { length: 16, wait: 0.8, intro: () => {}, turn: hearthTurn },
   forge: { length: 16, wait: 0.8, intro: (K) => K.wind([[2, 420]], [[4, 0.01]]), turn: forgeTurn },
   hunt: { length: 16, wait: 1, intro: (K) => K.wind([[2, 380]], [[4, 0.02]]), turn: huntTurn },
+  ruins: { length: 22, wait: 1.4, intro: (K) => K.wind([[3, 300]], [[4, 0.03]]), turn: ruinsTurn },
   city: { length: 16, wait: 0.8, intro: () => {}, turn: cityTurn },
   portal: { length: 4, wait: 3.2, intro: portalIntro, turn: portalTurn },
   overlord: { length: 8, wait: 0.2, intro: () => {}, turn: overlordTurn },

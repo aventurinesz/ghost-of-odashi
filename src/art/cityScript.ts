@@ -104,18 +104,28 @@ export const CITY_TASKS: Record<
 export const CITY_TALK = {
   /** ao chegar pela primeira vez */
   chegada: [
-    { quem: 'heroi', fala: 'Que cidade enorme! E aquele castelo... Ele encosta nas nuvens!' },
-    { quem: 'heroi', fala: 'Alguém aqui deve saber dos Yurais. Vou procurar a guarda.' },
+    {
+      quem: 'heroi',
+      fala: 'Que cidade enorme. Muros, guardas, lanternas... e ninguém olha ninguém nos olhos.',
+    },
+    { quem: 'heroi', fala: 'Eles também têm medo. Vou procurar a guarda. E ficar de olho nas saídas.' },
   ],
   /** o comandante, no quartel */
   comandante: [
-    { quem: 'captain', fala: 'Alto lá. Esse braço... Que tipo de luz é essa?' },
+    { quem: 'captain', fala: 'Pare aí. Mãos onde eu possa ver. As... as duas.' },
     { quem: 'heroi', fala: 'É a luz da Matsumai. Eu sou {nome}, caçador{a} de Yurais.' },
-    { quem: 'captain', fala: 'Yurais? Então é esse o nome daquelas coisas.' },
-    { quem: 'captain', fala: 'Elas saem do chão quando a noite cai. Já queimaram um bairro inteiro.' },
-    { quem: 'captain', fala: 'As nossas lâminas cortam, mas na noite seguinte elas estão de volta.' },
-    { quem: 'heroi', fala: 'Porque ninguém as aprisionou. O meu braço consegue fazer isso.' },
-    { quem: 'captain', fala: 'Hm. Palavras são leves. Me mostre.' },
+    { quem: 'captain', fala: 'Título não consta em nenhum registro meu. Quem mandou você?' },
+    { quem: 'heroi', fala: 'Ninguém manda em mim. Eu procuro o que queimou a minha vila.' },
+    {
+      quem: 'captain',
+      fala: 'Yurais, você disse. Saem do chão à noite e já queimaram um bairro. Cento e doze mortos.',
+    },
+    {
+      quem: 'captain',
+      fala: 'Aiko, a padeira. Daisuke, o barqueiro. Sei os cento e doze de cor. Alguém tem que saber.',
+    },
+    { quem: 'heroi', fala: 'As suas lâminas cortam, e eles voltam, não é? O meu braço prende. Para sempre.' },
+    { quem: 'captain', fala: 'Palavras não entram em relatório. Provas, sim.' },
     { quem: 'captain', fala: 'Há sombras no cemitério do templo, a oeste. Ao cair da noite, cace todas.' },
   ],
   gravesEspera: [
@@ -125,53 +135,58 @@ export const CITY_TALK = {
     },
   ],
   gravesFim: [
-    { quem: 'captain', fala: 'Os meus homens vigiaram o cemitério. Nenhuma voltou. Nenhuma!' },
-    { quem: 'heroi', fala: 'Elas estão na esfera agora. Não vão voltar.' },
-    { quem: 'captain', fala: 'Eu duvidei de você. Não vou cometer esse erro outra vez.' },
+    { quem: 'captain', fala: 'Mandei três homens conferirem. Depois fui eu mesmo. Nenhuma voltou.' },
+    { quem: 'heroi', fala: 'O senhor não confia em ninguém?' },
+    {
+      quem: 'captain',
+      fala: 'Confiei uma vez. Está na lista, é o número quarenta e um. Mas o seu relatório está aceito.',
+    },
   ],
   docks: [
-    { quem: 'captain', fala: 'O próximo problema é o cais, do outro lado do canal.' },
-    { quem: 'captain', fala: 'São mais, e há algumas grandes entre elas. Sem o cais, a cidade não come.' },
-    { quem: 'heroi', fala: 'Pode deixar comigo.' },
+    { quem: 'captain', fala: 'O cais, do outro lado do canal. São mais, e há algumas grandes entre elas.' },
+    {
+      quem: 'captain',
+      fala: 'Uma chefe das montanhas me mandou onze caçadores. Seguraram o cais por três noites.',
+    },
+    { quem: 'heroi', fala: '...Eu conheço a chefe. Ela ainda aposta que eles voltam.' },
+    { quem: 'captain', fala: 'Eu escrevi a ela. Onze cartas. Nenhuma teve resposta. Faça valer, {nome}.' },
   ],
   docksEspera: [{ quem: 'captain', fala: 'O cais fica a leste. Atravesse qualquer ponte do canal.' }],
   docksFim: [
-    { quem: 'captain', fala: 'Os barcos voltaram a descarregar hoje cedo. A cidade agradece.' },
+    { quem: 'captain', fala: 'Os barcos descarregaram hoje cedo. Mandei pôr onze nomes na madeira do cais.' },
     { quem: 'captain', fala: 'Descanse um pouco. O que eu tenho para pedir agora é bem pior.' },
   ],
   giant: [
     { quem: 'captain', fala: 'No bairro queimado, a sudeste, mora o que começou o incêndio.' },
     {
       quem: 'captain',
-      fala: 'Kurogane, o General das Cinzas. Os outros Yurais obedecem a ele. Perdi bons soldados ali.',
+      fala: 'Kurogane, o General das Cinzas. Ele faz os homens duvidarem uns dos outros antes de matar.',
     },
-    { quem: 'heroi', fala: 'Um general... De armadura vermelha e chifres de ouro?' },
-    { quem: 'captain', fala: 'Você já o viu?' },
-    { quem: 'heroi', fala: 'Foi ele que destruiu a minha vila. E levou o meu braço.' },
-    { quem: 'captain', fala: '...Ninguém vai pensar menos de você se disser não.' },
-    { quem: 'heroi', fala: 'Naquela noite eu não consegui. Agora eu consigo.' },
+    { quem: 'heroi', fala: 'Armadura vermelha e chifres de ouro?' },
+    { quem: 'captain', fala: 'Você já o viu.' },
+    { quem: 'heroi', fala: 'Foi ele que levou o meu braço. E a minha casa.' },
+    { quem: 'captain', fala: 'Então a regra manda tirar você do caso. Raiva não é estratégia.' },
+    { quem: 'heroi', fala: 'Eu não estou com raiva. Estou com medo. E vou mesmo assim.' },
+    { quem: 'captain', fala: '...Isso a regra não proíbe.' },
   ],
   giantEspera: [
     {
       quem: 'captain',
-      fala: 'Ele bate forte, mas demora para armar o golpe. E se o chão brilhar, saia de cima!',
+      fala: 'Ele demora para armar o golpe, e se o chão brilhar, saia de cima. E não escute o que ele diz!',
     },
   ],
   giantFim: [
+    { quem: 'captain', fala: 'A cidade inteira ouviu ele cair. Relatório.' },
+    { quem: 'heroi', fala: 'Ele disse que não queimou a minha mãe. E mandou eu perguntar dela à Matsumai.' },
     {
       quem: 'captain',
-      fala: 'A cidade inteira ouviu ele cair. Depois, silêncio. Faz meses que eu não ouvia isso.',
+      fala: 'Ele disse a um soldado meu que a esposa o traía. O homem largou o posto. Era mentira.',
     },
-    { quem: 'heroi', fala: 'Ele falou comigo. Disse que era só uma peça no jogo de uma entidade.' },
-    { quem: 'captain', fala: 'Uma entidade? Que nome ela tem?' },
-    { quem: 'heroi', fala: 'Nem ele sabia.' },
+    { quem: 'heroi', fala: 'E se desta vez não for?' },
+    { quem: 'captain', fala: 'Então pergunte. Mas pergunte a ela com os seus olhos, não com os dele.' },
     {
       quem: 'captain',
-      fala: 'Isso é maior do que esta cidade... Mas esta noite, as crianças desta cidade vão dormir.',
-    },
-    {
-      quem: 'captain',
-      fala: 'O quartel é seu também, caçador{a} de Yurais. As portas estarão sempre abertas.',
+      fala: 'Cento e doze nomes, e esta noite nenhum novo. O quartel é seu também, {nome}.',
     },
   ],
   patrol: [
@@ -181,46 +196,97 @@ export const CITY_TALK = {
     },
   ],
   patrolEspera: [{ quem: 'captain', fala: 'Cemitério, cais ou bairro queimado. Comece por onde quiser.' }],
-  patrolFim: [{ quem: 'captain', fala: 'Mais uma noite tranquila. Bom trabalho.' }],
+  patrolFim: [{ quem: 'captain', fala: 'Nenhum nome novo na lista. É a melhor frase que existe.' }],
 
   monge: [
-    { quem: 'monk', fala: 'Seja bem-vind{o}. Você traz uma luz que eu só conhecia dos livros antigos.' },
-    { quem: 'heroi', fala: 'O senhor conhece a Matsumai?' },
-    { quem: 'monk', fala: 'Todos os dias eu rezo para ela. É bom saber que ela escuta.' },
-    { quem: 'monk', fala: 'Os Yurais apagaram as quatro lanternas do cemitério. Nenhum fogo pega nelas.' },
-    { quem: 'monk', fala: 'Talvez a sua luz consiga. Ninguém deveria descansar no escuro.' },
+    {
+      quem: 'monk',
+      fala: 'Bem-vind{o}, bem-vind{o}! Cuidado com o degrau, com o gato e com a minha fé, que está frouxa.',
+    },
+    { quem: 'heroi', fala: 'O senhor é monge e perdeu a fé?' },
+    { quem: 'monk', fala: 'Perdi junto com o sino. Um sino deste tamanho! Dormimos com ele, acordamos sem.' },
+    { quem: 'heroi', fala: 'Quem rouba um sino?' },
+    {
+      quem: 'monk',
+      fala: 'Pois é! Nem marcas no chão deixaram. Perguntei à Matsumai. Ela não respondeu. Eu ri. Que mais?',
+    },
+    { quem: 'monk', fala: 'Mas rezo todo dia assim mesmo. Vai que ela só está ocupada!' },
+    {
+      quem: 'monk',
+      fala: 'Os Yurais apagaram as quatro lanternas do cemitério. Quem sabe a sua luz pega nelas?',
+    },
   ],
   mongeEspera: [{ quem: 'monk', fala: 'São quatro lanternas de pedra, uma em cada canto do cemitério.' }],
   mongeFim: [
-    { quem: 'monk', fala: 'Eu vi daqui. Azul como o céu antes do sol nascer.' },
-    { quem: 'monk', fala: 'Hoje eles descansam. E eu também. {Obrigado}, {nome}.' },
+    { quem: 'monk', fala: 'Eu vi daqui! Azul! Chorei e ri ao mesmo tempo, engasguei, foi um vexame.' },
+    { quem: 'heroi', fala: 'Ela existe, sabia? A Matsumai. Eu falei com ela.' },
+    { quem: 'monk', fala: 'Existe? E como ela é?' },
+    { quem: 'heroi', fala: '...Cansada.' },
+    { quem: 'monk', fala: 'Ah. Então esta noite eu não vou pedir nada. Vou só perguntar se ela está bem.' },
   ],
-  mongeDepois: [{ quem: 'monk', fala: 'As lanternas não se apagaram mais. Nem com chuva. Eu testei.' }],
+  mongeDepois: [
+    {
+      quem: 'monk',
+      fala: 'Continuo sem sino. Agora eu bato numa panela. Os mortos nunca reclamaram do som!',
+    },
+  ],
 
   cozinheiro: [
-    { quem: 'cook', fala: 'Lámen! Quentinho! Epa, braço bonito! Ele esquenta sopa?' },
-    { quem: 'heroi', fala: 'Eu... nunca tentei.' },
-    { quem: 'cook', fala: 'Vamos tentar! Tenho três guardas com fome e nenhuma perna para chegar até eles.' },
+    { quem: 'cook', fala: 'LÁMEN! O melhor do mundo! Quem disser o contrário mente, ou não tem língua!' },
+    { quem: 'heroi', fala: 'Não precisa gritar.' },
     {
       quem: 'cook',
-      fala: 'Um na ponte do castelo, um no portão sul e um no cais. Segure as tigelas com a luz!',
+      fala: 'ISTO NÃO É GRITAR! Isto é tempero! Você cheira a quem não come há dias. É uma ofensa!',
+    },
+    {
+      quem: 'cook',
+      fala: 'Três guardas estão com fome, e eu tenho duas pernas e nove panelas. Uma tragédia!',
+    },
+    {
+      quem: 'cook',
+      fala: 'Ponte do castelo, portão sul e cais! E se esfriar no caminho, eu morro. Morro mesmo!',
     },
   ],
   cozinheiroEspera: [
-    { quem: 'cook', fala: 'Ponte do castelo, portão sul e cais! Corra, lámen frio é uma tristeza!' },
+    {
+      quem: 'cook',
+      fala: 'Ponte do castelo, portão sul e cais! Lámen frio é o fim do mundo, e já temos um em andamento!',
+    },
   ],
   cozinheiroFim: [
-    { quem: 'cook', fala: 'Chegou tudo quente?! Esse braço é a melhor panela do mundo!' },
-    { quem: 'cook', fala: 'Se cansar de caçar Yurais, tem um avental aqui com o seu nome.' },
+    {
+      quem: 'cook',
+      fala: 'CHEGOU QUENTE?! Venha cá! Prove o segredo do caldo. Só eu no mundo inteiro sei fazer!',
+    },
+    { quem: 'heroi', fala: '...Nabo com cogumelos da montanha. Eu já tomei esta sopa.' },
+    { quem: 'cook', fala: 'Impossível! Essa receita só quem tem é a minha...' },
+    { quem: 'heroi', fala: 'Uma casinha, ao pé da montanha. Ela sempre põe duas tigelas na mesa.' },
+    { quem: 'cook', fala: '...' },
+    { quem: 'cook', fala: 'Duas? Ainda? ...É a cebola. Não olhe para mim. Hoje a cebola está muito forte.' },
   ],
   cozinheiroDepois: [
-    { quem: 'cook', fala: 'Inventei um prato novo: Lámen Azul! Não tem nada azul. É só o nome.' },
+    {
+      quem: 'cook',
+      fala: 'Fechei por um dia e fui até o pé da montanha. Ela disse que o meu lámen é horrível! COMEU QUATRO!',
+    },
   ],
   /** cada guarda ao receber a tigela: ponte, portão e cais */
-  guardaPonte: [{ quem: 'guard', fala: 'Ainda está fervendo! O cozinheiro lembrou de mim!' }],
-  guardaPortao: [{ quem: 'guard', fala: 'Eu ia desmaiar em pé, de lança na mão. Você salvou o portão sul.' }],
-  guardaCais: [{ quem: 'guard', fala: 'Com barriga cheia, eu encaro até um Yurai. Um pequeno.' }],
-  guarda: [{ quem: 'guard', fala: 'Circulando. E à noite, fique longe do cemitério e do cais.' }],
+  guardaPonte: [
+    { quem: 'guard', fala: 'Comida! Eu largaria a lança por isto. Não conte ao comandante. Ele anota tudo.' },
+  ],
+  guardaPortao: [
+    {
+      quem: 'guard',
+      fala: 'Entrei para a guarda pela comida. Ninguém me avisou que era preciso guardar alguma coisa.',
+    },
+  ],
+  guardaCais: [{ quem: 'guard', fala: 'De barriga cheia, eu encaro até um Yurai. Um pequeno. Dormindo.' }],
+  guarda: [
+    {
+      quem: 'guard',
+      fala: 'Circulando, circulando. Se vir um Yurai, grite. Eu vou... grito também, para ajudar.',
+    },
+  ],
   castelo: [
     {
       quem: 'guard',
@@ -229,30 +295,54 @@ export const CITY_TALK = {
   ],
 
   musicista: [
-    { quem: 'bard', fala: 'Ah... Não, falta um pedaço. Falta um pedaço de tudo.' },
-    { quem: 'heroi', fala: 'A música é linda. Por que você parou?' },
-    { quem: 'bard', fala: 'O vento levou as cinco folhas da minha canção. Levei um ano para escrever.' },
-    { quem: 'bard', fala: 'Vi uma voar para cima de uns caixotes. As outras, só o vento sabe.' },
-    { quem: 'heroi', fala: 'Eu procuro para você.' },
+    { quem: 'bard', fala: 'Pare! Não fale! Você acaba de pisar no silêncio mais bonito da minha carreira.' },
+    { quem: 'heroi', fala: '...Desculpa?' },
+    {
+      quem: 'bard',
+      fala: 'A maior canção já composta! Cinco folhas! E o vento, esse invejoso, levou todas.',
+    },
+    { quem: 'heroi', fala: 'Tem gente morrendo nesta cidade, e você está preocupada com papel?' },
+    {
+      quem: 'bard',
+      fala: 'Eu sei que tem. Toquei em quarenta enterros este mês. A quinta folha é para eles.',
+    },
+    { quem: 'heroi', fala: '...Eu procuro para você.' },
   ],
   musicistaEspera: [
-    { quem: 'bard', fala: 'São cinco folhas. Olhe no alto dos caixotes, no templo, no jardim...' },
+    {
+      quem: 'bard',
+      fala: 'Cinco folhas! No alto dos caixotes, no templo, no jardim... O gênio nunca cai perto.',
+    },
   ],
   musicistaFim: [
-    { quem: 'bard', fala: 'As cinco! Escute. É sobre uma luz que volta para casa.' },
-    { quem: 'heroi', fala: '...Ela me lembra da minha mãe.' },
-    { quem: 'bard', fala: 'Então agora a canção também é sua.' },
+    {
+      quem: 'bard',
+      fala: 'As cinco! Agora cale-se e escute. É sobre uma luz que volta para casa e não encontra ninguém.',
+    },
+    { quem: 'heroi', fala: '...Quem contou isso para você?' },
+    { quem: 'bard', fala: 'Ninguém. Toda canção boa é a vida de um desconhecido. A sua, pelo visto.' },
+    { quem: 'heroi', fala: 'Toca de novo.' },
   ],
-  musicistaDepois: [{ quem: 'bard', fala: 'As pessoas já cantam a nossa canção pela rua. Você ouviu?' }],
+  musicistaDepois: [
+    { quem: 'bard', fala: 'Cantam a nossa canção pela rua. Desafinados, todos. Eu sofro. Mas sofro famosa.' },
+  ],
 
   jardineira: [
-    { quem: 'gardener', fala: 'Não pise aí! Quer dizer... pode pisar. Já está tudo estragado mesmo.' },
+    { quem: 'gardener', fala: 'Você pisou na Hanako.' },
+    { quem: 'heroi', fala: 'Em quem?' },
     {
       quem: 'gardener',
-      fala: 'Onde os Yurais saem do chão, nascem raízes vermelhas. A minha tesoura nem arranha.',
+      fala: 'A grama. Peça desculpas. ...Pessoas são sempre assim. Barulhentas e cheias de pés.',
     },
-    { quem: 'heroi', fala: 'Talvez a minha arma consiga.' },
-    { quem: 'gardener', fala: 'São quatro, em volta do lago. Bata sem pena! Mas cuidado com as azaleias.' },
+    {
+      quem: 'gardener',
+      fala: 'Onde os Yurais saem, nascem raízes vermelhas. Estão sufocando todo mundo. As plantas, digo.',
+    },
+    { quem: 'heroi', fala: 'E as pessoas?' },
+    {
+      quem: 'gardener',
+      fala: 'Pessoas podem correr. São quatro raízes, em volta do lago. E cuidado com as azaleias!',
+    },
   ],
   jardineiraEspera: [
     {
@@ -261,48 +351,82 @@ export const CITY_TALK = {
     },
   ],
   jardineiraFim: [
-    { quem: 'gardener', fala: 'A terra está respirando de novo! Está sentindo o cheiro?' },
-    { quem: 'gardener', fala: 'Na primavera, vou plantar uma cerejeira aqui e dar a ela o nome de {nome}.' },
+    {
+      quem: 'gardener',
+      fala: 'Escute. Está ouvindo? A terra soltou o ar. Ela prendia a respiração havia meses.',
+    },
+    { quem: 'heroi', fala: 'Onde eu nasci o chão também ficou assim. Vermelho por dentro.' },
+    { quem: 'gardener', fala: 'Então leve isto na cabeça: raiz ruim morre. Terra, não. Terra espera.' },
+    {
+      quem: 'gardener',
+      fala: 'Vou dar o seu nome a uma cerejeira. É o maior elogio que eu faço. Não se acostume, {nome}.',
+    },
   ],
   jardineiraDepois: [
-    { quem: 'gardener', fala: 'As carpas voltaram a subir para comer. É o melhor sinal que existe.' },
+    { quem: 'gardener', fala: 'A cerejeira {nome} já tem duas folhas. É mais educada do que você.' },
   ],
 
   /** quando os Yurais surgem, e quando acabam */
   surgem: [{ quem: 'heroi', fala: 'O chão está tremendo... Yurais!' }],
   /** Kurogane, o chefe dos Yurais: ao surgir, e nas outras vezes em que se volta a enfrentá-lo */
   chefeSurge: [
-    { quem: 'chefe', fala: 'Luz azul... Então é você que anda apagando os meus.' },
-    { quem: 'heroi', fala: 'É você... Você destruiu a minha vila!' },
-    { quem: 'chefe', fala: 'Eu me lembro daquela noite. E do braço que a minha espada levou.' },
-    { quem: 'heroi', fala: 'Você... fala?' },
-    { quem: 'chefe', fala: 'Os pequenos só têm fome. Eu penso. E tenho um nome: Kurogane.' },
-    { quem: 'heroi', fala: 'Então guarde o meu rosto, Kurogane. Desta vez, eu não vou cair.' },
+    { quem: 'chefe', fala: 'Ajoelhe-se. Ah... é você. A criança que eu deixei pela metade.' },
+    { quem: 'heroi', fala: 'Você destruiu a minha vila.' },
+    { quem: 'chefe', fala: 'Eu a escolhi. Devia me agradecer: antes de mim, ninguém sabia que ela existia.' },
+    { quem: 'heroi', fala: 'Cala a boca!' },
+    { quem: 'chefe', fala: 'Que luz bonita. Ela contou por que só aparece depois que todos já morreram?' },
+    { quem: 'heroi', fala: '...Você está mentindo.' },
+    {
+      quem: 'chefe',
+      fala: 'Eu sou Kurogane. Não preciso mentir para insetos. Eu só escolho a ordem das verdades.',
+    },
+    { quem: 'heroi', fala: 'Então escolhe a última. Porque você vai cair hoje.' },
   ],
-  chefeVolta: [{ quem: 'chefe', fala: 'De pé outra vez? Que bom. Eu detesto lutas curtas.' }],
+  chefeVolta: [
+    {
+      quem: 'chefe',
+      fala: 'Voltou. É claro que voltou. Eu sou a coisa mais importante que já aconteceu na sua vida.',
+    },
+  ],
   /** quando a armadura se parte, e já em chamas */
-  chefeParte: [{ quem: 'chefe', fala: 'A minha armadura... Ninguém nunca chegou tão longe.' }],
-  chefeFogo: [{ quem: 'chefeFerido', fala: 'Então chega de me segurar. Veja o que arde aqui dentro!' }],
+  chefeParte: [
+    { quem: 'chefe', fala: 'Você riscou a minha armadura? Ela vale mais do que a sua vila inteira!' },
+  ],
+  chefeFogo: [
+    {
+      quem: 'chefeFerido',
+      fala: 'Basta de gentileza. Você vai ver por que até o fogo se curva diante de mim!',
+    },
+  ],
   /** derrotado */
   chefeCai: [
-    { quem: 'chefeFerido', fala: 'Acabou... Que estranho. Pela primeira vez, está tudo em silêncio.' },
-    { quem: 'heroi', fala: 'Por que a minha vila? O que nós fizemos para você?' },
-    { quem: 'chefeFerido', fala: 'Você acha que eu escolhi? Eu só faço parte de um grande jogo.' },
-    { quem: 'heroi', fala: 'Um jogo? De quem?' },
-    { quem: 'chefeFerido', fala: 'De uma entidade. Ela nos move como peças. Eu ouço as ordens, e obedeço.' },
-    { quem: 'heroi', fala: 'Qual é o nome dela?' },
-    { quem: 'chefeFerido', fala: 'Nem eu sei. Eu, que comandei todos os outros... nunca soube.' },
-    { quem: 'chefeFerido', fala: 'Mas hoje você derrubou uma peça importante. Ela vai notar você.' },
-    { quem: 'heroi', fala: 'Que note. Eu não vou parar.' },
-    { quem: 'chefeFerido', fala: 'Ha... Então leve o meu poder. Nas minhas mãos, ele só serviu a ela.' },
+    { quem: 'chefeFerido', fala: 'Não sorria. Eu não caí. Eu me sentei para ver você melhor.' },
+    { quem: 'heroi', fala: 'Por que a minha vila?' },
+    { quem: 'chefeFerido', fala: 'Porque de longe ela parecia feliz. E eu não tinha dado permissão.' },
+    {
+      quem: 'heroi',
+      fala: 'Uma mulher voltou para o fogo naquela noite. A minha mãe. O que você fez com ela?',
+    },
+    { quem: 'chefeFerido', fala: 'Ah... Então é isso que você veio buscar. E eu achando que era justiça.' },
+    { quem: 'heroi', fala: 'RESPONDE!' },
+    { quem: 'chefeFerido', fala: 'Eu me lembro de cada rosto que queimei. O dela, eu não queimei.' },
+    { quem: 'heroi', fala: 'Então onde ela está?!' },
+    { quem: 'chefeFerido', fala: 'Pergunte à sua deusa. E conte quanto tempo ela demora para responder.' },
+    {
+      quem: 'chefeFerido',
+      fala: 'Agora leve o meu poder. Cada vitória sua vai ser minha também. Isso me diverte.',
+    },
   ],
   /** enquanto ele se desfaz */
-  chefeAdeus: [{ quem: 'chefeFerido', fala: 'Nas suas... talvez ele vença o jogo.' }],
+  chefeAdeus: [{ quem: 'chefeFerido', fala: 'Um dia você vai me agradecer, criança. Todos agradecem.' }],
   acabou: [{ quem: 'heroi', fala: 'Todos aprisionados. O comandante precisa saber.' }],
   giganteFim: [
-    { quem: 'heroi', fala: 'O meu braço... O poder dele está aqui, dentro da luz!' },
-    { quem: 'heroi', fala: 'Eu consegui. Mãe... eu consegui.' },
-    { quem: 'heroi', fala: 'Um grande jogo... O comandante precisa saber disso.' },
+    { quem: 'heroi', fala: 'O braço... O poder dele está aqui dentro. Eu não queria nada que fosse dele.' },
+    { quem: 'heroi', fala: 'Eu ganhei. Por que não parece que eu ganhei?' },
+    {
+      quem: 'heroi',
+      fala: '"Pergunte à sua deusa." ...Não. É isso que ele quer. Eu preciso falar com o comandante.',
+    },
   ],
   saida: [{ quem: 'heroi', fala: 'A estrada para fora da cidade... Ainda tenho trabalho por aqui.' }],
 } satisfies Record<string, SceneSpeech[]>;

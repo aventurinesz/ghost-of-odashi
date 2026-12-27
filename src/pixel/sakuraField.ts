@@ -70,7 +70,7 @@ export const FIELD_SOLID = LONE.map(([X, Y]) => ({ x: X - 13, y: Y - 10, w: 26, 
 
 /** a mesma árvore, seca e escura */
 const dead: (HTMLCanvasElement | undefined)[] = [];
-function withered(kind: number): HTMLCanvasElement {
+export function withered(kind: number): HTMLCanvasElement {
   const known = dead[kind];
   if (known) return known;
   const c = sheet(TREE.w, TREE.h),

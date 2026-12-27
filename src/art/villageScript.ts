@@ -28,23 +28,31 @@ export const VILLAGERS: Partial<Record<Who, Villager>> = {
   elder: {
     name: 'Ancião',
     primeira: [
-      { quem: 'morador', fala: 'Bom dia, {nome}. Já de pé tão cedo?' },
+      { quem: 'morador', fala: 'Olhe só. {nome} de pé antes do almoço. Vai chover.' },
       { quem: 'heroi', fala: 'Minha mãe me acordou contando a história da deusa.' },
-      { quem: 'morador', fala: 'Ha! Ninguém conta histórias como a sua mãe.' },
-      { quem: 'morador', fala: 'Aproveite a manhã. A vila fica bonita com as sakuras em flor.' },
+      { quem: 'morador', fala: 'Histórias não param um lobo na porta. Costas retas quando falar comigo!' },
+      { quem: 'morador', fala: 'Hmpf. ...As sakuras estão bonitas. Se contar que eu disse isso, eu nego.' },
     ],
-    depois: [{ quem: 'morador', fala: 'Ande com calma, {nome}. O dia está só começando.' }],
+    depois: [
+      { quem: 'morador', fala: 'Ainda aqui? Um poço não precisa de dois velhos encostados nele, {nome}.' },
+    ],
   },
   /* as falas do agricultor mudam com a missão e ficam em riceScript.ts */
   farmer: { name: 'Agricultor', primeira: [], depois: [] },
   hostess: {
     name: 'Dona da casa de chá',
     primeira: [
-      { quem: 'morador', fala: 'Olá, {nome}! Que bom ver você por aqui.' },
-      { quem: 'heroi', fala: 'Bom dia! Que cheiro bom.' },
-      { quem: 'morador', fala: 'É chá fresco, acabei de fazer. O banco lá fora é seu quando quiser.' },
-      { quem: 'morador', fala: 'Só não acorde o gato. E mande um abraço para a sua mãe!' },
+      { quem: 'morador', fala: '{nome}! Chegue aqui. Você não ouviu isto de mim.' },
+      { quem: 'heroi', fala: 'Eu só vim pelo cheiro do chá.' },
+      {
+        quem: 'morador',
+        fala: 'O carpinteiro e a tecelã. Todo dia, na mesma hora, na mesma esquina. Tire as suas conclusões.',
+      },
+      {
+        quem: 'morador',
+        fala: 'E o Ancião fala dormindo. Pede desculpas a alguém. A quem, eu ainda vou descobrir!',
+      },
     ],
-    depois: [{ quem: 'morador', fala: 'Volte sempre, {nome}. Aqui nunca falta chá quente.' }],
+    depois: [{ quem: 'morador', fala: 'Volte amanhã, {nome}. Até lá eu já sei de quem é o gato novo.' }],
   },
 };

@@ -10,10 +10,11 @@ import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
 import { NOKORI_START, RELICS } from '../pixel/nokori';
+import { TRACES } from '../pixel/ruins';
 import { SHRINE } from '../pixel/sakuraField';
 import { ARENA, PORCH, SEATS, SPRINGS_DEN, SPRINGS_START } from '../pixel/springs';
 import { HOME_DOOR, POSTS } from '../pixel/village';
-import { NOKORI_CAMP, game, relicsLeft, type GameState } from '../state/game';
+import { NOKORI_CAMP, game, relicsLeft, tracesLeft, type GameState } from '../state/game';
 import type { Dot } from '../state/radar';
 import { TASK_IDS, tasks, type TaskId } from '../state/tasks';
 
@@ -103,6 +104,8 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
       return ['den', [DEN_BED]];
     case 'called':
       return ['peak', [MINE]];
+    case 'mourn':
+      return ['ruins', tracesLeft().map((id) => TRACES[id])];
     case 'city':
       return CAPTAIN;
     case 'yurai':

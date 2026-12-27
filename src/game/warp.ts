@@ -7,7 +7,9 @@ import type { Prop } from '../pixel/house';
 import { burst } from '../pixel/matsumai';
 import type { Light } from '../pixel/night';
 import { MIDDLE, beam, foresee, gathering, portal, portalAir, tunnel, type Gate } from '../pixel/portal';
+import { MINE } from '../pixel/peak';
 import type { Vista } from '../pixel/portIcon';
+import { RUINS_START } from '../pixel/ruins';
 import { game, type Origin } from '../state/game';
 import type { Spot } from './blows';
 import type { Player } from './Player';
@@ -19,8 +21,12 @@ const LANDINGS: Record<Port, Spot> = {
   foot: { x: 222, y: 496 },
   smiths: { x: 856, y: 786 },
   city: { x: 880, y: 974 },
+  ruins: { x: RUINS_START.x, y: RUINS_START.y },
 };
 export const landing = (to: Port): Spot => ({ ...LANDINGS[to] });
+
+/** na frente da mina, de onde se saiu na noite do chamado */
+export const mineFront = (): Spot => ({ x: MINE.x + 8, y: MINE.y + 12 });
 
 /** a que distância de quem joga o portal se abre, e o passo de quem o atravessa */
 const GAP = 34;

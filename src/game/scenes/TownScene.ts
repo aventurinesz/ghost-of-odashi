@@ -2,7 +2,7 @@ import { PAY } from '../../art/arsenal';
 import { HEROES } from '../../art/homeScript';
 import { CRASH, FOLK, NEXT_MORNING, PASS, PLACE_NAME, SMITH_TALK, type FolkId } from '../../art/smithScript';
 import { sin, type Ctx } from '../../art/util';
-import { HOW_TO, LEADING, MIDNIGHT, WHISPERS, YURAI_TALK } from '../../art/yuraiScript';
+import { LEADING, MIDNIGHT, WHISPERS, YURAI_TALK } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
 import { CUT, CUT_BACK, PALM } from '../../pixel/moves';
 import {
@@ -75,6 +75,8 @@ const DAY = 0.08;
 /** a noite em que a luz chama: ao mandar para casa, e depois que todos dormem */
 const EVENING = 0.6;
 const NIGHT = 0.86;
+/** a mesma noite, já quase no fim, depois de voltar da vila natal */
+const LATE = 0.74;
 /** por onde a luz sai de casa e sobe até o portão da montanha */
 const OUT: [number, number][] = [
   [226, 152],
@@ -161,7 +163,9 @@ export class TownScene extends HighScene {
           ? EVENING
           : quest === 'called'
             ? NIGHT
-            : DAY;
+            : quest === 'travel'
+              ? LATE
+              : DAY;
     this.people();
     this.posts = new Posts((s) => learn(lessonOf(s) * PRACTICE), TOWN_POSTS);
     const spot = warp ? landing('smiths') : top ? { x: GATE.x, y: TOWN_TOP + 34 } : (at ?? TOWN_START);
@@ -176,26 +180,24 @@ export class TownScene extends HighScene {
     };
     this.player.targets = () => (this.inside ? [] : this.posts.all);
     this.player.marks = () => (this.inside ? [] : this.posts.marks);
-    this.tune(quest === 'cross' ? 'road' : quest === 'called' ? 'dream' : 'forge', warp);
+    this.tune(
+      quest === 'cross' ? 'road' : quest === 'called' || quest === 'travel' ? 'dream' : 'forge',
+      warp,
+    );
     this.act(warp ? this.appear(warp) : this.veil(0, 1.1));
   }
 
-  /** chega pelo portal; na primeira vez, mal acredita */
   private *appear(from: Origin): Script {
     yield* this.emerge(from);
-    if (this.met('high-warp')) return;
-    this.meet('high-warp');
-    if (game.get().quest === 'travel') {
-      yield* this.voices.say(YURAI_TALK.chegada);
-      this.tell(HOW_TO, 6);
-    }
     this.store();
   }
 
   /* ---------- as pessoas ---------- */
-  /** está à vista? na noite do chamado, todos dormem */
+  /** está à vista? na noite do chamado, todos dormem; antes de amanhecer, só a forja e o ferreiro, preocupado */
   private present(n: Local): boolean {
-    return game.get().quest !== 'called' && !(n === this.smith && this.away);
+    const { quest } = game.get();
+    if (quest === 'travel') return n === this.smith || n.who === 'master' || n.beat !== undefined;
+    return quest !== 'called' && !(n === this.smith && this.away);
   }
   private people(): void {
     const { quest } = game.get(),
