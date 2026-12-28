@@ -8,9 +8,13 @@ export const MOTHER_TALK = {
   /** no caminho da cozinha */
   pedido: [
     { quem: 'morador', fala: 'Ah, {nome}! O nosso arroz acabou.' },
-    { quem: 'heroi', fala: 'De novo? A gente não come tanto assim.' },
+    {
+      quem: 'heroi',
+      fala: 'De novo? A gente não come tanto assim!',
+      atsu: 'De novo? Ontem ainda tinha meia sacola.',
+    },
     { quem: 'morador', fala: 'Eu dei metade para a vizinha. Ela tem três bocas em casa.' },
-    { quem: 'heroi', fala: 'Mãe... Um dia vai faltar para nós.' },
+    { quem: 'heroi', fala: 'Mãe, um dia vai faltar para nós.' },
     {
       quem: 'morador',
       fala: 'Nesse dia, alguém vai nos dar metade. Agora vá ajudar o agricultor com a colheita, sim?',
@@ -20,7 +24,11 @@ export const MOTHER_TALK = {
     { quem: 'morador', fala: 'A plantação fica descendo o caminho da nossa casa. Traga o arroz para mim.' },
   ],
   entrega: [
-    { quem: 'heroi', fala: 'Pronto. As minhas costas nunca mais vão ser as mesmas.' },
+    {
+      quem: 'heroi',
+      fala: 'Pronto! Vim correndo o caminho todo!',
+      atsu: 'Pronto. O agricultor estava quase sorrindo. Quase.',
+    },
     { quem: 'morador', fala: 'Que sacola cheia! Obrigada, {nome}.' },
     { quem: 'morador', fala: 'Agora vá conversar com o Ancião. Ele está perto do poço, no meio da vila.' },
     { quem: 'heroi', fala: 'O que ele quer comigo? Ele nunca quer coisa boa.' },

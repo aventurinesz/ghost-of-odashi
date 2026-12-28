@@ -118,6 +118,10 @@ export interface GameState {
   near: string | undefined;
   /** meditando: as teclas só acompanham a respiração */
   breathing: boolean;
+  /** forjando com o ferreiro: as teclas só batem o martelo */
+  forging: boolean;
+  /** tocando com a musicista: de quem é a vez e a corda que soa */
+  song: { turn: boolean; lit: number | undefined; wrong: boolean } | undefined;
   /** quem joga já pode andar */
   free: boolean;
   quest: Quest;
@@ -160,6 +164,8 @@ export const game = createStore<GameState>({
   talk: undefined,
   near: undefined,
   breathing: false,
+  forging: false,
+  song: undefined,
   free: false,
   quest: 'none',
   reaped: 0,

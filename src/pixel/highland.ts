@@ -1,6 +1,6 @@
 import type { Land, Rise } from '../game/terrain';
 import { abs, cl, ctxOf, floor, hash, min, sheet, sin, type Ctx } from '../art/util';
-import { INK, OAK, R, cloud, form, glow, rim, shadow, sway, tone, wood, type Tones } from './draw';
+import { INK, OAK, R, cloud, glow, rim, shadow, sway, tone, wood, type Tones } from './draw';
 import { STONE } from './dream';
 import { CLIFF, SNOW, crag, cliffTone } from './foothill';
 import { rock } from './grove';
@@ -475,21 +475,6 @@ export function snowFlower(x: Ctx, X: number, Y: number, t: number): void {
   ] as const)
     R(x, '#e8f6ff', X + a, Y + b, 2, 2);
   R(x, '#ffd970', X, Y - 8, 1, 2);
-}
-/** martelo de ferreiro caído, com um lampejo de vez em quando */
-export function lostHammer(x: Ctx, X: number, Y: number, t: number): void {
-  shadow(x, X + 1, Y, 9, 3);
-  for (let i = 0; i < 15; i++) R(x, INK, X - 7 + i * 0.9, Y - 2 - i * 0.55, 4, 4);
-  for (let i = 0; i < 15; i++) R(x, i % 4 ? '#a87a48' : '#7a5530', X - 6 + i * 0.9, Y - 1 - i * 0.55, 2, 2);
-  form(x, X + 1, Y - 17, 11, 9, ['#33323c', '#5a5968', '#8d8d9c', '#c6c8d4'], (u, v) =>
-    cl(0.85 - v * 0.6 - u * 0.2, 0, 0.99),
-  );
-  const s = (t + X) % 2.2;
-  if (s < 0.3) {
-    const r = floor(4 * sin((s / 0.3) * Math.PI));
-    R(x, '#ffffff', X + 9 - r, Y - 16, r * 2 + 1, 1);
-    R(x, '#ffffff', X + 9, Y - 16 - r, 1, r * 2 + 1);
-  }
 }
 /** gatinho sentado, abanando o rabo; s: para que lado olha */
 export function kitten(x: Ctx, X: number, Y: number, t: number, s: number): void {

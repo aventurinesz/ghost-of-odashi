@@ -53,10 +53,6 @@ export const HERBS: [number, number][] = [
   [632, 246],
   [60, 424],
 ];
-export const PEAK_HAMMERS: [number, number][] = [
-  [620, 1028],
-  [82, 842],
-];
 /** onde os javalis pastam: nos três platôs */
 export const BOAR_SPOTS: [number, number][] = [
   [340, 1050],

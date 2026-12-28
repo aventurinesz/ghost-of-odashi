@@ -79,14 +79,6 @@ export const THORNS: [number, number][] = [
   [1650, 622],
   [1584, 782],
 ];
-/** as folhas de música: a primeira e a segunda ficam no alto de caixotes */
-export const SHEETS: [number, number][] = [
-  [1364, 1164],
-  [1141, 1192],
-  [706, 694],
-  [1662, 846],
-  [330, 1530],
-];
 
 const PLAZA = { x: 880, y: 980, r: 112 };
 const POND = { x: 1490, y: 650, a: 116, b: 58 };

@@ -9,6 +9,8 @@ import type { FolkId } from './smithScript';
 export interface Speech {
   quem: 'morador' | 'heroi';
   fala: string;
+  /** a mesma fala na voz de Atsu, quando ela diria de outro jeito */
+  atsu?: string;
   /** a terra treme quando esta fala aparece */
   estrondo?: boolean;
 }
@@ -43,7 +45,11 @@ export const VILLAGERS: Partial<Record<Who, Villager>> = {
     name: 'Dona da casa de chá',
     primeira: [
       { quem: 'morador', fala: '{nome}! Chegue aqui. Você não ouviu isto de mim.' },
-      { quem: 'heroi', fala: 'Eu só vim pelo cheiro do chá.' },
+      {
+        quem: 'heroi',
+        fala: 'Eu só vim pelo cheiro do chá.',
+        atsu: 'A senhora já tinha servido a minha xícara. Sabia que eu vinha?',
+      },
       {
         quem: 'morador',
         fala: 'O carpinteiro e a tecelã. Todo dia, na mesma hora, na mesma esquina. Tire as suas conclusões.',

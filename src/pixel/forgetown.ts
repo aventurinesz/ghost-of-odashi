@@ -62,10 +62,8 @@ export const TOWN_POSTS: [number, number][] = [
 /** onde está o gato, no alto da pedra, e onde ele fica depois de resgatado */
 export const CAT_SPOT = { x: 258, y: 320 };
 export const CAT_HOME = { x: 338, y: 412 };
-export const TOWN_HAMMERS: [number, number][] = [
-  [52, 884],
-  [1256, 278],
-];
+/** a bigorna do ferreiro desastrado, na frente de casa */
+export const SMITH_ANVIL = { x: 1062, y: 838 };
 export const CAMPFIRE = { x: 330, y: 1000 };
 export const ANVILS: [number, number][] = [
   [474, 520],
@@ -824,6 +822,7 @@ export const TOWN_SOLID: Box[] = [
   ...PILES.map(([x, y, w]) => ({ x: x - 3, y: y - 14, w: w + 4, h: 14 })),
   ...CRATES.map(([x, y]) => ({ x: x - 7, y: y - 13, w: 44, h: 13 })),
   ...LOGS.map(([x, y]) => ({ x, y: y - 8, w: 38, h: 8 })),
+  { x: SMITH_ANVIL.x - 10, y: SMITH_ANVIL.y - 10, w: 20, h: 10 },
   ...ANVILS.map(([x, y]) => ({ x: x - 10, y: y - 10, w: 20, h: 10 })),
   ...TOWN_POSTS.map(([x, y]) => ({ x: x - 7, y: y - 8, w: 14, h: 8 })),
   ...LAMPS.map(([x, y]) => ({ x: x - 9, y: y - 8, w: 18, h: 8 })),
@@ -925,6 +924,7 @@ export const TOWN_PROPS: VillageProp[] = [
   ...PILES.map(([X, Y, w]) => at(X, Y, w + 4, 38, (x) => woodpile(x, X, Y, w))),
   ...CRATES.map(([X, Y]) => at(X - 8, Y, 50, 44, (x) => crates(x, X, Y))),
   ...LOGS.map(([X, Y]) => at(X, Y, 42, 14, (x) => logSeat(x, X, Y))),
+  at(SMITH_ANVIL.x - 16, SMITH_ANVIL.y, 40, 32, (x) => anvil(x, SMITH_ANVIL.x, SMITH_ANVIL.y)),
   ...ANVILS.map(([X, Y]) => at(X - 16, Y, 40, 32, (x) => anvil(x, X, Y, true))),
   campfire(CAMPFIRE.x, CAMPFIRE.y),
   still(TOWN_ARCH.y, [TOWN_ARCH.x - 70, TOWN_ARCH.y - 96, 140, 104], (x) => {

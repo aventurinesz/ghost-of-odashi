@@ -46,7 +46,7 @@ npm run build    # confere os tipos e gera a pasta dist
 | `src/game/boars.ts` | Os javalis: vida, velocidade e dano |
 | `src/state/tasks.ts` | Quanto já se fez de cada missão secundária |
 | `src/pixel/forgetown.ts`, `peak.ts`, `den.ts` | Desenho da vila dos ferreiros, da montanha e da casa do ferreiro |
-| `src/pixel/highland.ts`, `boar.ts` | Neve, névoa, gatinho e martelos; javalis |
+| `src/pixel/highland.ts`, `boar.ts` | Neve, névoa, gatinho; javalis |
 | `src/pixel/highfolk.ts`, `easel.ts` | Retratos dos moradores da montanha e as ferramentas de pintar retratos |
 | `src/art/yuraiScript.ts` | A voz na noite, Matsumai na mina e a viagem pela luz: todas as falas |
 | `src/art/cityScript.ts` | A cidade do grande shogunato: falas, caçadas aos Yurais e missões dos moradores |

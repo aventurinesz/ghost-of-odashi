@@ -169,7 +169,7 @@ export class SpringsScene extends HighScene {
   /** o ataque na frente da casa: os Yurais, e depois a criatura */
   private siege: 'swarm' | 'titan' | undefined;
   private wave = 0;
-  /** as duas xícaras, na varanda dele */
+  /** a única xícara, na varanda dele */
   private tea: Spot | undefined;
   /** quantas vezes a voz de Kurogane já falou nesta luta */
   private heard = 0;
@@ -293,7 +293,7 @@ export class SpringsScene extends HighScene {
     /* ainda não confia: continua de pé, de olho na saída */
     yield* wait(0.7);
     player.body.facing = 'down';
-    this.tell('Você continua de pé. O chá da segunda xícara esfria.', 3.4);
+    this.tell('Você continua de pé. O chá esfria.', 3.4);
     yield* wait(3.2);
     yield* this.evening();
   }
@@ -607,7 +607,7 @@ export class SpringsScene extends HighScene {
     hunter.body.facing = 'down';
     this.aim = { x: x - 20, y: y - 6 };
     yield* wait(0.4);
-    /* os dois se sentam, com as duas xícaras entre eles */
+    /* os dois se sentam, com a única xícara entre eles */
     hunter.low = true;
     this.tea = { x: x - 22, y: y + 12 };
     yield* wait(0.5);
@@ -1159,8 +1159,7 @@ export class SpringsScene extends HighScene {
       more.push({
         base: tea.y,
         draw: (x) => {
-          bowl(x, tea.x - 9, tea.y, t, true);
-          bowl(x, tea.x + 9, tea.y + 3, t + 1, true);
+          bowl(x, tea.x, tea.y + 1, t, true);
         },
       });
     if (abyss) more.push(...abyss.props());

@@ -20,14 +20,15 @@ export const YURAI_TALK = {
     { quem: 'heroi', fala: 'Uma luz azul. É da mesma cor do meu braço.' },
     {
       quem: 'heroi',
-      fala: 'Ela quer que eu vá atrás dela. Da última vez que eu segui uma luz, perdi tudo. ...Vamos.',
+      fala: 'Ela quer que eu vá atrás dela. Então vamos!',
+      atsu: 'Ela para quando eu paro. Está me esperando.',
     },
   ],
   /** no pátio da mina */
   encontro: [
     {
       quem: 'heroi',
-      fala: 'Parou aqui, na mina. Se isso for uma armadilha, eu corto primeiro e pergunto depois.',
+      fala: 'Parou aqui, na mina. Quem está aí?',
     },
     { quem: 'voz', fala: 'Você veio com a mão na arma. Fez bem.' },
   ],
@@ -54,7 +55,7 @@ export const YURAI_TALK = {
     { quem: 'heroi', fala: 'O braço está puxando... Eu conheço esse caminho. É a minha casa.' },
     {
       quem: 'deusa',
-      fala: 'A luz vai primeiro para onde o coração mais quer voltar. Pense no lugar, e ela abre um portal.',
+      fala: 'A luz vai primeiro para onde você mais quer voltar. Pense no lugar, e ela abre um portal.',
     },
   ],
   cacador: [
@@ -64,7 +65,7 @@ export const YURAI_TALK = {
       quem: 'deusa',
       fala: 'Nada. As minhas mãos não alcançam mais ninguém. As suas, sim. Eu só carrego. É o meu dever.',
     },
-    { quem: 'heroi', fala: 'Isso não parece um dever. Parece um castigo.' },
+    { quem: 'heroi', fala: 'E quem cuida de você?' },
     { quem: 'deusa', fala: '...Eles aparecem todas as noites na cidade do grande shogunato.' },
     {
       quem: 'heroi',
@@ -100,13 +101,14 @@ export const YURAI_TALK = {
   casa: [
     {
       quem: 'heroi',
-      fala: 'Eu vi queimar. Eu sei o que vou encontrar. Mas tem que ter sobrado alguma coisa para salvar.',
+      fala: 'Primeiro a nossa casa. Depois o bosque. Ela pode estar no bosque.',
+      atsu: 'Eu vi queimar. Mas ninguém voltou lá para procurar direito.',
     },
-    { quem: 'heroi', fala: 'Uma parede. Uma tigela. Qualquer coisa. ...Ela.' },
+    { quem: 'heroi', fala: 'Mãe, eu estou indo.' },
   ],
   /** de volta à frente da mina, na mesma noite */
   volta_mina: [
-    { quem: 'heroi', fala: 'A mina... É a mesma noite. Parece que passou um ano.' },
+    { quem: 'heroi', fala: 'A mina. Ainda é a mesma noite.' },
     {
       quem: 'heroi',
       fala: 'Os Yurais aparecem na cidade do grande shogunato. É lá que eu vou começar a perguntar.',

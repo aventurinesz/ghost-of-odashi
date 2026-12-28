@@ -1,6 +1,15 @@
 import { PAY } from '../../art/arsenal';
 import { HEROES } from '../../art/homeScript';
-import { CRASH, FOLK, NEXT_MORNING, PASS, PLACE_NAME, SMITH_TALK, type FolkId } from '../../art/smithScript';
+import {
+  CRASH,
+  FOLK,
+  NEXT_MORNING,
+  PASS,
+  PLACE_NAME,
+  SMITH_TALK,
+  TASKS,
+  type FolkId,
+} from '../../art/smithScript';
 import { sin, type Ctx } from '../../art/util';
 import { LEADING, MIDNIGHT, WHISPERS, YURAI_TALK } from '../../art/yuraiScript';
 import { audio } from '../../audio/AudioDirector';
@@ -28,10 +37,10 @@ import {
   DEN_DOOR,
   FALL_SPOT,
   GATE,
+  SMITH_ANVIL,
   TOWN_ARCH,
   TOWN_BACK,
   TOWN_FOLK,
-  TOWN_HAMMERS,
   TOWN_LAND,
   TOWN_LIGHTS,
   TOWN_LINE,
@@ -56,12 +65,13 @@ import { tasks } from '../../state/tasks';
 import { refill } from '../../state/vitals';
 import { BLOWS, lessonOf, type Swing } from '../blows';
 import { Posts } from '../posts';
-import { wait, type Script } from '../stage';
+import { Forge, hammer } from '../forge';
+import { stroll, wait, type Script } from '../stage';
 import type { Land } from '../terrain';
 import { blocks, look, steer, walker, type Walker } from '../walker';
 import { landing } from '../warp';
 import { Wisp } from '../wisp';
-import { HighScene, bumps, hammersAt, type Item, type Offer } from './HighScene';
+import { HighScene, bumps, type Item, type Offer } from './HighScene';
 
 /** quantos combos completos o ferreiro quer ver, e quantos javalis a chefe pede */
 const COMBOS = 3;
@@ -134,6 +144,8 @@ export class TownScene extends HighScene {
   private said = 0;
   /** golpes seguidos do combo que já acertaram um tronco */
   private chain = 0;
+  /** forjando com o ferreiro */
+  private forge: Forge | undefined;
   /** quando os baldes saíram voando */
   private mess: number | undefined;
   private gloom = DAY;
@@ -154,7 +166,7 @@ export class TownScene extends HighScene {
     this.away = quest === 'cross';
     this.fallen = quest === 'smith';
     this.chain = 0;
-    this.mess = this.abed = undefined;
+    this.mess = this.abed = this.forge = undefined;
     this.lure = 0;
     this.gloom =
       quest === 'cross' || quest === 'smith'
@@ -250,7 +262,7 @@ export class TownScene extends HighScene {
         } else if (travels(quest) && !this.met('high-trip')) {
           this.meet('high-trip');
           yield* voices.say(T.viagem);
-        } else yield* voices.say(T.depois);
+        } else yield* voices.say(tasks.open('hammers') ? T.martelosEspera : T.depois);
         if (since(quest, 'job') && !tasks.asked('hammers')) {
           yield* voices.say(T.martelos);
           this.take('hammers');
@@ -310,6 +322,43 @@ export class TownScene extends HighScene {
     this.store();
   }
 
+  /** três lâminas a dois, na bigorna da frente de casa */
+  private *forging(): Script {
+    const { smith, player } = this,
+      { x, y } = SMITH_ANVIL,
+      forge = (this.forge = new Forge());
+    this.aim = { x, y: y - 14 };
+    const mine = this.lead(x - 26, y + 14, 70),
+      his = stroll(smith.body, x + 24, y + 2, 60);
+    for (let dt = 0, a = false, b = false; !a || !b; dt = yield) {
+      if (!a) a = mine.next(dt).done === true;
+      if (!b) b = his.next(dt).done === true;
+    }
+    yield* this.lead(x - 24, y + 2, 50);
+    player.body.facing = 'right';
+    player.body.turn = 0;
+    smith.body.facing = 'left';
+    game.set({ forging: true });
+    yield* wait(0.5);
+    while (game.get().forging && !tasks.ready('hammers')) {
+      const n = game.get().tasks.hammers ?? 0;
+      yield* forge.blade(n, (text, s) => this.tell(text, s));
+      if (!forge.done) break;
+      tasks.advance('hammers');
+      audio.unsheathe();
+      this.tell(`${n + 1} de ${TASKS.hammers.total}`, 1.6);
+      this.store();
+      yield* wait(1.3);
+    }
+    game.set({ forging: false });
+    this.forge = undefined;
+    if (tasks.ready('hammers')) {
+      yield* this.voices.say(SMITH_TALK.martelosFim);
+      this.deliver('hammers');
+    }
+    yield* stroll(smith.body, FALL_SPOT.x, FALL_SPOT.y, 60);
+  }
+
   /** a chefe dos caçadores: o trabalho, a primeira caçada e as próximas */
   private *boss(): Script {
     const { voices } = this,
@@ -342,6 +391,11 @@ export class TownScene extends HighScene {
     }
     /* a noite está caindo: nada de caçada hoje */
     if (quest === 'hunter') return yield* voices.say(T.descanse);
+    /* a caçada do cais acabou, na cidade: ela já sabe dos onze */
+    if (tasks.over('docks') && !this.met('high-eleven')) {
+      this.meet('high-eleven');
+      return yield* voices.say(T.onze);
+    }
     yield* voices.say(T.caçada);
     if (!tasks.open('bounty')) this.take('bounty');
   }
@@ -562,7 +616,7 @@ export class TownScene extends HighScene {
       : super.free(x, y);
   }
   protected items(): readonly Item[] {
-    return this.inside ? [] : ITEMS;
+    return [];
   }
 
   protected override barred(): string | undefined {
@@ -610,6 +664,8 @@ export class TownScene extends HighScene {
         label: 'Abrir o portão',
         act: () => this.voices.say(SMITH_TALK.portao),
       });
+    if (tasks.open('hammers') && !tasks.ready('hammers') && this.present(this.smith))
+      out.push({ ...SMITH_ANVIL, reach: 36, label: 'Forjar uma lâmina', act: () => this.forging() });
     if (tasks.open('cat') && !tasks.ready('cat'))
       out.push({ ...CAT_SPOT, reach: 26, label: 'Pegar o gatinho', act: () => this.rescue() });
     return out;
@@ -668,10 +724,12 @@ export class TownScene extends HighScene {
   protected stir(dt: number): void {
     const { quest } = game.get();
     this.wisp?.update(dt, this.player.body);
+    this.forge?.update(dt);
     /* a noite cai devagar, a caminho de casa */
     if (quest === 'hunter' && this.gloom < EVENING) this.gloom += dt * 0.045;
     for (const n of this.folk) {
       const { body: b, route } = n;
+      if (n === this.smith && this.forge) continue;
       if (!route) {
         steer(b, 0, 0, dt, 50, 1.35);
         /* numa conversa, continua olhando para quem fala com ele */
@@ -719,23 +777,23 @@ export class TownScene extends HighScene {
         if (n === this.smith && this.fallen) return this.tumbled(x, flap);
         const u = n.beat === undefined ? 0 : ((t + n.beat * 0.75) / 0.75) % 1,
           /* sobe devagar e desce de uma vez */
+          work = n === this.smith && game.get().forging ? this.forge : undefined,
           up = u < 0.7 ? sin((u / 0.7) * 1.57) : 1 - (u - 0.7) / 0.3;
         person(x, who, b.x, b.y, {
           ...look(b),
           t: t + b.x,
           talking: flap,
-          punch: n.beat === undefined ? undefined : { n: 0, k: 0.36 + 0.03 * up },
+          punch: n.beat === undefined && !work ? undefined : { n: 0, k: 0.36 + 0.03 * (work?.his ?? up) },
         });
+        const s = b.facing === 'left' ? -1 : 1;
+        if (work) {
+          /* a mão dele treme, menos a cada lâmina */
+          if (work.lost === undefined)
+            hammer(x, b.x + sin(t * 47) * 1.6 * work.shake, b.y + sin(t * 39) * work.shake, s, work.his);
+          return;
+        }
         if (n.beat === undefined) return;
-        const s = b.facing === 'left' ? -1 : 1,
-          X = b.x + s * (9 + 9 * (1 - up)),
-          Y = b.y - 27 - up * 15;
-        /* cabo e cabeça do martelo */
-        for (let i = 0; i < 9; i++)
-          R(x, i % 3 ? '#8f684a' : '#5e4028', X + s * i, Y - 1 - (up - 0.4) * i, 2, 2);
-        R(x, '#1a1014', X + s * 9 - 4, Y - 7 - (up - 0.4) * 9, 9, 11);
-        R(x, '#8d8d9c', X + s * 9 - 3, Y - 6 - (up - 0.4) * 9, 7, 9);
-        R(x, '#c6c8d4', X + s * 9 - 3, Y - 6 - (up - 0.4) * 9, 7, 2);
+        hammer(x, b.x, b.y, s, up);
         if (u > 0.94 || u < 0.16) {
           const k = (u + 0.06) % 1;
           for (let i = 0; i < 9; i++) {
@@ -816,6 +874,12 @@ export class TownScene extends HighScene {
     for (const n of this.folk) {
       if (this.present(n)) more.push(this.drawn(n));
     }
+    const { forge } = this,
+      h = this.player.body;
+    if (forge && game.get().forging) {
+      more.push({ base: SMITH_ANVIL.y + 1, draw: (x) => forge.iron(x, SMITH_ANVIL.x, SMITH_ANVIL.y) });
+      more.push({ base: h.y + 1, draw: (x) => hammer(x, h.x, h.y, 1, forge.mine) });
+    }
     if (!tasks.ready('cat')) {
       const back = tasks.over('cat'),
         { x: X, y: Y } = back ? CAT_HOME : CAT_SPOT;
@@ -832,6 +896,10 @@ export class TownScene extends HighScene {
           townAir(x, t, gloom);
           this.posts.over(x);
           this.flying(x);
+          if (forge && game.get().forging) {
+            forge.air(x, SMITH_ANVIL.x, SMITH_ANVIL.y);
+            forge.flying(x, this.smith.body.x, this.smith.body.y);
+          }
           wisp?.draw(x, t);
         },
       },
@@ -886,4 +954,3 @@ export class TownScene extends HighScene {
 }
 /** o meio das duas bigornas, de onde vem o som */
 const ANVIL = { x: (ANVILS[0]![0] + ANVILS[1]![0]) / 2, y: ANVILS[0]![1] };
-const ITEMS: Item[] = hammersAt(TOWN_HAMMERS, 0);

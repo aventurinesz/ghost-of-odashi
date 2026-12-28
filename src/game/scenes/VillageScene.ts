@@ -514,9 +514,11 @@ export class VillageScene extends StageScene {
       chat.over?.();
       return;
     }
-    const { name } = HEROES[game.get().hero],
-      { night: late } = game.get(),
-      text = line.fala.replace('{nome}', name).replace('Bom dia', late ? 'Boa noite' : 'Bom dia');
+    const { hero, night: late } = game.get(),
+      { name } = HEROES[hero],
+      text = (hero === 'atsu' && line.atsu ? line.atsu : line.fala)
+        .replace('{nome}', name)
+        .replace('Bom dia', late ? 'Boa noite' : 'Bom dia');
     this.mouth = this.t + text.length * PER_LETTER;
     const me = line.quem === 'heroi';
     game.set({

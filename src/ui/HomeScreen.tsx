@@ -21,6 +21,7 @@ import { MiniMap } from './MiniMap';
 import { Party } from './Party';
 import { PauseMenu } from './PauseMenu';
 import { ShopPanel } from './ShopPanel';
+import { Strings } from './Strings';
 import { StatsPanel } from './StatsPanel';
 import { Talk } from './Talk';
 import { TravelPanel } from './TravelPanel';
@@ -205,7 +206,16 @@ export function HomeScreen({ director }: { director: Director }) {
       <Goal shown={playing} />
       <MiniMap shown={playing} onOpen={() => openSheet('map')} />
       {talk && !paused && <Talk key={talk.text} {...talk} onNext={() => director.advance()} />}
-      {state.breathing && !paused && <Breath />}
+      {state.breathing && !paused && (
+        <Breath
+          hint="Aperte quando o círculo de luz tocar o traço"
+          onStop={() => game.set({ breathing: false })}
+        />
+      )}
+      {state.forging && !paused && (
+        <Breath hint="Bata quando o fogo tocar o anel" onStop={() => game.set({ forging: false })} />
+      )}
+      {state.song && !paused && <Strings {...state.song} />}
       {playing && near && (
         <button className="prompt pixel-box" onPointerDown={() => walk.ask('talk')}>
           <b>E</b> {near}

@@ -114,7 +114,7 @@ export class HomeScene extends StageScene {
     this.lines = undefined;
     if (!back)
       this.begin(
-        WAKE_TALK.map(({ quem, fala }) => ({ quem: quem === 'mae' ? 'morador' : 'heroi', fala })),
+        WAKE_TALK.map(({ quem, ...line }) => ({ quem: quem === 'mae' ? 'morador' : 'heroi', ...line })),
         () => (this.after = 0),
       );
     this.armed = false;
@@ -212,7 +212,7 @@ export class HomeScene extends StageScene {
     }
     if (next.estrondo) this.quake(6, 0.9);
     const { name } = HEROES[s.hero],
-      text = next.fala.replace('{nome}', name);
+      text = (s.hero === 'atsu' && next.atsu ? next.atsu : next.fala).replace('{nome}', name);
     this.mouth = t + text.length * PER_LETTER;
     const mother = next.quem === 'morador';
     game.set({ talk: { who: mother ? MOTHER_NAME : name, face: mother ? 'mother' : s.hero, text } });

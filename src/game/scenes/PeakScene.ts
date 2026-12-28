@@ -10,7 +10,6 @@ import {
   HERBS,
   MINE,
   PEAK_BACK,
-  PEAK_HAMMERS,
   PEAK_LAND,
   PEAK_LIGHTS,
   PEAK_PROPS,
@@ -34,7 +33,7 @@ import { footing, type Land } from '../terrain';
 import { walk } from '../walk';
 import { ask, mineFront } from '../warp';
 import { Wisp } from '../wisp';
-import { HighScene, bumps, hammersAt, type Item, type Offer } from './HighScene';
+import { HighScene, bumps, type Item, type Offer } from './HighScene';
 
 /** quantos javalis a chefe pede na primeira caçada */
 const BOARS = 3;
@@ -394,6 +393,5 @@ export class PeakScene extends HighScene {
   }
 }
 const ITEMS: Item[] = [
-  ...hammersAt(PEAK_HAMMERS, 2),
   ...HERBS.map(([x, y], i): Item => ({ key: `item-herb-${i}`, task: 'herbs', x, y, draw: snowFlower })),
 ];

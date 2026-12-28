@@ -2,8 +2,7 @@ import { WEAPON_IDS, type WeaponId } from '../art/arsenal';
 import type { ItemId } from '../art/bag';
 import { cl, sin, type Ctx } from '../art/util';
 import { INK, R, form, turned, type Tones } from './draw';
-import { songSheet } from './cityBits';
-import { kitten, lostHammer } from './highland';
+import { kitten } from './highland';
 import { sack } from './rice';
 import { emblem } from './weapons';
 
@@ -87,19 +86,13 @@ export function paintItem(x: Ctx, id: ItemId): void {
   else if (id === 'cloth') cloth(x);
   else if (id === 'herb') flower(x);
   else if (id === 'rice') sack(x, 15, 18, 20, 20);
-  else if (id === 'sheet') {
-    x.save();
-    x.scale(1.7, 1.7);
-    songSheet(x, 9, 17, 0.4, false);
-    x.restore();
-  } else if (id === 'meal') bowl(x);
+  else if (id === 'meal') bowl(x);
   else {
-    /* estes são pequenos no mapa: aqui aparecem maiores */
+    /* o gatinho é pequeno no mapa: aqui aparece maior */
     x.save();
-    x.translate(id === 'cat' ? 16 : 14, id === 'cat' ? 30 : 27);
+    x.translate(16, 30);
     x.scale(1.35, 1.35);
-    if (id === 'cat') kitten(x, 0, 0, 1, 1);
-    else lostHammer(x, 0, 0, 1);
+    kitten(x, 0, 0, 1, 1);
     x.restore();
   }
 }

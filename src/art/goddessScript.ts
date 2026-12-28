@@ -8,7 +8,11 @@ export const GODDESS_TALK = {
   historia: [
     { quem: 'heroi', fala: 'Mãe, me conta o resto da história da deusa?' },
     { quem: 'morador', fala: 'Conto, sim. O nome dela é Matsumai.' },
-    { quem: 'heroi', fala: 'Matsumai... E como ela prendeu os males do mundo?' },
+    {
+      quem: 'heroi',
+      fala: 'Matsumai! E como ela prendeu os males do mundo?',
+      atsu: 'Matsumai. Você fala o nome dela mais baixo. ...E como ela prendeu os males do mundo?',
+    },
     { quem: 'morador', fala: 'Há muito tempo, os males se espalhavam por toda parte.' },
     { quem: 'morador', fala: 'Matsumai atraiu todos eles para perto de si e os prendeu naquela esfera.' },
     { quem: 'heroi', fala: 'E ela ficou com eles? Sozinha? Para sempre?' },

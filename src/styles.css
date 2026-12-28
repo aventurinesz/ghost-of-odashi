@@ -1987,6 +1987,58 @@ button:hover > .glyph.level {
   color: #f0cf8a;
   font-size: 20px;
 }
+/* o alaúde: quatro cordas para repetir a canção */
+.strings {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px 16px;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  touch-action: none;
+}
+.strings p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 22px;
+  text-align: center;
+}
+.strings div {
+  display: flex;
+  gap: 8px;
+}
+.strings button {
+  border: 2px solid #96794a;
+  border-radius: 0;
+  background: #2c2229;
+  color: #f0cf8a;
+}
+.strings div button {
+  width: 58px;
+  height: 58px;
+  font-size: 24px;
+}
+.strings div button:disabled {
+  opacity: 1;
+}
+.strings div button.lit {
+  border-color: #fff2c8;
+  background: #d9a84e;
+  color: #2c1a12;
+}
+.strings.wrong div button {
+  border-color: #a4483c;
+}
+.strings .stop {
+  padding: 2px 12px;
+  font-size: 20px;
+}
 .lights .stat-text {
   padding-right: 14px;
 }

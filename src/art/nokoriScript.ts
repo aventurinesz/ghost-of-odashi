@@ -29,7 +29,7 @@ export const DREAD_TALK = {
       fala: 'Eu quis o troféu. Deixei o Haru na porta, com sete famílias atrás dele. As sete viveram. Ele não.',
     },
     { quem: 'heroi', fala: 'Então foi Kurogane que o matou.' },
-    { quem: 'veteran', fala: 'Não. Ele só falou. Quem foi embora fui eu. É assim que ele trabalha, {nome}.' },
+    { quem: 'veteran', fala: 'Não. Ele só falou. Quem foi embora fui eu.' },
   ],
   /** a noite escurece enquanto o portal tenta se abrir */
   escurece: [
@@ -54,11 +54,11 @@ export const DREAD_TALK = {
   /** quase no fim */
   caido: [
     { quem: 'heroi', fala: 'Arashi... Ele disse que você ia me deixar aqui...' },
-    { quem: 'veteran', fala: 'Kurogane nunca soube o que é ficar. Atrás de mim, {nome}!' },
+    { quem: 'veteran', fala: 'Eu estou aqui. Atrás de mim, {nome}!' },
   ],
   /** a guarda chega */
   guarda: [
-    { quem: 'captain', fala: 'Lanceiros, à frente! Ninguém passa desta linha! Ninguém entra na lista hoje!' },
+    { quem: 'captain', fala: 'Lanceiros, à frente! Ninguém passa desta linha!' },
     { quem: 'heroi', fala: 'Comandante! Como você nos encontrou?' },
     {
       quem: 'captain',
@@ -72,7 +72,7 @@ export const DREAD_TALK = {
     },
     { quem: 'captain', fala: 'Vá para a Dimensão Nokori, {nome}, e encontre uma explicação. É uma ordem!' },
     { quem: 'heroi', fala: 'E vocês?! Eu não vou deixar mais gente para trás!' },
-    { quem: 'captain', fala: 'Você não está deixando. Eu estou ficando. É diferente. Agora vá!' },
+    { quem: 'captain', fala: 'Foi para isso que eu trouxe todo mundo. Agora vá!' },
   ],
   /** de volta ao vale, com os guardas que ficaram */
   vigia: [
@@ -89,13 +89,13 @@ export const DREAD_TALK = {
   conta: [
     {
       quem: 'heroi',
-      fala: '...Desde que ele caiu, eu escuto a voz dele. No braço. Eu não contei a ninguém.',
+      fala: 'Desde que Kurogane caiu, eu escuto a voz dele no braço. Não contei a ninguém.',
     },
     { quem: 'veteran', fala: 'Contou agora.' },
     { quem: 'heroi', fala: 'E como se faz para ela parar?' },
     {
       quem: 'veteran',
-      fala: 'Não para. A dor também não fica menor. A gente é que cresce em volta dela. E não escuta sozinho.',
+      fala: 'Não sei. Quando ele falar, me avise. Eu quero responder.',
     },
   ],
   /** depois do chá */
@@ -107,8 +107,12 @@ export const DREAD_TALK = {
 
 export const NOKORI_TALK = {
   chegada: [
-    { quem: 'heroi', fala: 'Então isto é Nokori... O céu se mexe como tinta na água. Eu quero ir embora.' },
-    { quem: 'veteran', fala: 'Eu também. Continue andando. E fale baixo.' },
+    {
+      quem: 'heroi',
+      fala: 'Então isto é Nokori. O céu está se mexendo!',
+      atsu: 'Então isto é Nokori. O céu se mexe, mas não tem vento nenhum.',
+    },
+    { quem: 'veteran', fala: 'Fale baixo. E continue andando.' },
     { quem: 'heroi', fala: 'São ruínas. Alguém morou aqui?' },
     {
       quem: 'veteran',
@@ -131,7 +135,7 @@ export const NOKORI_TALK = {
   ],
   pedra: [
     { quem: 'heroi', fala: 'Tinha um nome escrito nesta pedra. Riscaram até não sobrar nada.' },
-    { quem: 'veteran', fala: 'Certos nomes não foram feitos para ser lidos. Vamos sair de perto dela.' },
+    { quem: 'veteran', fala: 'Riscaram com raiva. Vamos sair de perto dela.' },
   ],
   fim: [
     { quem: 'heroi', fala: 'Sino, barco, pedra... Não sobrou nada nos lugares de onde vieram. Nem marcas.' },

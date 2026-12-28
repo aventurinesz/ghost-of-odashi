@@ -81,7 +81,11 @@ export const CASTLE_TALK = {
   mensagem: [
     { quem: 'herald', fala: 'S-senhor shogun! P-perdão! Eu bati, mas a mão tremia, e ninguém ouviu!' },
     { quem: 'herald', fala: 'Mais vilas foram atacadas! Eu contei a fumaça da estrada. Eram cinco!' },
-    { quem: 'heroi', fala: 'Você correu para avisar. Respira.' },
+    {
+      quem: 'heroi',
+      fala: 'Que vilas? Para que lado?',
+      atsu: 'Respira. Você veio correndo desde a estrada.',
+    },
   ],
   pedido: [
     {
@@ -109,7 +113,8 @@ export const CASTLE_TALK = {
     { quem: 'heroi', fala: 'A minha voz... Por que ela está saindo assim?' },
     {
       quem: 'heroi',
-      fala: 'Sakuras sem fim. Então o lugar da história existe. E é aqui que ela fica. Sozinha.',
+      fala: 'Sakuras sem fim. É o lugar da história! Matsumai!',
+      atsu: 'Sakuras sem fim. O lugar da história existe. Não tem casa, não tem nem onde sentar.',
     },
   ],
   encontra: [
@@ -119,7 +124,7 @@ export const CASTLE_TALK = {
   ],
   /** ao tentar passar dela, ou voltar */
   volta: [{ quem: 'heroi', fala: 'Não posso ir embora. Ela está aqui em algum lugar. Eu sinto.' }],
-  absorve: [{ quem: 'heroi', fala: 'Ela aguentou isso tudo sem dizer uma palavra...' }],
+  absorve: [{ quem: 'heroi', fala: 'Isso tudo estava dentro dela?' }],
   aguenta: [{ quem: 'heroi', fala: 'Aaargh! É isso que você sente... todos os dias?! Matsumai, acorde!' }],
   acorda: [
     { quem: 'deusa', fala: '...' },
@@ -145,9 +150,9 @@ export const CASTLE_TALK = {
       quem: 'deusa',
       fala: 'Eu procurei por ela em cada lugar que a minha luz alcança. Eu não a encontrei. Eu devia ter contado.',
     },
-    { quem: 'heroi', fala: 'Ele usou o seu silêncio para me afastar de você. E quase conseguiu.' },
-    { quem: 'heroi', fala: 'Não decide mais sozinha o que eu aguento.' },
-    { quem: 'deusa', fala: '...Está bem. Ninguém nunca me pediu para dividir. Vou precisar aprender.' },
+    { quem: 'heroi', fala: 'Ele disse que você escondia alguma coisa. Eu quase acreditei no resto.' },
+    { quem: 'heroi', fala: 'Da próxima vez, me conta.' },
+    { quem: 'deusa', fala: '...Está bem. Eu conto.' },
   ],
   /** depois de pensar, com um suspiro */
   suspiro: [
@@ -171,7 +176,7 @@ export const CASTLE_TALK = {
     },
   ],
   poder: [
-    { quem: 'heroi', fala: 'Dá para ver as árvores através de você. O que você fez?' },
+    { quem: 'heroi', fala: 'Você ficou mais apagada. O que você fez?' },
     { quem: 'deusa', fala: 'Uma chama serve para acender outra.' },
     { quem: 'heroi', fala: 'E quando você acabar?' },
     { quem: 'deusa', fala: 'Então vou ter servido para alguma coisa.' },
@@ -190,12 +195,12 @@ export const CASTLE_TALK = {
   volteiShogun: [
     { quem: 'shogun', fala: 'Você voltou. O que Matsumai disse?' },
     { quem: 'heroi', fala: 'Que a resposta está em Nokori. E me deu o poder de entrar lá. ...Só isso.' },
-    { quem: 'shogun', fala: 'Você mente mal. Mas aprende rápido.' },
+    { quem: 'shogun', fala: 'Está faltando uma parte. Eu espero o resto quando você voltar de lá.' },
     { quem: 'heroi', fala: 'Preciso do portão sul aberto. Tem um caçador nas termas.' },
     { quem: 'shogun', fala: 'Vai estar. Volte com respostas, {nome}. Volte viv{o}, de preferência.' },
   ],
   /** se falar com ele outra vez */
-  vaShogun: [{ quem: 'shogun', fala: 'O portão sul está aberto. Portas abertas me custam caro. Use-a.' }],
+  vaShogun: [{ quem: 'shogun', fala: 'O portão sul está aberto. Não perca tempo aqui.' }],
   /** os guardas do portão sul, depois da ordem do shogun */
   portaoSul: [
     { quem: 'guard', fala: 'Ordem do shogun: o portão sul está aberto para você.' },

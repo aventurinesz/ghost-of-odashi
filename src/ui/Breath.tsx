@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
 import { walk } from '../game/walk';
-import { game } from '../state/game';
 
 const KEYS = ['e', ' ', 'enter', 'j', 'f'];
 
-/** Meditando: qualquer tecla de ação, clique ou toque acompanha a respiração. */
-export function Breath() {
+/** Meditando ou forjando: qualquer tecla de ação, clique ou toque marca o tempo. */
+export function Breath({ hint, onStop }: { hint: string; onStop: () => void }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!KEYS.includes(e.key.toLowerCase()) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -24,8 +23,8 @@ export function Breath() {
   }, []);
   return (
     <div className="prompt pixel-box breath">
-      <span>Aperte quando o círculo de luz tocar o traço</span>
-      <button onClick={() => game.set({ breathing: false })}>Parar</button>
+      <span>{hint}</span>
+      <button onClick={onStop}>Parar</button>
     </div>
   );
 }

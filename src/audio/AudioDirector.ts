@@ -575,6 +575,16 @@ class AudioDirector {
       F.blow(0, 0.14 * v, 120, 70, 0.12);
     });
   }
+  /** uma corda de alaúde, da mais grave, 0, à mais aguda, 3 */
+  string(n: number): void {
+    this.act((F) => {
+      const f = [146.8, 174.6, 220, 261.6][n] ?? 146.8;
+      F.snap(0, 0.1, 1300, 0.012);
+      F.tone(0, 1.7, 0.24, f, 0.004, 0.45);
+      F.tone(0, 0.8, 0.09, f * 2, 0.004, 0.45);
+      F.tone(0, 0.35, 0.04, f * 3, 0.003, 0.4);
+    });
+  }
   /** uma pilha de baldes e ferramentas vem abaixo */
   crash(): void {
     this.act((F) => {

@@ -35,7 +35,7 @@ export const SMITH_TALK = {
   /** caído no meio dos baldes */
   encontro: [
     { quem: 'smith', fala: 'Ai, ai, ai... Meu pé! Minha cabeça! Meu balde favorito!' },
-    { quem: 'heroi', fala: '...O senhor está bem? Eu ouvi um barulho e achei que eram elas.' },
+    { quem: 'heroi', fala: 'O senhor está bem? Eu ouvi um barulho e achei que eram elas.' },
     { quem: 'smith', fala: 'Elas quem? Aqui só tem eu e a gravidade. Hoje ela já ganhou três vezes.' },
     { quem: 'smith', fala: 'Me dá uma mão aqui? Pode ser essa que brilha mesmo.' },
   ],
@@ -43,7 +43,7 @@ export const SMITH_TALK = {
   braco: [
     { quem: 'heroi', fala: 'O senhor viu o braço e nem piscou. O que o senhor quer de mim?' },
     { quem: 'smith', fala: 'Que você não conte para o Mestre que eu caí de novo.' },
-    { quem: 'heroi', fala: '...Me disseram para vir até esta vila. Eu não conheço ninguém aqui.' },
+    { quem: 'heroi', fala: 'Me disseram para vir até esta vila. Eu não conheço ninguém aqui.' },
     {
       quem: 'smith',
       fala: 'Agora conhece! E precisa de um teto. O meu tem um furo, mas ainda é um teto. Venha!',
@@ -68,15 +68,19 @@ export const SMITH_TALK = {
   ],
   /** depois da risada */
   ataque: [
-    { quem: 'heroi', fala: 'Ha ha! ...Desculpa. Tem gente que não vai rir nunca mais.' },
+    { quem: 'heroi', fala: 'Ha ha! ...Desculpa.' },
     {
       quem: 'smith',
-      fala: 'Quando falam dessas criaturas, a minha mão treme. É por isso que eu derrubo tudo. Não é azar. É medo.',
+      fala: 'Pode rir! Eu conto para rirem mesmo. Sabe por que eu derrubo tudo? Falam dessas criaturas e a minha mão treme.',
     },
-    { quem: 'heroi', fala: 'Eu também tremo. Só que o braço de luz não deixa ninguém ver.' },
+    {
+      quem: 'heroi',
+      fala: 'A minha também. Olha.',
+      atsu: 'Eu reparei. Começou quando eu falei da minha vila.',
+    },
     {
       quem: 'smith',
-      fala: 'Então somos dois. Cair, todo mundo cai, {nome}. O segredo é ter onde levantar. A casa é sua.',
+      fala: 'Bom, a cama é sua, {nome}. O furo do telhado fica do meu lado.',
     },
   ],
   /** de manhã */
@@ -111,8 +115,8 @@ export const SMITH_TALK = {
       fala: 'Eu acordei e a sua cama estava vazia! Procurei no poço, no telhado e dentro da forja.',
     },
     { quem: 'heroi', fala: 'Eu fui até a minha vila. Não sobrou ninguém.' },
-    { quem: 'smith', fala: 'Eu sempre tenho uma piada. Desta vez eu não tenho.' },
-    { quem: 'smith', fala: 'Mas a sua tigela continua na mesa, {nome}. Vá aonde tiver que ir. E volte.' },
+    { quem: 'smith', fala: 'Ah. ...Eu fiz arroz. Queimou, mas eu fiz.' },
+    { quem: 'smith', fala: 'Fique com a chave, {nome}. A tranca não funciona, mas a chave é sua.' },
   ],
   depois: [{ quem: 'smith', fala: 'A casa é sua, {nome}. Só olhe onde pisa. Eu nunca olho.' }],
   cacador: [
@@ -120,19 +124,29 @@ export const SMITH_TALK = {
     { quem: 'smith', fala: 'Não, espera. Enferruja.' },
   ],
   martelos: [
-    { quem: 'smith', fala: 'Já que você salta tão alto... Eu perdi quatro martelos.' },
-    { quem: 'heroi', fala: 'Perdeu? Onde?' },
     {
       quem: 'smith',
-      fala: 'Eles escapam da minha mão quando eu bato com força. Um foi para as pedras altas.',
+      fala: 'Eu devo três lâminas até amanhã, e o martelo já voou da minha mão quatro vezes hoje.',
     },
-    { quem: 'smith', fala: 'Os outros... também. Traga de volta, por favor. Estou usando uma frigideira.' },
+    { quem: 'heroi', fala: 'Voou para onde?', atsu: 'Tem um no seu telhado. Dá para ver da rua.' },
+    {
+      quem: 'smith',
+      fala: 'Um caiu dentro da sopa. Sozinho eu me perco no meio da lâmina. Com mais alguém batendo, eu consigo seguir.',
+    },
+    {
+      quem: 'smith',
+      fala: 'Eu bato, você bate. Quando quiser começar, é só chegar na bigorna, aqui do lado.',
+    },
   ],
+  martelosEspera: [{ quem: 'smith', fala: 'A bigorna está quente. Eu bato, você bate.' }],
   martelosFim: [
-    { quem: 'smith', fala: 'Os meus quatro martelos! Senti tanta falta deles. A frigideira também.' },
-    { quem: 'smith', fala: 'Sabe por que eles voam? Porque eu bato com força para a mão parar de tremer.' },
-    { quem: 'heroi', fala: 'E para?' },
-    { quem: 'smith', fala: 'Por uns três segundos. São três segundos ótimos.' },
+    { quem: 'smith', fala: 'Três! E o martelo ficou na minha mão!' },
+    {
+      quem: 'heroi',
+      fala: 'Mas esta aqui saiu torta.',
+      atsu: 'A sua mão parou de tremer na segunda. E esta aqui saiu torta.',
+    },
+    { quem: 'smith', fala: 'Torta? Ah. ...Então essa fica na nossa parede. As outras duas vão para o vale.' },
   ],
 
   mestre: [
@@ -140,24 +154,27 @@ export const SMITH_TALK = {
     { quem: 'heroi', fala: 'Eu só queria...' },
     {
       quem: 'master',
-      fala: 'Saia da minha luz. ...Hm. Um braço de fogo azul. Mal acabado. As bordas tremem.',
+      fala: 'Um passo para a esquerda. Assim. ...Que luz é essa? Para dar esse azul, eu gasto o dobro do carvão.',
     },
     { quem: 'heroi', fala: 'Ele não foi feito numa forja.' },
     {
       quem: 'master',
-      fala: 'Dá para ver. Em cinquenta anos fiz nove mil lâminas. Só três prestam. Eu lembro das outras.',
+      fala: 'Então como ela aguenta o calor? Abra a mão. Feche. De novo, mais devagar.',
     },
     {
       quem: 'master',
-      fala: 'Você está com o desastrado? É o pior aluno que eu já tive. Não deixe que ele vá embora.',
+      fala: 'Está na casa do desastrado, não está? Diga a ele que a têmpera do último lote ficou boa. Em mim ele não acredita.',
     },
   ],
   mestreAtaques: [
-    { quem: 'master', fala: 'As vilas do vale pedem lâminas todos os dias. Eu mando as que têm defeito.' },
-    { quem: 'heroi', fala: 'Com defeito?!' },
     {
       quem: 'master',
-      fala: 'Todas têm. Mas quem espera a lâmina perfeita morre de mãos vazias. A forja não apaga mais.',
+      fala: 'As vilas do vale pedem lâminas todos os dias. Antes eu levava um mês em cada uma.',
+    },
+    { quem: 'heroi', fala: 'E agora?' },
+    {
+      quem: 'master',
+      fala: 'Agora são três por dia. Saem tortas na ponta. Eu escrevo em cada bilhete: torta na ponta.',
     },
   ],
 
@@ -208,10 +225,22 @@ export const SMITH_TALK = {
       fala: 'Quatro. Ganhei de novo. Hoje tem ensopado para a vila toda, e o Mestre é quem paga.',
     },
   ],
+  /** depois da caçada do cais, quando a cidade conta os mortos */
+  onze: [
+    { quem: 'hunter', fala: 'Chegou um recado do comandante. Onze nomes na madeira do cais.' },
+    {
+      quem: 'heroi',
+      fala: 'Eu lutei lá. Mas cheguei tarde para eles.',
+      atsu: 'Eu vi os nomes. Alguém escreveu com muito cuidado.',
+    },
+    { quem: 'hunter', fala: 'Eu apostei que os onze voltavam. O Mestre não quis receber.' },
+    { quem: 'hunter', fala: 'O mais novo pediu para ir porque a cidade pagava melhor. Eu assinei.' },
+    { quem: 'hunter', fala: 'Se for caçar hoje, volte antes de escurecer. Isso não é aposta.' },
+  ],
 
   menina: [
     { quem: 'girl', fala: 'Ei! Você do braço! Eu sou a chefe desta rua, e você agora trabalha para mim!' },
-    { quem: 'heroi', fala: '...Trabalho?' },
+    { quem: 'heroi', fala: 'Trabalho?' },
     {
       quem: 'girl',
       fala: 'O meu gato lutou com um dragão, ganhou e subiu na pedra mais alta para comemorar.',
@@ -227,8 +256,8 @@ export const SMITH_TALK = {
   meninaFim: [
     { quem: 'girl', fala: 'Bolinho! O herói da guerra dos dragões! Se fizer isso outra vez, está demitido!' },
     { quem: 'heroi', fala: 'Ele estava tremendo de medo.' },
-    { quem: 'girl', fala: 'Estava nada! ...Estava? Eu também tremo de noite. Mas chefe não pode contar.' },
-    { quem: 'heroi', fala: 'Eu guardo o segredo, chefe.' },
+    { quem: 'girl', fala: 'Estava nada! ...Estava? Então hoje ele dorme comigo. Ordem da chefe!' },
+    { quem: 'heroi', fala: 'Sim, chefe!', atsu: 'Sim, chefe. Ele gosta de carinho atrás da orelha.' },
   ],
   meninaDepois: [
     { quem: 'girl', fala: 'Eu promovi você a subchefe. O Bolinho é o vice. Não discuta com ele.' },
@@ -243,37 +272,44 @@ export const SMITH_TALK = {
     { quem: 'heroi', fala: 'A Matsumai. A deusa.' },
     {
       quem: 'healer',
-      fala: 'Deusa. Eu tenho nove feridos ali dentro. Rezaram a noite toda. Sabe quem veio? Eu.',
+      fala: 'A Matsumai. Está bem. Eu tenho nove feridos ali dentro e... O que eu ia dizer? Nove feridos.',
     },
-    { quem: 'healer', fala: 'Se ela tem poder para fazer um braço, por que fez só um?' },
-    { quem: 'heroi', fala: '...Eu também queria saber.' },
+    { quem: 'healer', fala: 'Um deles também perdeu o braço. Se ela aparecer de novo, você pede por ele?' },
+    {
+      quem: 'heroi',
+      fala: 'Peço. Se eu achar ela, eu peço.',
+      atsu: 'Peço. É o que está perto da janela? Ele não para de olhar para cá.',
+    },
     {
       quem: 'healer',
-      fala: 'Então você ainda pensa. Ótimo. Me traga três flores-da-neve, das pedras altas da montanha.',
+      fala: 'Isso. Obrigada. ...Flores! Era isso. Preciso de três flores-da-neve, das pedras altas da montanha.',
     },
   ],
   curandeiraEspera: [
     {
       quem: 'healer',
-      fala: 'Três flores. Brilham de leve, nas pedras altas depois do portão. Eles não têm o dia todo.',
+      fala: 'Três flores. Brilham de leve, nas pedras altas depois do portão. Eu já falei isso? Desculpe.',
     },
   ],
   curandeiraFim: [
     {
       quem: 'healer',
-      fala: 'Três. E com raiz. Você é a primeira pessoa que faz o que eu peço do jeito que eu peço.',
+      fala: 'Três, e com raiz! Dá para fazer chá para todos eles.',
     },
     {
       quem: 'healer',
-      fala: 'Um deles parou de gritar só com o cheiro. Isso vale mais do que qualquer reza.',
+      fala: 'Escute. Ele parou de gritar. Foi só o cheiro.',
     },
     { quem: 'heroi', fala: 'A senhora devia dormir.' },
-    { quem: 'healer', fala: 'Durmo quando parar de chegar gente. Vá embora, antes que eu agradeça.' },
+    {
+      quem: 'healer',
+      fala: 'Eu sei. Você fica cinco minutos com eles? Eu fecho os olhos aqui mesmo, em pé.',
+    },
   ],
   curandeiraDepois: [
     {
       quem: 'healer',
-      fala: 'Dormi quatro horas. Um luxo. Oito dos nove vão andar de novo. O nono, eu ainda não aceito.',
+      fala: 'Dormi quatro horas! Oito deles já andam. O nono queria ver a montanha, então eu virei a cama.',
     },
   ],
 
@@ -302,18 +338,21 @@ export const SMITH_TALK = {
     { quem: 'heroi', fala: 'Contei. Pode voltar.' },
     {
       quem: 'miner',
-      fala: 'Eu vou voltar com medo, viu? Mas vou. Isso conta como coragem ou só como burrice?',
+      fala: 'Então eu volto amanhã. Ou depois de amanhã. Depois de amanhã com certeza!',
     },
-    { quem: 'heroi', fala: 'Acho que é a mesma coisa.' },
+    { quem: 'heroi', fala: 'Eu passo lá amanhã para ver.' },
   ],
   mineiroDepois: [
     { quem: 'miner', fala: '♪ Não tem nada no escuro, porque {nome} já passou... ♪ Gostou? Fiz para você.' },
   ],
 
   viajante: [
-    { quem: 'refugee', fala: 'Não me olhe com essa cara. Eu já vi essa cara no espelho.' },
-    { quem: 'heroi', fala: 'Que cara?' },
-    { quem: 'refugee', fala: 'De quem se pergunta por que sobrou. A minha vila ficava na beira do lago.' },
+    { quem: 'refugee', fala: 'Você também veio de uma das vilas, não veio?' },
+    { quem: 'heroi', fala: 'Como a senhora sabe?' },
+    {
+      quem: 'refugee',
+      fala: 'Você conta as pessoas na rua. Eu também conto. A minha vila ficava na beira do lago.',
+    },
     {
       quem: 'refugee',
       fala: 'Elas saíram do chão. Eu me escondi debaixo de um barco e fiquei ouvindo. Só ouvindo.',
@@ -329,53 +368,58 @@ export const SMITH_TALK = {
       fala: 'Se descobrir, não me conte. ...Procura alguém? Também não vi, {meu jovem}. Sinto muito.',
     },
   ],
-  viajanteDepois: [
-    { quem: 'refugee', fala: 'Os martelos daqui não deixam ouvir o silêncio. É só por isso que eu fico.' },
-  ],
+  viajanteDepois: [{ quem: 'refugee', fala: 'Aqui martelam até de noite. Eu durmo melhor com barulho.' }],
 
   vendedora: [
-    { quem: 'trader', fala: 'Braço de luz: sem marca, sem dono, sem garantia. Eu daria trezentas moedas.' },
+    {
+      quem: 'trader',
+      fala: 'Que braço lindo! Nunca vi um desses à venda. Trezentas moedas, e eu levo hoje!',
+    },
     { quem: 'heroi', fala: 'Não está à venda.' },
-    { quem: 'trader', fala: 'Tudo está. Só muda quem chora na hora de pagar. Trezentas e dez.' },
+    { quem: 'trader', fala: 'Trezentas e dez! E um pente de brinde!' },
     { quem: 'heroi', fala: 'Eu já disse que não.' },
     {
       quem: 'trader',
-      fala: 'Fez bem. Era para ver se você se vendia barato. Quem se vende barato morre cedo por aqui.',
+      fala: 'Que pena! Se mudar de ideia, eu abro cedo.',
     },
   ],
   vendedoraDepois: [
     {
       quem: 'trader',
-      fala: 'Essa katana é do desastrado? Vale quarenta moedas. A história de quem fez, umas mil.',
+      fala: 'Essa katana é do ferreiro desastrado? Conheço pelo cabo torto. Já vendi seis dele este ano!',
     },
   ],
   /** a loja: na primeira vez, com só uma arma nova na bolsa e com as duas */
   loja: [
     {
       quem: 'trader',
-      fala: 'Agora você caça, então agora você tem dinheiro. Que coincidência, viramos amig{o}s.',
+      fala: 'Virou caçador{a}! Parabéns! Caçador{a} tem desconto!',
     },
-    { quem: 'trader', fala: 'São duas armas com história. A história eu cobro à parte.' },
+    {
+      quem: 'trader',
+      fala: 'O desconto já está no preço. Pode pegar, pode girar! Só não gire para o meu lado.',
+    },
   ],
-  lojaVolta: [{ quem: 'trader', fala: 'Olhar é de graça. Respirar perto, também. Por enquanto.' }],
+  lojaVolta: [{ quem: 'trader', fala: 'Voltou! Eu sabia! Pode olhar à vontade.' }],
   lojaVazia: [
     {
       quem: 'trader',
-      fala: 'Levou as duas. Fiz a conta três vezes: perdi dinheiro. Diga isso a alguém e eu nego.',
+      fala: 'Você levou as duas! É a minha melhor semana desde que abri. Vou até pintar a placa.',
     },
   ],
   vendedoraCedo: [
-    { quem: 'trader', fala: 'Sem lâmina, sem moedas, sem conversa. Volte quando for um cliente.' },
+    {
+      quem: 'trader',
+      fala: 'Ainda sem lâmina? Fale com os ferreiros primeiro e depois volte aqui. Eu espero!',
+    },
   ],
 
   portao: [
     { quem: 'heroi', fala: 'O portão da montanha está fechado. Preciso falar com a chefe dos caçadores.' },
   ],
-  sul: [
-    { quem: 'heroi', fala: 'Descer agora? Para onde? Não tem mais nada lá embaixo para mim. Ainda não.' },
-  ],
+  sul: [{ quem: 'heroi', fala: 'Agora não. Lá embaixo só tem o que queimou.' }],
   mina: [{ quem: 'heroi', fala: 'O chão está tremendo... São elas!' }],
-  minaFim: [{ quem: 'heroi', fala: 'Acabou. As minhas mãos não param de tremer. ...A minha mão.' }],
+  minaFim: [{ quem: 'heroi', fala: 'Acabou. O mineiro já pode voltar.' }],
 } satisfies Record<string, SceneSpeech[]>;
 
 /** AS MISSÕES SECUNDÁRIAS: o que fazer, com quem falar no fim, quantas partes, a experiência e as moedas ganhas */
@@ -392,10 +436,10 @@ export const TASKS: Record<
     coins: 30,
   },
   hammers: {
-    name: 'Martelos voadores',
-    todo: 'Ache os martelos do ferreiro',
-    back: 'Devolva os martelos ao ferreiro',
-    total: 4,
+    name: 'Três lâminas',
+    todo: 'Forje três lâminas com o ferreiro',
+    back: 'Fale com o ferreiro',
+    total: 3,
     xp: 60,
     coins: 50,
   },

@@ -2,25 +2,7 @@ import { TAU, abs, cl, cos, floor, hash, sin, type Ctx } from '../art/util';
 import { INK, R, form, glow, shadow, turned, type Tones } from './draw';
 import { STONE } from './dream';
 
-/* COISAS DAS MISSÕES DA CIDADE: folhas de música, raízes vermelhas, lanternas do cemitério e os espíritos presos. */
-
-/** uma folha de música; spark: com um lampejo de vez em quando */
-export function songSheet(x: Ctx, X: number, Y: number, t: number, spark = true): void {
-  if (spark) shadow(x, X + 1, Y, 9, 3);
-  const up = spark ? floor(sin(t * 2 + X) * 1.5) : 0;
-  form(x, X - 7, Y - 15 + up, 14, 14, ['#b8a478', '#dccba0', '#f4e8c8', '#fffaf0'], (u, v) =>
-    abs(u) > 0.94 - 0.06 * sin(v * 6) ? -1 : cl(0.86 - v * 0.25 - u * 0.15, 0, 0.99),
-  );
-  for (let i = 0; i < 4; i++) {
-    R(x, '#6e5638', X - 5 + i * 3, Y - 13 + up, 1, 10);
-    R(x, '#a8342c', X - 5 + i * 3, Y - 12 + up + ((i * 5) % 7), 2, 2);
-  }
-  const s = (t + X) % 2.2;
-  if (!spark || s > 0.3) return;
-  const r = floor(5 * sin((s / 0.3) * Math.PI));
-  R(x, '#ffffff', X + 6 - r, Y - 14 + up, r * 2 + 1, 1);
-  R(x, '#ffffff', X + 6, Y - 14 + up - r, 1, r * 2 + 1);
-}
+/* COISAS DAS MISSÕES DA CIDADE: raízes vermelhas, lanternas do cemitério e os espíritos presos. */
 
 /** raízes vermelhas que saem do chão e se retorcem; k: quanto ainda resta delas; white: acabou de apanhar */
 export function thorns(x: Ctx, X: number, Y: number, t: number, k: number, white: boolean): void {

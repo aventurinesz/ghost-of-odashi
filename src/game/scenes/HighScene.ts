@@ -9,7 +9,7 @@ import type { LoopName } from '../../audio/scores';
 import { mood, openView, pixelPetals, showView, type View } from '../../pixel/draw';
 import { haze, shafts, skyShade } from '../../pixel/land';
 import { petalsGiven } from '../../pixel/flower';
-import { fog, kitten, lostHammer, snowfall } from '../../pixel/highland';
+import { fog, kitten, snowfall } from '../../pixel/highland';
 import type { Box, Prop } from '../../pixel/house';
 import { burst, matsumai, type Spirit } from '../../pixel/matsumai';
 import { night, type Light } from '../../pixel/night';
@@ -140,7 +140,7 @@ export abstract class HighScene extends StageScene {
     this.keep();
     refill();
     game.set({ talk: undefined, near: undefined, captionOn: false, free: false, night: false });
-    game.set({ travel: undefined, going: undefined });
+    game.set({ travel: undefined, going: undefined, forging: false, song: undefined });
   }
 
   protected paint(dt: number): void {
@@ -570,5 +570,3 @@ export abstract class HighScene extends StageScene {
 /** esbarra numa destas caixas? */
 export const bumps = (boxes: readonly Box[], x: number, y: number): boolean =>
   boxes.some((b) => touches(x, y, b.x, b.y, b.w, b.h));
-export const hammersAt = (spots: readonly (readonly [number, number])[], from: number): Item[] =>
-  spots.map(([x, y], i) => ({ key: `item-hammer-${from + i}`, task: 'hammers', x, y, draw: lostHammer }));

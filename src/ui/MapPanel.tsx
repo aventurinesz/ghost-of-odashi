@@ -3,7 +3,7 @@ import { AREA_NAMES, LANDMARKS } from '../art/places';
 import { cl, type Ctx } from '../art/util';
 import { bearings } from '../game/compass';
 import { areaOf, chart, indoors, landOf } from '../pixel/atlas';
-import { game } from '../state/game';
+import { allied, game } from '../state/game';
 import { radar, type Dot } from '../state/radar';
 import { BLUE, GOLD, beacon, dusk, foe, heading, hero, pointer, seal } from './chartArt';
 import { useSheet } from './useSheet';
@@ -21,6 +21,10 @@ const WALK: Record<string, readonly [number, number]> = {
 };
 /** o maior aumento, em relação ao mapa que enche o pergaminho */
 const NEAR = 2.2;
+
+/** antes de Arashi dizer quem é, a casa dele não tem o nome dele */
+const known = (name: string): string =>
+  name === 'Casa do caçador' && allied(game.get().quest) ? 'Casa do Arashi' : name;
 
 /** o nome de um lugar, embaixo do medalhão */
 function label(x: Ctx, X: number, Y: number, size: number, name: string): void {
@@ -141,7 +145,8 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
       const { main, side } = bearings(area),
         { body } = radar,
         busy = [...main, ...side, ...(body ? [body] : [])].map(on);
-      for (const [X, Y, sign, name] of LANDMARKS[area]) {
+      for (const [X, Y, sign, plain] of LANDMARKS[area]) {
+        const name = known(plain);
         const [p, q] = on({ x: X, y: Y });
         if (q < 0 || q > H) continue;
         if (!busy.some(([m, n]) => Math.hypot(m - p, n - q) < 18 * u)) seal(x, p, q, 12 * u, sign);
@@ -234,7 +239,7 @@ export function MapPanel({ onClose }: { onClose: () => void }) {
             ref={canvas}
             role="img"
             aria-label={
-              area && `Mapa com ${LANDMARKS[area].map(([, , , name]) => name).join(', ') || 'a sala'}`
+              area && `Mapa com ${LANDMARKS[area].map(([, , , name]) => known(name)).join(', ') || 'a sala'}`
             }
           />
           <div className="map-zoom">

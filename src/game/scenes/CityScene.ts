@@ -21,7 +21,6 @@ import {
   CITY_PROPS,
   CITY_SOLID,
   HAUNTS,
-  SHEETS,
   SOUL_LAMPS,
   THORNS,
   cityAir,
@@ -31,7 +30,7 @@ import {
 } from '../../pixel/city';
 import { HALL_DOOR } from '../../pixel/castle';
 import { SPRINGS_START } from '../../pixel/springs';
-import { smallBowl, songSheet, soul, soulLamp, spear, thorns, thornsAir } from '../../pixel/cityBits';
+import { smallBowl, soul, soulLamp, spear, thorns, thornsAir } from '../../pixel/cityBits';
 import { R, glow } from '../../pixel/draw';
 import { burst } from '../../pixel/matsumai';
 import { bequest } from '../../pixel/overlord';
@@ -45,6 +44,7 @@ import { toll } from '../../state/settings';
 import { hurt, refill } from '../../state/vitals';
 import { caught, damageOf, type Spot, type Swing } from '../blows';
 import { Coins } from '../coins';
+import { Duet } from '../duet';
 import { Horde, type Foe } from '../horde';
 import { Overlord } from '../overlord';
 import { stroll, wait, type Script } from '../stage';
@@ -152,6 +152,9 @@ const crowd = (): Citizen[] => [
   citizen('kid', 584, 1672, 'left'),
 ];
 
+/** o segundo alaúde, no carpete, e onde quem joga se senta */
+const LUTE = { x: CARPET.x + 14, y: CARPET.y + 24 };
+
 /** chão livre para os Yurais */
 const open = (x: number, y: number): boolean =>
   footing(CITY_LAND, x, y).kind === 'land' && !bumps(CITY_SOLID, x, y);
@@ -167,6 +170,7 @@ export class CityScene extends HighScene {
   /** o fogo dele a caminho do braço: força, e o clarão de quando chega */
   private gift = 0;
   private flare: (Spot & { t: number }) | undefined;
+  private duet: Duet | undefined;
   private coins = new Coins();
   private gloom = DAY;
   /** de onde cada guarda assustado saiu */
@@ -186,7 +190,7 @@ export class CityScene extends HighScene {
   init({ at, warp }: { at?: Spot; warp?: Origin } = {}): void {
     this.folk = crowd();
     this.posts.clear();
-    this.partner = undefined;
+    this.partner = this.duet = undefined;
     this.horde = new Horde(open, (f) => this.fell(f));
     this.coins = new Coins();
     this.souls = [];
@@ -264,7 +268,7 @@ export class CityScene extends HighScene {
           T.cozinheiroDepois,
         );
       case 'bard':
-        return yield* this.favor('sheets', T.musicista, T.musicistaEspera, T.musicistaFim, T.musicistaDepois);
+        return yield* this.lesson();
       case 'gardener':
         return yield* this.favor(
           'thorns',
@@ -297,7 +301,7 @@ export class CityScene extends HighScene {
   }
   /** uma missão de vizinho: pedir, esperar, agradecer e lembrar */
   private *favor(
-    id: 'lamps' | 'meals' | 'sheets' | 'thorns',
+    id: 'lamps' | 'meals' | 'thorns',
     ask: Parameters<typeof this.voices.say>[0],
     pending: typeof ask,
     thanks: typeof ask,
@@ -312,6 +316,46 @@ export class CityScene extends HighScene {
     if (tasks.open(id)) return yield* voices.say(pending);
     yield* voices.say(ask);
     this.take(id);
+  }
+  /** a canção para dois alaúdes: ela toca, quem joga repete */
+  private *lesson(): Script {
+    const { voices, player } = this,
+      T = CITY_TALK;
+    if (tasks.over('sheets')) return yield* voices.say(T.musicistaDepois);
+    if (!tasks.asked('sheets')) {
+      yield* voices.say(T.musicista);
+      this.take('sheets');
+    } else if (!tasks.ready('sheets')) yield* voices.say(T.musicistaEspera);
+    if (!tasks.ready('sheets')) {
+      const duet = (this.duet = new Duet());
+      yield* this.lead(LUTE.x, LUTE.y + 14, 70);
+      yield* this.lead(LUTE.x, LUTE.y, 50);
+      player.body.facing = 'down';
+      player.body.turn = 0;
+      player.low = true;
+      this.aim = { x: CARPET.x + 34, y: CARPET.y + 4 };
+      audio.mood('calm');
+      game.set({ song: { turn: false, lit: undefined, wrong: false } });
+      yield* wait(0.5);
+      while (game.get().song && !tasks.ready('sheets')) {
+        yield* duet.part(game.get().tasks.sheets ?? 0);
+        if (!game.get().song) break;
+        tasks.advance('sheets');
+        this.store();
+        yield* wait(0.7);
+      }
+      if (game.get().song) yield* duet.whole();
+      game.set({ song: undefined });
+      yield* wait(0.6);
+      player.low = false;
+      this.duet = undefined;
+      audio.mood('city');
+      yield* this.lead(LUTE.x + 10, LUTE.y + 20, 60);
+      if (!tasks.ready('sheets')) return;
+      this.face(CARPET.x + 46, CARPET.y + 23);
+    }
+    yield* voices.say(T.musicistaFim);
+    this.deliver('sheets');
   }
   /** mais uma parte de uma missão, com o aviso na tela */
   private advance(id: 'lamps' | 'meals' | 'thorns'): void {
@@ -625,7 +669,7 @@ export class CityScene extends HighScene {
     );
   }
   protected items(): readonly Item[] {
-    return ITEMS;
+    return [];
   }
   protected override barred(): string | undefined {
     return this.haunt && 'Não dá para abrir um portal no meio de uma luta!';
@@ -746,6 +790,7 @@ export class CityScene extends HighScene {
       late = this.gloom > 0.4,
       h = this.player.body;
     this.gloom += cl(goal - this.gloom, -dt * FALL, dt * FALL);
+    this.duet?.update(dt);
     for (const r of this.roots) r.flash -= dt;
     this.souls = this.souls.filter((s) => {
       if ((s.t += dt) < CAPTURE) return true;
@@ -867,6 +912,7 @@ export class CityScene extends HighScene {
         });
     }
     for (const n of this.folk) if (!n.gone && seen(n.body.x, n.body.y, 40)) more.push(this.drawn(n));
+    if (seen(LUTE.x, LUTE.y, 40)) more.push({ base: LUTE.y + 1, draw: (x) => this.lute(x, LUTE.x, LUTE.y) });
     for (const s of this.souls) lights.push([s.x, s.y, 60, 0.7]);
     this.scenery(
       {
@@ -895,7 +941,8 @@ export class CityScene extends HighScene {
             bequest(x, boss ? { x: boss.x + boss.s * 12, y: boss.y - 46 } : hand, hand, this.gift, t);
           if (this.flare) burst(x, this.flare.x, this.flare.y, this.flare.t);
           coins.over(x);
-          if (seen(CARPET.x, CARPET.y, 80)) this.notes(x);
+          if (seen(CARPET.x, CARPET.y, 80) && !this.duet) this.notes(x);
+          this.duet?.draw(x, LUTE, { x: CARPET.x + 46, y: CARPET.y + 23 });
           for (const s of this.souls) {
             /* sobe, faz uma curva e mergulha no braço */
             const u = s.t / CAPTURE,
@@ -914,10 +961,3 @@ export class CityScene extends HighScene {
     );
   }
 }
-const ITEMS: Item[] = SHEETS.map(([x, y], i) => ({
-  key: `item-sheet-${i}`,
-  task: 'sheets',
-  x,
-  y,
-  draw: songSheet,
-}));

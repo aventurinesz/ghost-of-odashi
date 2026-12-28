@@ -5,7 +5,16 @@ import { HALL_DOOR, HALL_SEAT } from '../pixel/castle';
 import { CASTLE, HAUNTS, SOUL_LAMPS, THORNS } from '../pixel/city';
 import { DEN_BED, DEN_EXIT } from '../pixel/den';
 import { DOOR, END as FOOT_END } from '../pixel/foothill';
-import { CAT_SPOT, DEN_DOOR, FALL_SPOT, GATE, TOWN_ARCH, TOWN_FOLK, TOWN_POSTS } from '../pixel/forgetown';
+import {
+  CAT_SPOT,
+  DEN_DOOR,
+  FALL_SPOT,
+  GATE,
+  SMITH_ANVIL,
+  TOWN_ARCH,
+  TOWN_FOLK,
+  TOWN_POSTS,
+} from '../pixel/forgetown';
 import { END as GROVE_END, trail } from '../pixel/grove';
 import { STOVE } from '../pixel/house';
 import { MINE, PEAK_START } from '../pixel/peak';
@@ -136,7 +145,7 @@ function story({ quest, count }: GameState, here: AreaId): Aim | undefined {
   }
   return undefined;
 }
-/** o que se procura sozinho, como os martelos, não aparece no mapa */
+/** o que se procura sozinho, como as flores da neve, não aparece no mapa */
 function work(id: TaskId, met: string[]): Aim {
   const left = (key: string, list: readonly (readonly [number, number])[]) =>
     spots(list.filter((_, i) => !met.includes(`${key}-${i}`)));
@@ -144,7 +153,7 @@ function work(id: TaskId, met: string[]): Aim {
     case 'cat':
       return ['smiths', [CAT_SPOT]];
     case 'hammers':
-      return ['smiths', []];
+      return ['smiths', [SMITH_ANVIL]];
     case 'herbs':
       return ['peak', []];
     case 'beasts':
@@ -164,7 +173,7 @@ function work(id: TaskId, met: string[]): Aim {
     case 'meals':
       return ['city', POSTED.filter(([p]) => !met.includes(`meal-${p}`)).map(([, x, y]) => at(x, y))];
     case 'sheets':
-      return ['city', []];
+      return GIVERS.sheets;
     case 'thorns':
       return ['city', left('thorn', THORNS)];
   }

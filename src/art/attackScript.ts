@@ -10,7 +10,11 @@ export const ATTACK_TALK = {
   estrondo: [
     { quem: 'heroi', fala: 'O que foi isso?!' },
     { quem: 'morador', fala: 'São gritos. {nome}, fica atrás de mim!', estrondo: true },
-    { quem: 'heroi', fala: 'Mãe, a vila está pegando fogo! São os nossos vizinhos. Eu conheço essas vozes.' },
+    {
+      quem: 'heroi',
+      fala: 'Mãe, a vila está pegando fogo! Eu vou lá!',
+      atsu: 'Mãe, a vila está pegando fogo! São os nossos vizinhos. Eu conheço essas vozes.',
+    },
     { quem: 'morador', fala: '{nome}... Então me promete que você volta.' },
     { quem: 'heroi', fala: 'Eu prometo.' },
   ],
@@ -18,12 +22,12 @@ export const ATTACK_TALK = {
   cuidado: [{ quem: 'morador', fala: 'Você me prometeu, {nome}. Volta para mim.' }],
   /** ao ver a vila */
   vila: [
-    { quem: 'heroi', fala: 'Não... As casas... Está tudo queimando!' },
+    { quem: 'heroi', fala: 'As casas! Está tudo queimando!' },
     { quem: 'heroi', fala: 'O que são essas coisas?! De onde elas estão saindo?!' },
   ],
   /** depois de derrubar algumas */
   cercado: [
-    { quem: 'heroi', fala: 'Eu derrubo uma... e aparecem mais duas...' },
+    { quem: 'heroi', fala: 'Eu derrubo uma e aparecem mais duas!' },
     { quem: 'heroi', fala: 'Elas não param de aparecer!', estrondo: true },
   ],
   /** no chão, depois do golpe */
@@ -63,7 +67,7 @@ export const ATTACK_TALK = {
   /** a última fala dela */
   ultima: [{ quem: 'morador', fala: 'Fuja por este bosque.' }],
   /** se quem joga tentar voltar para a vila */
-  volta: [{ quem: 'heroi', fala: 'Ela me mandou fugir. Eu... eu preciso continuar.' }],
+  volta: [{ quem: 'heroi', fala: 'Ela me mandou fugir. Eu preciso continuar.' }],
 } satisfies Record<string, Speech[]>;
 
 /** pensamento que aparece embaixo da tela durante a luta */

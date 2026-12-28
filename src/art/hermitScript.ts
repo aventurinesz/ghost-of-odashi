@@ -35,7 +35,7 @@ export const HERMIT_TALK = {
   sopa: [
     { quem: 'heroi', fala: 'Tem duas tigelas na mesa. A senhora estava esperando alguém?' },
     { quem: 'senhora', fala: 'Eu sempre ponho duas. Coma. É de nabo com cogumelos da montanha.' },
-    { quem: 'heroi', fala: '...A senhora prova primeiro?' },
+    { quem: 'heroi', fala: 'A senhora prova primeiro?' },
     { quem: 'senhora', fala: 'Ha! Desconfiad{o}. Gostei. Olhe: hmm. Viu? Viva. Agora coma.' },
   ],
   elogio: [

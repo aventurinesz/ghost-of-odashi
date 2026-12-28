@@ -62,10 +62,10 @@ export class Voices {
 
   *say(lines: SceneSpeech[]): Script {
     walk.clear();
-    for (const { quem, fala, estrondo } of lines) {
+    for (const { quem, fala, atsu, estrondo } of lines) {
       const { hero } = game.get(),
         { name } = HEROES[hero],
-        text = fala
+        text = (hero === 'atsu' && atsu ? atsu : fala)
           .replace('{nome}', name)
           .replace('{DO FILHO}', hero === 'odashi' ? 'DO MEU FILHO' : 'DA MINHA FILHA')
           .replaceAll('{meu jovem}', hero === 'odashi' ? 'meu rapaz' : 'minha menina')

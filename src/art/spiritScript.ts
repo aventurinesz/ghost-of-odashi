@@ -25,7 +25,7 @@ export const SPIRIT_TALK = {
     { quem: 'heroi', fala: 'Quem é você? Não chega perto! Eu... eu ainda tenho um braço!' },
     {
       quem: 'voz',
-      fala: 'E o ergueu contra mim. Bom. Quem ainda desconfia ainda quer viver. Eu sou Matsumai.',
+      fala: 'Abaixe o braço. Você ainda vai precisar dele. Eu sou Matsumai.',
     },
     { quem: 'heroi', fala: 'Dá para ver as árvores através de você... Eu estou morrendo, não estou?' },
     { quem: 'deusa', fala: 'Está. E eu não vou deixar. Não se mexa. O que faltar em você, eu tiro de mim.' },
@@ -44,11 +44,11 @@ export const SPIRIT_TALK = {
     },
     {
       quem: 'heroi',
-      fala: 'Então nem você sabe o que é. Que ótimo. ...É quente. Eu consigo sentir os dedos.',
+      fala: 'Nem você sabe o que é? ...É quente. Eu consigo sentir os dedos.',
     },
     { quem: 'deusa', fala: 'Vá até a vila dos ferreiros, nas montanhas. Lá você vai estar em segurança.' },
     { quem: 'heroi', fala: 'Por que eu devia confiar em você?' },
-    { quem: 'deusa', fala: 'Não precisa. Só precisa continuar andando. A confiança pode vir depois.' },
+    { quem: 'deusa', fala: 'Não precisa confiar. Só continue andando.' },
   ],
   /** ela começa a sumir */
   adeus: [
@@ -57,7 +57,11 @@ export const SPIRIT_TALK = {
   ],
   sozinho: [
     { quem: 'heroi', fala: 'Ela não respondeu.' },
-    { quem: 'heroi', fala: '...A vila dos ferreiros. Se for mentira, pelo menos é longe daqui.' },
+    {
+      quem: 'heroi',
+      fala: 'A vila dos ferreiros. É para cima, então. Vamos.',
+      atsu: 'A vila dos ferreiros. A trilha sobe para aquele lado.',
+    },
   ],
   /** se quem joga tentar voltar, já com o braço de luz */
   volta: [{ quem: 'heroi', fala: 'As montanhas ficam para o outro lado. Eu preciso seguir a trilha.' }],

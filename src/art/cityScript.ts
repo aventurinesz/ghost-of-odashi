@@ -84,10 +84,10 @@ export const CITY_TASKS: Record<
     coins: 60,
   },
   sheets: {
-    name: 'A canção perdida',
-    todo: 'Ache as folhas de música pela cidade',
-    back: 'Volte à musicista, na praça',
-    total: 5,
+    name: 'O outro alaúde',
+    todo: 'Aprenda a canção com a musicista, na praça',
+    back: 'Fale com a musicista, na praça',
+    total: 3,
     xp: 80,
     coins: 70,
   },
@@ -106,9 +106,14 @@ export const CITY_TALK = {
   chegada: [
     {
       quem: 'heroi',
-      fala: 'Que cidade enorme. Muros, guardas, lanternas... e ninguém olha ninguém nos olhos.',
+      fala: 'Que cidade enorme! Alguém aqui tem que ter visto a minha mãe.',
+      atsu: 'Que cidade enorme. Todo mundo anda olhando para o chão.',
     },
-    { quem: 'heroi', fala: 'Eles também têm medo. Vou procurar a guarda. E ficar de olho nas saídas.' },
+    {
+      quem: 'heroi',
+      fala: 'Vou procurar a guarda. Eles devem saber de alguma coisa.',
+      atsu: 'Vou procurar a guarda. O portão do castelo está fechado, e o do sul também.',
+    },
   ],
   /** o comandante, no quartel */
   comandante: [
@@ -116,10 +121,10 @@ export const CITY_TALK = {
     { quem: 'heroi', fala: 'Eu sou {nome}. Procuro o que queimou a minha vila.' },
     {
       quem: 'captain',
-      fala: 'Yurais. Já queimaram um bairro daqui. Cento e doze mortos. Sei os nomes de cor. Alguém tem que saber.',
+      fala: 'Yurais. Já queimaram um bairro daqui. Cento e doze mortos. Estou escrevendo às famílias. Faltam quarenta.',
     },
     { quem: 'heroi', fala: 'As suas lâminas cortam, e eles voltam, não é? O meu braço prende. Para sempre.' },
-    { quem: 'captain', fala: 'Palavras não entram em relatório. Provas, sim.' },
+    { quem: 'captain', fala: 'Preciso ver isso antes de acreditar.' },
     { quem: 'captain', fala: 'Há sombras no cemitério do templo, a oeste. Ao cair da noite, cace todas.' },
   ],
   gravesEspera: [
@@ -141,7 +146,7 @@ export const CITY_TALK = {
     },
     {
       quem: 'captain',
-      fala: 'Seguraram por três noites. Escrevi onze cartas a ela. Nenhuma teve resposta. Faça valer, {nome}.',
+      fala: 'Seguraram por três noites. Escrevi onze cartas a ela. Nenhuma teve resposta.',
     },
   ],
   docksEspera: [{ quem: 'captain', fala: 'O cais fica a leste. Atravesse qualquer ponte do canal.' }],
@@ -157,14 +162,18 @@ export const CITY_TALK = {
     { quem: 'heroi', fala: 'Armadura vermelha e chifres de ouro. Foi ele que levou o meu braço.' },
     {
       quem: 'captain',
-      fala: 'Então escute: ele faz os homens duvidarem uns dos outros antes de matar. A arma dele é a boca.',
+      fala: 'Cuidado com o que ele fala. Perdi seis homens assim: ele falou, e eles brigaram entre si.',
     },
-    { quem: 'heroi', fala: 'Eu estou com medo. E vou mesmo assim.' },
+    {
+      quem: 'heroi',
+      fala: 'Sudeste, não é? Então eu já vou.',
+      atsu: 'O senhor apertou a mão quando disse isso. Ele falou com o senhor também?',
+    },
   ],
   giantEspera: [
     {
       quem: 'captain',
-      fala: 'Ele demora para armar o golpe, e se o chão brilhar, saia de cima. E não escute o que ele diz!',
+      fala: 'Ele demora para armar o golpe, e se o chão brilhar, saia de cima. E não responda ao que ele diz!',
     },
   ],
   giantFim: [
@@ -180,7 +189,7 @@ export const CITY_TALK = {
     { quem: 'heroi', fala: 'Ele também mandou eu perguntar da minha mãe à Matsumai.' },
     {
       quem: 'captain',
-      fala: 'Ele disse a um soldado meu que a esposa o traía. Era mentira. Pergunte. Mas com os seus olhos.',
+      fala: 'Ele disse a um soldado meu que a esposa o traía. Era mentira. Pergunte a ela, mas não vá com a resposta pronta.',
     },
   ],
   patrol: [
@@ -190,7 +199,7 @@ export const CITY_TALK = {
     },
   ],
   patrolEspera: [{ quem: 'captain', fala: 'Cemitério, cais ou bairro queimado. Comece por onde quiser.' }],
-  patrolFim: [{ quem: 'captain', fala: 'Nenhum nome novo na lista. É a melhor frase que existe.' }],
+  patrolFim: [{ quem: 'captain', fala: 'Ninguém morreu esta noite. Pode ir descansar, {nome}.' }],
 
   monge: [
     {
@@ -290,52 +299,54 @@ export const CITY_TALK = {
 
   musicista: [
     { quem: 'bard', fala: 'Pare! Não fale! Você acaba de pisar no silêncio mais bonito da minha carreira.' },
-    { quem: 'heroi', fala: '...Desculpa?' },
+    { quem: 'heroi', fala: 'Desculpa?' },
     {
       quem: 'bard',
-      fala: 'A maior canção já composta! Cinco folhas! E o vento, esse invejoso, levou todas.',
+      fala: 'Toquei em quarenta enterros este mês. Sempre a mesma música! Então eu compus outra. A maior de todas!',
     },
-    { quem: 'heroi', fala: 'Tem gente morrendo nesta cidade, e você está preocupada com papel?' },
+    { quem: 'heroi', fala: 'Então toca!', atsu: 'Tem dois alaúdes no carpete. Quem toca o outro?' },
     {
       quem: 'bard',
-      fala: 'Eu sei que tem. Toquei em quarenta enterros este mês. A quinta folha é para eles.',
+      fala: 'Ela pede dois alaúdes, e os meus alunos fugiram da cidade. Sente-se. Eu toco, você repete.',
     },
-    { quem: 'heroi', fala: '...Eu procuro para você.' },
+    { quem: 'heroi', fala: 'Eu nunca toquei nada.' },
+    { quem: 'bard', fala: 'Eu sei. Você está segurando de cabeça para baixo. São três partes!' },
   ],
-  musicistaEspera: [
-    {
-      quem: 'bard',
-      fala: 'Cinco folhas! No alto dos caixotes, no templo, no jardim... O gênio nunca cai perto.',
-    },
-  ],
+  musicistaEspera: [{ quem: 'bard', fala: 'O outro alaúde está bem ali. Eu toco, você repete!' }],
   musicistaFim: [
+    { quem: 'bard', fala: 'Três partes! E só doeu no meu ouvido duas vezes. Um recorde.' },
+    {
+      quem: 'heroi',
+      fala: 'Eu posso tocar no enterro também?',
+      atsu: 'Na última parte você fechou os olhos.',
+    },
     {
       quem: 'bard',
-      fala: 'As cinco! Agora cale-se e escute. É sobre uma luz que volta para casa e não encontra ninguém.',
+      fala: 'Amanhã enterram mais quatro. Vai ser esta. Você toca do meu lado, e não erra a segunda parte!',
     },
-    { quem: 'heroi', fala: '...Quem contou isso para você?' },
-    { quem: 'bard', fala: 'Ninguém. Toda canção boa é a vida de um desconhecido. A sua, pelo visto.' },
-    { quem: 'heroi', fala: 'Toca de novo.' },
   ],
   musicistaDepois: [
-    { quem: 'bard', fala: 'Cantam a nossa canção pela rua. Desafinados, todos. Eu sofro. Mas sofro famosa.' },
+    {
+      quem: 'bard',
+      fala: 'A viúva do padeiro pediu a nossa música de novo. Toquei cinco vezes seguidas. Os meus dedos estão péssimos.',
+    },
   ],
 
   jardineira: [
-    { quem: 'gardener', fala: 'Você pisou na Hanako.' },
+    { quem: 'gardener', fala: 'Ah, desculpe... É que você está em cima da Hanako.' },
     { quem: 'heroi', fala: 'Em quem?' },
     {
       quem: 'gardener',
-      fala: 'A grama. Peça desculpas. ...Pessoas são sempre assim. Barulhentas e cheias de pés.',
+      fala: 'A grama. Ela não liga. Eu é que... Pode dar um passinho para o lado? Obrigada.',
     },
     {
       quem: 'gardener',
-      fala: 'Onde os Yurais saem, nascem raízes vermelhas. Estão sufocando todo mundo. As plantas, digo.',
+      fala: 'Nasceram raízes vermelhas em volta do lago, onde os Yurais saem. Eu puxo todo dia, e elas não soltam.',
     },
-    { quem: 'heroi', fala: 'E as pessoas?' },
+    { quem: 'heroi', fala: 'Eu arranco para você.' },
     {
       quem: 'gardener',
-      fala: 'Pessoas podem correr. São quatro raízes, em volta do lago. E cuidado com as azaleias!',
+      fala: 'De verdade? São quatro. E, se der, sem pisar nas azaleias. Só se der!',
     },
   ],
   jardineiraEspera: [
@@ -347,17 +358,23 @@ export const CITY_TALK = {
   jardineiraFim: [
     {
       quem: 'gardener',
-      fala: 'Escute. Está ouvindo? A terra soltou o ar. Ela prendia a respiração havia meses.',
+      fala: 'Saíram inteiras! Eu nunca consegui arrancar uma até o fim.',
     },
-    { quem: 'heroi', fala: 'Onde eu nasci o chão também ficou assim. Vermelho por dentro.' },
-    { quem: 'gardener', fala: 'Então leve isto na cabeça: raiz ruim morre. Terra, não. Terra espera.' },
+    { quem: 'heroi', fala: 'Onde eu nasci o chão também ficou assim.' },
     {
       quem: 'gardener',
-      fala: 'Vou dar o seu nome a uma cerejeira. É o maior elogio que eu faço. Não se acostume, {nome}.',
+      fala: 'Ah. ...Quando voltar lá, jogue semente de capim. Capim pega em qualquer lugar.',
+    },
+    {
+      quem: 'gardener',
+      fala: 'Tem uma cerejeira nova que ainda não tem nome. Eu queria saber se pode ser {nome}.',
     },
   ],
   jardineiraDepois: [
-    { quem: 'gardener', fala: 'A cerejeira {nome} já tem duas folhas. É mais educada do que você.' },
+    {
+      quem: 'gardener',
+      fala: '{nome} já tem duas folhas! A cerejeira, eu digo. A cerejeira {nome}. Desculpe.',
+    },
   ],
 
   /** quando os Yurais surgem, e quando acabam */
@@ -402,7 +419,11 @@ export const CITY_TALK = {
   chefeAdeus: [{ quem: 'chefeFerido', fala: 'Um dia você vai me agradecer, criança. Todos agradecem.' }],
   acabou: [{ quem: 'heroi', fala: 'Todos aprisionados. O comandante precisa saber.' }],
   giganteFim: [
-    { quem: 'heroi', fala: 'O poder dele está aqui dentro. Eu ganhei. Por que não parece que eu ganhei?' },
+    {
+      quem: 'heroi',
+      fala: 'O poder dele está aqui dentro. Tira isso de mim...',
+      atsu: 'O poder dele está aqui dentro. O braço ficou mais pesado.',
+    },
   ],
   saida: [{ quem: 'heroi', fala: 'A estrada para fora da cidade... Ainda tenho trabalho por aqui.' }],
   /** depois que Kurogane cai: a mentira dele corre entre os guardas */
